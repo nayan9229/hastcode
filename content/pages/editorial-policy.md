@@ -1,20 +1,24 @@
 ---
 title: "Editorial Policy"
-description: "How HastCode sources, verifies, reviews and corrects its Explainers and Briefs."
+description: "How HastCode sources, verifies, reviews and corrects its Explainers, Briefs and Bulletins."
 ---
 
-This policy describes how every Explainer and Brief on HastCode is made. It
-applies to everything we publish, and the Author named on each piece is
-accountable for it meeting this policy.
+This policy describes how every Explainer, Brief and Bulletin on HastCode
+is made. It applies to everything we publish, and whoever is credited on a
+piece (our house byline, or HastCode itself for a Bulletin) is accountable
+for it meeting this policy.
 
 ## Who is accountable
 
-Every piece is published under our house byline,
+Every Explainer and Brief is published under our house byline,
 [Mira Vance](/authors/mira-vance/): one consistent editorial voice the
 HastCode editorial team publishes under. Mira Vance is a disclosed house name, not
-a real individual, and its Author page says so. The HastCode editorial team
-is accountable for every piece. We never present an invented person as real,
-and never give the byline invented credentials or photos.
+a real individual, and its Author page says so. Bulletins are credited to
+HastCode itself. The HastCode editorial team is accountable for every
+piece. Who owns HastCode, and who verifies every claim, is set out on the
+About page under [Who is behind HastCode](/about/#who-is-behind-hastcode).
+We never present an invented person as real, and never give the byline
+invented credentials or photos.
 
 ## Sources
 
@@ -31,6 +35,16 @@ and never give the byline invented credentials or photos.
   makers' public material. Where that material leaves a gap and we infer how
   something works, we say so in the text rather than present it as fact.
 
+## Bulletins
+
+A Bulletin is a short, dated report of one first-party document: a
+release, a security advisory, a changelog, a filing or a regulator's
+decision. It says what changed, who is affected and what to do. Each
+Bulletin rests on that one document and links it; it does not build on
+other outlets' reports, and it is not original reporting. Bulletins are
+credited to HastCode itself, not to a byline, and every claim in one is
+verified like any other piece before it is published.
+
 ## Verification
 
 A draft is only the start: the Author researches every claim against its
@@ -44,8 +58,8 @@ Every Explainer shows when it was published and when it was last reviewed.
 We Review every Explainer at least every 90 days: the Author re-reads it
 against its sources and either updates it, which moves its "Last reviewed"
 date, or confirms it is still right, which does not. A "Last reviewed" date
-never moves without a real check. Briefs are dated commentary on a moment and
-are not reviewed, but they are corrected.
+never moves without a real check. Briefs and Bulletins are dated to a moment
+and are not reviewed, but they are corrected.
 
 ## Corrections
 
