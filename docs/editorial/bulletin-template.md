@@ -13,6 +13,7 @@ title: "TODO(author): {product} {version or change}: what changed, in a few word
 description: "TODO(author): one sentence, 150 characters at most: what changed and what the Reader should do."
 tags: ["TODO(author): the beat tag (security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-regulation), then one to three lower-case tags"]
 published: "TODO(author): RFC 3339 in India time, at most 3 days after the Lead, e.g. 2026-11-24T09:30:00+05:30"
+lead_published: "TODO(author): the date and time of the document the Bulletin reports, RFC 3339 with its offset, e.g. 2026-11-23T17:00:00Z"
 source_url: "TODO(author): the one first-party document the Bulletin reports: the release, advisory, changelog, filing or decision"
 # Optional: the slug of every Explainer the body links, and no other.
 # explainers: [raft-leader-election]

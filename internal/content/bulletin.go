@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"gopkg.in/yaml.v3"
+
 	"hastcode.com/site/internal/markdown"
 )
 
@@ -19,39 +21,106 @@ type Bulletin struct {
 	Slug        string
 	Title       string
 	Description string
-	// Tags are free-form labels; one of them names the Bulletin's beat.
+	// Tags are free-form labels; the first names the Bulletin's beat, one
+	// of BulletinBeats.
 	Tags      []string
 	Published time.Time
+	// LeadPublished is the date of the document the Bulletin reports (its
+	// Lead's date, `lead_published`, RFC 3339 with an offset like
+	// published); zero when the frontmatter has none. Optional here; the
+	// build requires it, at most 72 hours before Published.
+	LeadPublished time.Time
 	// Verified: see Explainer.Verified.
 	Verified time.Time
-	// SourceURL is the one first-party document the Bulletin reports.
+	// SourceURL is the one first-party document the Bulletin reports: the
+	// first of SourceURLs, or "" when there is none.
 	SourceURL string
+	// SourceURLs is every URL `source_url` gives, one or a list, so the
+	// build can fail a Bulletin that gives none or more than one.
+	SourceURLs []string
 	// Explainers are the slugs of the Explainers the body links to, if
 	// any (optional, unlike a Brief's).
 	Explainers []string
 	Hero       string
 	HeroAlt    string
 	Draft      bool
-	Body       *markdown.Document
+	// ForeignKeys are the keys of other kinds the frontmatter carries,
+	// of author, vertical and kind, in that order. They parse, so the
+	// build can say plainly why a Bulletin has none of them.
+	ForeignKeys []string
+	Body        *markdown.Document
+}
+
+// BulletinBeats are the five beats a Bulletin covers (ADR-0015), each
+// spelled as the one tag that names it, in the guide's order: security;
+// cloud and developer tools; OS, browsers and runtimes; AI platforms;
+// standards and regulation. A beat is not a Vertical.
+var BulletinBeats = []string{
+	"security",
+	"cloud-and-developer-tools",
+	"os-browsers-and-runtimes",
+	"ai-platforms",
+	"standards-and-regulation",
 }
 
 type bulletinFrontmatter struct {
-	Title       string   `yaml:"title"`
-	Description string   `yaml:"description"`
-	Tags        []string `yaml:"tags"`
-	Published   string   `yaml:"published"`
-	Verified    string   `yaml:"verified"`
-	SourceURL   string   `yaml:"source_url"`
-	Explainers  []string `yaml:"explainers"`
-	Hero        string   `yaml:"hero"`
-	HeroAlt     string   `yaml:"hero_alt"`
-	Draft       bool     `yaml:"draft"`
+	Title         string    `yaml:"title"`
+	Description   string    `yaml:"description"`
+	Tags          []string  `yaml:"tags"`
+	Published     string    `yaml:"published"`
+	LeadPublished string    `yaml:"lead_published"`
+	Verified      string    `yaml:"verified"`
+	SourceURL     oneOrMore `yaml:"source_url"`
+	Explainers    []string  `yaml:"explainers"`
+	Hero          string    `yaml:"hero"`
+	HeroAlt       string    `yaml:"hero_alt"`
+	Draft         bool      `yaml:"draft"`
+	// Keys of other kinds, read only to be reported (ForeignKeys).
+	Author   yaml.Node `yaml:"author"`
+	Vertical yaml.Node `yaml:"vertical"`
+	Kind     yaml.Node `yaml:"kind"`
 }
 
-// ParseBulletin parses a Bulletin file (content/bulletins/<slug>.md). Any
-// other key (author, kind, vertical, reviewed, related, sources) is an
-// unknown key and rejected: a Bulletin is credited to the Publisher and
-// rests on its one source_url.
+// foreignKeys lists the keys of other kinds fm carries.
+func (fm *bulletinFrontmatter) foreignKeys() []string {
+	var keys []string
+	for _, k := range []struct {
+		name string
+		node yaml.Node
+	}{{"author", fm.Author}, {"vertical", fm.Vertical}, {"kind", fm.Kind}} {
+		if k.node.Kind != 0 {
+			keys = append(keys, k.name)
+		}
+	}
+	return keys
+}
+
+// oneOrMore is a frontmatter value written as one string or as a list of
+// them; an empty or null value is none.
+type oneOrMore []string
+
+func (v *oneOrMore) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		if n.Value == "" {
+			*v = nil
+			return nil
+		}
+		*v = oneOrMore{n.Value}
+		return nil
+	}
+	var list []string
+	if err := n.Decode(&list); err != nil {
+		return err
+	}
+	*v = list
+	return nil
+}
+
+// ParseBulletin parses a Bulletin file (content/bulletins/<slug>.md).
+// author, vertical and kind parse into ForeignKeys, for the build to
+// reject by name; any other key (reviewed, related, sources) is an
+// unknown key and rejected here: a Bulletin is credited to the Publisher
+// and rests on its one source_url.
 func ParseBulletin(file string, data []byte) (*Bulletin, error) {
 	front, body, err := splitFrontmatter(data)
 	if err != nil {
@@ -69,19 +138,32 @@ func ParseBulletin(file string, data []byte) (*Bulletin, error) {
 	if err != nil {
 		return nil, err
 	}
+	var lead time.Time
+	if fm.LeadPublished != "" {
+		if lead, err = parseTime("lead_published", fm.LeadPublished); err != nil {
+			return nil, err
+		}
+	}
+	var source string
+	if len(fm.SourceURL) > 0 {
+		source = fm.SourceURL[0]
+	}
 	return &Bulletin{
-		File:        file,
-		Slug:        strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)),
-		Title:       fm.Title,
-		Description: fm.Description,
-		Tags:        fm.Tags,
-		Published:   published,
-		Verified:    verified,
-		SourceURL:   fm.SourceURL,
-		Explainers:  fm.Explainers,
-		Hero:        fm.Hero,
-		HeroAlt:     fm.HeroAlt,
-		Draft:       fm.Draft,
-		Body:        markdown.Parse(body),
+		File:          file,
+		Slug:          strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)),
+		Title:         fm.Title,
+		Description:   fm.Description,
+		Tags:          fm.Tags,
+		Published:     published,
+		LeadPublished: lead,
+		Verified:      verified,
+		SourceURL:     source,
+		SourceURLs:    fm.SourceURL,
+		Explainers:    fm.Explainers,
+		Hero:          fm.Hero,
+		HeroAlt:       fm.HeroAlt,
+		Draft:         fm.Draft,
+		ForeignKeys:   fm.foreignKeys(),
+		Body:          markdown.Parse(body),
 	}, nil
 }

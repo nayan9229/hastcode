@@ -16,6 +16,9 @@ type Bulletin struct {
 	// Tags are the `tags`; one names the Bulletin's beat.
 	Tags      []string
 	Published string
+	// LeadPublished is the `lead_published` instant: the date of the
+	// document the Bulletin reports, at most 72 hours before Published.
+	LeadPublished string
 	// Verified is the `verified` date (YYYY-MM-DD); see Explainer.Verified.
 	Verified   string
 	SourceURL  string
@@ -39,9 +42,11 @@ func ValidBulletin() Bulletin {
 		Description: "Go 1.27.3 and 1.26.9 fix a request smuggling flaw in net/http servers. Upgrade and rebuild every HTTP service.",
 		Tags:        []string{"security", "go"},
 		Published:   "2026-11-24T09:30:00+05:30",
-		SourceURL:   "https://go.dev/doc/devel/release#go1.27.3",
-		Draft:       true,
-		Body:        ValidBulletinBody,
+		// The release, 23 November in the US: 11 hours before Published.
+		LeadPublished: "2026-11-23T17:00:00Z",
+		SourceURL:     "https://go.dev/doc/devel/release#go1.27.3",
+		Draft:         true,
+		Body:          ValidBulletinBody,
 	}
 }
 
@@ -77,6 +82,7 @@ func (b Bulletin) Markdown() string {
 	field(&s, "description", b.Description)
 	list(&s, "tags", b.Tags)
 	field(&s, "published", b.Published)
+	field(&s, "lead_published", b.LeadPublished)
 	field(&s, "verified", b.Verified)
 	field(&s, "source_url", b.SourceURL)
 	list(&s, "explainers", b.Explainers)
