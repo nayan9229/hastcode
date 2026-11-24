@@ -371,3 +371,12 @@ sources:
     beat: security
     terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: 'The KEV database is distributed under the Creative Commons 0 1.0 License', 'You may use this data in any legal manner'; it does not authorize use of the CISA Logo or DHS Seal or imply endorsement, and linked pages keep their own terms."
     reason: Vulnerabilities CISA has seen exploited, each with a required action and a due date; every entry is listed (34 added in 30 days).
+  - name: GitHub Advisory Database
+    site: https://github.com/advisories
+    json: https://api.github.com/advisories
+    format: github-advisories
+    ecosystems: [go, npm, pip, maven, rust]
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://github.com/github/advisory-database: 'This project is licensed under the terms of the CC-BY 4.0 open source license', so a Bulletin credits GitHub; the REST API is used under the GitHub Terms of Service (effective 2026-04-27) §H: no abusive or excessive requests, no sharing API tokens to exceed rate limits."
+    reason: Advisories reviewed by GitHub's curators, high or critical, for Go, npm, Python, Maven and Rust packages, the languages the site covers (the Author may change the ecosystems); needs GITHUB_TOKEN.
