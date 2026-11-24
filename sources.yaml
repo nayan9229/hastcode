@@ -387,3 +387,10 @@ sources:
     beat: security
     terms: "Read 2026-11-24: the blog's footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here disallows only /search and /share-widget) and keep Google's content and branding Google's: no reuse licence, no logos."
     reason: Google's own Chrome release notes for every channel; each Stable update lists the security fixes and CVEs a Reader patches (25 posts in 9 days). redirect=false keeps the feed on this HTTPS host instead of a plain-HTTP FeedBurner redirect.
+  - name: GitHub Changelog
+    site: https://github.blog/changelog/
+    feed: https://github.blog/changelog/feed/
+    kind: bulletin
+    beat: cloud-and-developer-tools
+    terms: "Read 2026-11-24: the page's footer ('© 2026 GitHub, Inc.') links the GitHub Terms of Service (effective 2026-04-27), whose Acceptable Use Policies §7 allow scraping ('extracting information from our Service via an automated process, such as a bot or webcrawler') only for research or archives; the page itself offers this RSS feed ('Copy RSS feed URL'), the only thing Intake reads, and robots.txt disallows nothing. No reuse licence."
+    reason: GitHub's own record of product changes, deprecations and security features developers act on, several a day.
