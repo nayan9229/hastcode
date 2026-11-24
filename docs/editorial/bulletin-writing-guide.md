@@ -10,7 +10,7 @@ No Bulletin goes live before a lawyer's written answer on India's IT Rules 2021,
 - A Preview (`make dev`, or a pushed branch) renders draft Bulletins, so they can be read and checked in place.
 - No page links to a Bulletin, and no menu shows them.
 
-Only the Author turns the switch on.
+Only the Author turns the switch on. From the first live Bulletin on (switch on, `draft` lifted), the build writes the Bulletins section: the index at `/bulletins/`, newest first, a "Bulletins" link in every page's menu, a Bulletins feed, and each live Bulletin in the site feed, the sitemaps, search and the ping lists. A draft is never listed there, in a Preview either.
 
 ## Bulletin or Brief
 
@@ -36,7 +36,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 ## The rules a Bulletin adds
 
 - **One first-party document**, in `source_url`: the vendor's release notes, its advisory, its changelog, the filing, the regulator's decision. Never another site's coverage of it, and never a discovery-only site (link aggregators such as Techmeme or Reddit, forums, wire services): use one to find the document, then cite the document. Every other page the Bulletin cites is linked inline.
-- **A fresh Lead.** The document is at most 3 days (72 hours) old when the Bulletin is published, counted from the document's own date. A Bulletin is never backfilled to a Gap Day: it expires instead.
+- **A fresh Lead.** The document is at most 3 days (72 hours) old when the Bulletin is published, counted from the document's own date, which `lead_published` carries (RFC 3339 with its offset, e.g. `2026-11-23T17:00:00Z`). A Bulletin is never backfilled to a Gap Day: it expires instead.
 - **At most 250 words**, the headings included.
 - **Exactly three sections**, in this order: `## What changed`, `## Who is affected and what to do`, `## Why it matters`. Nothing comes before `## What changed`.
 - **"Why it matters" is HastCode's own analysis**, never the document restated: what the change means for a Reader's systems. It may link an Explainer that teaches the idea; then list that Explainer's slug in `explainers`, and link it by its path (`[the idea](/distributed-systems/raft-leader-election/)`).
@@ -91,6 +91,16 @@ Title: `{product} {version or change}: {what changed}`, e.g. "Go 1.27.3 fixes re
 
 ## What the build checks
 
-`bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `author`, `kind`, `vertical` or `reviewed`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), `publish-pace` (more than one non-draft Bulletin on one Publication Day: an error in production, a warning in a Preview; a Bulletin never counts toward the two Explainers and Briefs), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
+The Bulletin's shape, each an error in a Preview and in production, each message pointing back here:
 
-Not yet checked by the build, so check them by hand: the 250 words, the three sections in order, the one `source_url`, the beat tag and the 3-day window.
+- `bulletin-length`: over 250 words, the headings included.
+- `bulletin-sections`: not exactly `## What changed`, `## Who is affected and what to do`, `## Why it matters`, in that order, or text before `## What changed`.
+- `bulletin-source`: no `source_url`, more than one (a list), or one that is not an absolute http(s) URL. That it is the first-party document is your check, not the build's.
+- `bulletin-lead-age`: no `lead_published`, a `lead_published` after `published`, or one more than 72 hours before it (each read in its own offset).
+- `bulletin-beat`: no tags, a first tag that is not one of the five beats (a misspelt beat is unknown too), or a second beat.
+- `bulletin-keys`: an `author` (a Bulletin is credited to HastCode), a `vertical` (it has a beat instead) or a `kind`.
+- `bulletin-explainer-link`: an Explainer linked by its bare slug instead of its path, or `explainers` not listing exactly the Explainers the body links. A link to an Explainer that does not exist, or is still a draft, is `broken-link`.
+
+The site-wide rules: `bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `reviewed`, `related` or `sources`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), `publish-pace` (more than one non-draft Bulletin on one Publication Day: an error in production, a warning in a Preview; a Bulletin never counts toward the two Explainers and Briefs), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
+
+Warnings, which never fail a build: `sentence-length` (a sentence over 30 words: split it), `banned-word` (a word on voice rule 5's banned list, outside quotation marks: cut it) and `question-heading` (an H2 ending in "?"; with the three literal headings it cannot fire alone, because `bulletin-sections` fails any other H2).

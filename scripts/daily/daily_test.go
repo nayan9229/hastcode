@@ -395,6 +395,9 @@ func TestPiece_ABulletinIsDraftedAndFactCheckedByTheBulletinGuide(t *testing.T) 
 		"What changed, Who is affected and what to do, Why it matters",
 		"lead_published",
 		"beat tag",
+		// ticket 04's bulletin-beat and bulletin-source rules
+		"none of them another beat",
+		"one absolute http(s) URL",
 		"Reader must act",
 		"layoffs, funding, earnings and gadgets",
 	} {

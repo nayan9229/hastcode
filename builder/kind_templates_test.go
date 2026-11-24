@@ -106,8 +106,10 @@ var kindTemplates = []kindTemplate{
 			"lead_published": `"2026-10-21T08:00:00+05:30"`,
 			"source_url":     `https://runtime.example.com/releases/4.2.1`,
 		},
-		tokens:    strings.NewReplacer(),
-		rules:     []string{"frontmatter", "bulletins-off", "broken-link", "hero-missing"},
+		tokens: strings.NewReplacer(),
+		rules: []string{"frontmatter", "bulletins-off", "broken-link", "hero-missing",
+			"bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age",
+			"bulletin-beat", "bulletin-keys", "bulletin-explainer-link"},
 		publisher: true,
 	},
 }

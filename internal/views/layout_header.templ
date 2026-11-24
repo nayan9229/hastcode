@@ -1,9 +1,9 @@
 package views
 
 // SiteHeader is the header on every page: wordmark (text; the teal mark is
-// CSS), tagline, Briefs/Search links, the theme toggle (hidden until the
-// inline theme script reveals it, so no dead control without JS) and the
-// Vertical hubs.
+// CSS), tagline, Briefs/Bulletins/Search links (Bulletins only while that
+// section is live), the theme toggle (hidden until the inline theme script
+// reveals it, so no dead control without JS) and the Vertical hubs.
 templ SiteHeader(c Chrome) {
 	<header class="site-header">
 		<div class="wrap bar">
@@ -13,6 +13,9 @@ templ SiteHeader(c Chrome) {
 			</div>
 			<nav class="site-nav" aria-label="Site">
 				<a href={ templ.SafeURL(c.Briefs.URL) }>{ c.Briefs.Name }</a>
+				if c.Bulletins.URL != "" {
+					<a href={ templ.SafeURL(c.Bulletins.URL) }>{ c.Bulletins.Name }</a>
+				}
 				<a href={ templ.SafeURL(c.Search.URL) }>{ c.Search.Name }</a>
 				<button type="button" class="theme-toggle" data-theme-toggle hidden aria-label="Toggle dark mode" title="Toggle dark mode"></button>
 			</nav>
