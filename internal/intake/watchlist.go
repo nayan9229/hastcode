@@ -29,11 +29,11 @@ const briefKind = "brief"
 // (ADR-0015).
 const bulletinKind = "bulletin"
 
-// Beats are the five beats of a Bulletin (ADR-0015), each a tag value
-// spelled as docs/editorial/bulletin-writing-guide.md spells it. A
-// bulletin Source names the beat of its Leads; a Bulletin skeleton carries
-// it as its first tag.
-var Beats = []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-regulation"}
+// Beats are the five beats of a Bulletin (ADR-0015): content.BulletinBeats,
+// the one list the build checks a Bulletin's first tag against. A bulletin
+// Source names the beat of its Leads; a Bulletin skeleton carries it as its
+// first tag.
+var Beats = content.BulletinBeats
 
 // SourceType is how a Source is fetched: the key of the fetcher registry
 // (fetch.go).
