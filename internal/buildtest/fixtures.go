@@ -349,11 +349,17 @@ func HeroPNGTextured(w, h int, noise uint8) []byte {
 // Production build carries (ADR-0008 makes it required there).
 const GAMeasurementID = "G-TEST123456"
 
+// OwnerName is the owner every fixture build names on the About page
+// (site.yaml owner_name, ADR-0015): a Production build with Bulletins on
+// needs one. Tests of a blank name clear it.
+const OwnerName = "Pat Example"
+
 func Config() builder.Config {
 	return builder.Config{
 		SiteURL:         "https://hastcode.test",
 		Mode:            builder.Production,
 		GAMeasurementID: GAMeasurementID,
+		OwnerName:       OwnerName,
 		ToolsDir:        RepoRoot(),
 		Images:          builder.ImageConfig{CacheDir: SharedImageCacheDir(), Fast: true},
 		Verticals: []builder.Vertical{

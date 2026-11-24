@@ -24,10 +24,10 @@ Explainers are grouped into six Verticals: Distributed Systems, Databases &
 Storage, APIs & Networking, Infrastructure & Cloud, AI/ML Systems, and
 Languages & Runtimes.
 
-## Who is behind it
+## Editorial team and independence
 
 HastCode is edited by the HastCode editorial team, which is accountable for
-every piece published here. Every piece carries our house
+every piece published here. Every Explainer and Brief carries our house
 byline, [Mira Vance](/authors/mira-vance/): one consistent editorial voice,
 openly disclosed as a house name rather than a real individual.
 

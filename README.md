@@ -292,6 +292,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go` | Bulletins (ADR-0015): the label and section headings the steps share, loading `content/bulletins/`, the switch (rule `bulletins-off`), and the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`). See "Bulletins" under Conventions. Tests: `builder/bulletin_test.go`. |
 | `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, Bulletin, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
 | `builder/step_{load_static_pages,validate_static_page_paths,render_static_pages}.go`, `step_render_not_found.go` | Static pages from `content/pages/` (slug may not take a Vertical or reserved path, rule `page-path`) and the noindex `/404.html`. |
+| `builder/step_validate_owner_name.go`, `step_transform_owner_section.go`, `internal/views/partial_owner.templ` | Owner on About (ADR-0015): rule `owner-name` on site.yaml's `owner_name`, and the "Who is behind HastCode" section (`views.OwnerSection`, anchor `views.OwnerSectionID`) inserted after About's intro. See "Owner on About" under Conventions. Tests: `builder/owner_test.go`. |
 | `builder/step_render_home.go`, `step_render_verticals.go`, `step_render_kinds.go` | Listings: home `/` (6 latest Explainers, 5 latest Briefs, every Vertical with its `description`, kind links), Vertical hubs `/{vertical}/` and kind pages `/explainers/{kind}/` (both paginated, `s.listingPage`). |
 | `builder/listing.go`, `builder/related.go` | Shared listing helpers: `newestFirst` (via `newestExplainers`/`newestBriefs`), `s.explainerItems`/`s.briefItems` (-> `views.ListingItem` with the 480 px hero thumbnail), `explainerKinds` (badge and kind-page names); `s.readingLists(e)` ("More in {Vertical}" and "Related" at the end of an Explainer). |
 | `builder/step_render_link_gate.go` | The site-wide broken internal link gate (rule `broken-link`), last in the render phase. |
@@ -317,7 +318,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
-| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions). |
+| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who is behind HastCode"; blank warns with `owner-name` and leaves the section out, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions). |
 | `package.json` | Pinned Node build tools (`beautiful-mermaid`, `pagefind`). Not a JS app. |
 
 Planned homes for parallel tickets: editorial gates -> `builder/step_validate_*.go`;
@@ -337,14 +338,14 @@ the build with rule `build-step`. Phases run in order: `phaseLoad` -> `phaseVali
 load fact packs 22 (Repo Profiles), load static pages 25, load briefs 25,
 load bulletins 26, exclude drafts (production only; Explainers, Briefs
 and Bulletins) 30, draw hero cards 35 (every Explainer, Brief and Bulletin without
-`hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, references 10, Brief references 12,
+`hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, owner name 8 (`owner-name`), references 10, Brief references 12,
 no AI note 13 (`ai-note`), Fact Packs 15, unique slugs 20, static page paths 25, Explainer skeleton 30, Repo Profile
 skeleton 32, Brief skeleton 35, section-length warning 40, prose warnings 41
 (`sentence-length`, `banned-word`, `question-heading`), Bulletins switch 44 (`bulletins-off`), verified gate 45, Review-overdue warning 50, validate heroes 50
 (Explainers, Briefs and Bulletins), author photos 55; transform render diagrams 10,
 rewrite Brief Explainer links 20, merge Explainer frontmatter sources 30
 (and a Repo Profile's Fact Pack sources), insert Repo Profile fact sections 35,
-encode heroes 50, encode author photos 55;
+insert the About owner section 40, encode heroes 50, encode author photos 55;
 render reset 0, write site assets 10 (`/mark.svg`, `/apple-touch-icon.png`, and the OG badge), write hero assets 15,
 write author photos 16, upload images 17 (r2 mode), render explainers 20, render briefs 30, render bulletins 35, render author pages 40,
 render briefs index 40, render static pages 45, render vertical hubs 50,
@@ -443,6 +444,28 @@ today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
 daily`) is 0. While true, a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`, with the template and guide).
+
+**Owner on About** (ADR-0015; settles writing-craft ticket 06(b)).
+`site.yaml` `owner_name` is the owner's name, the AdSense account holder,
+and only the Author enters it. With a name, the build inserts a short
+"Who is behind HastCode" section right after the About page's intro
+(`step_transform_owner_section.go`, `views.OwnerSection` in
+`partial_owner.templ`, `<h2 id="who-is-behind-hastcode">`): "HastCode is
+owned by <name>, who is accountable for everything it publishes. One
+editor verifies every claim against its first-party source before
+release." It never says who writes the Pieces (ADR-0014's honesty
+guard). Mira Vance's page and the Editorial Policy link
+`/about/#who-is-behind-hastcode`; the Editorial Policy also has a
+"Bulletins" section (one first-party document, credited to HastCode).
+While `owner_name` is blank, every build warns (rule `owner-name`,
+`step_validate_owner_name.go`) and About is written without the section,
+so a daily release is never blocked; once `bulletins_enabled` is true, a
+blank name fails a Production build (a Preview still only warns). Tests:
+`builder/owner_test.go`, which also builds the repository's own
+`content/pages/` and Mira Vance's page (links, the Bulletins section,
+`ai-note`, no "News", no human-only claim). `buildtest.Config()` carries
+`buildtest.OwnerName`, so fixture builds with Bulletins on pass; tests of
+a blank name clear it.
 
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown
