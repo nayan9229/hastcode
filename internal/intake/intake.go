@@ -17,15 +17,17 @@
 // The rest, also one concern per file:
 //
 //	verticals.go   Vertical and LoadVerticals (site.yaml's Verticals in display order)
-//	watchlist.go   the Watchlist file: Source, Kinds, Beats, LoadWatchlist and its validation (discovery-only hosts refused)
+//	watchlist.go   the Watchlist file: Source, Kinds, Beats, JSONFormats, LoadWatchlist and its validation (discovery-only hosts refused)
 //	fetch.go       the per-Source-type fetcher registry (registerFetcher) and Entry
 //	fetch_feed.go  feed Sources: RSS 2.0 and Atom, the format read from the root element
 //	fetch_github.go  repository Sources: releases through the GitHub REST API (internal/github), never github.com pages
-//	http.go        the HTTP GET a feed fetch makes
+//	fetch_kev.go   json Sources in format cisa-kev: the CISA KEV catalogue, every entry
+//	fetch_advisories.go  json Sources in format github-advisories: reviewed high/critical advisories in listed ecosystems, through the GitHub REST API
+//	http.go        the conditional HTTP GET a feed or KEV fetch makes
 //	lead.go        Lead and its ID
 //	slug.go        slugs: slugify (a Lead's title to a slug), isSlug, and pieceFile (the Piece using a slug, by exact path)
 //	skeleton.go    a pick's draft skeleton: the kind's template filled for the Lead, written only as a new file
-//	state.go       the seen-state file (state.json): every entry ever seen, by Lead ID, and per-Source state
+//	state.go       the seen-state file (state.json): every entry ever seen, by Lead ID, its Decision, and per-Source state
 //	source_state.go   SourceState: a Source's validators (ETag, Last-Modified) and newest entry date
 //	source_health.go  failed and silent Sources in the Report and the run summary
 //	expire.go      expiry: open Leads undecided for ExpireAfter (7 days) become Expired
@@ -65,22 +67,26 @@ type Intake struct {
 	// Templates is the directory of the per-kind templates Pick fills
 	// (<kind>-template.md); default DefaultTemplates.
 	Templates string
-	// HTTP makes the feed requests; default http.DefaultClient. When set,
-	// the GitHub requests use it too.
+	// HTTP makes the feed and KEV requests; default http.DefaultClient.
+	// When set, the GitHub requests (releases, advisories) use its
+	// transport too.
 	HTTP *http.Client
 	// Timeout bounds each request (http.go); default DefaultTimeout.
 	Timeout time.Duration
 	// MaxAge is the age cutoff: a run lists only entries published at most
 	// this long before its clock; default DefaultMaxAge. An older entry is
 	// recorded as seen (TooOld) and never listed, unless a later run with
-	// a wider MaxAge reaches it. An entry with no date is listed once.
+	// a wider MaxAge reaches it. An entry with no date is listed once,
+	// unless its Source is a bulletin one: then it is recorded as Undated,
+	// never listed, and reported once (Report.Undated).
 	MaxAge time.Duration
-	// GitHubURL is the GitHub REST API repository Sources are fetched
-	// from (fetch_github.go); default github.APIURL. Tests point it at a
-	// fake.
+	// GitHubURL is the GitHub REST API repository and github-advisories
+	// Sources are fetched from (fetch_github.go, fetch_advisories.go);
+	// default github.APIURL. Tests point it at a fake.
 	GitHubURL string
 	// Getenv reads the GitHub token (github.EnvToken), needed only when
-	// the Watchlist has a repository Source; default os.Getenv.
+	// the Watchlist has a repository or github-advisories Source; default
+	// os.Getenv.
 	Getenv func(string) string
 	// Now is the run's clock (Lead ages, first-seen dates); default
 	// time.Now.

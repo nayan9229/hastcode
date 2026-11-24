@@ -60,6 +60,26 @@ func TestRun_RejectsAnInvalidWatchlistBeforeAnyRequest(t *testing.T) {
 			[]string{`source "Example Runtime advisories"`, "a bulletin Source needs terms"}},
 		{"discovery-only host on an Explainer Source", strings.Replace(validSource, "https://engineering.example.com/", "https://news.ycombinator.com/", 1),
 			[]string{`source "Example Engineering"`, `site "https://news.ycombinator.com/"`, "Hacker News", "discovery-only"}},
+		// JSON Sources (json_test.go): a json URL in a declared format.
+		{"feed and json", strings.Replace(kevSource, "    format:", "    feed: \"{{server}}/rss.xml\"\n    format:", 1),
+			[]string{`source "CISA KEV"`, "has both feed and json"}},
+		{"json without a format", strings.Replace(kevSource, "    format: cisa-kev\n", "", 1),
+			[]string{`source "CISA KEV"`, "a json Source needs a format (one of cisa-kev, github-advisories)"}},
+		{"format without json", strings.Replace(bulletinSource, "    kind:", "    format: cisa-kev\n    kind:", 1),
+			[]string{`source "Example Runtime advisories"`, `format "cisa-kev" goes with json`}},
+		{"unknown format", strings.Replace(kevSource, "format: cisa-kev", "format: kev", 1),
+			[]string{`source "CISA KEV"`, `unknown format "kev"`}},
+		{"json not a URL", strings.Replace(kevSource, `json: "{{server}}/kev.json"`, "json: kev.json", 1),
+			[]string{`source "CISA KEV"`, `json "kev.json" must be an absolute http(s) URL`}},
+		{"advisories without ecosystems", strings.Replace(advisorySource, "    ecosystems: [npm, pip, go]\n", "", 1),
+			[]string{`source "GitHub Advisory Database"`, "a github-advisories Source needs ecosystems"}},
+		{"unknown ecosystem", strings.Replace(advisorySource, "[npm, pip, go]", "[npm, pypi]", 1),
+			[]string{`source "GitHub Advisory Database"`, `unknown ecosystem "pypi"`, "rubygems, npm, pip"}},
+		{"ecosystems on another Source", strings.Replace(kevSource, "    kind:", "    ecosystems: [npm]\n    kind:", 1),
+			[]string{`source "CISA KEV"`, "ecosystems go with format github-advisories"}},
+		// The token goes to GitHub's API only: the advisories endpoint is fixed.
+		{"advisories elsewhere", strings.Replace(advisorySource, "https://api.github.com/advisories", "https://advisories.example.com/api", 1),
+			[]string{`source "GitHub Advisory Database"`, `json must be https://api.github.com/advisories`}},
 	}
 	// Discovery-only sites and wires never become Sources (research
 	// tech-news-section.md §2.7–§2.8), whichever URL names them.
@@ -76,17 +96,23 @@ func TestRun_RejectsAnInvalidWatchlistBeforeAnyRequest(t *testing.T) {
 		{"site", "https://www.reuters.com/technology/", "Reuters"},
 		{"site", "https://www.ptinews.com/", "PTI"},
 		{"site", "HTTPS://WWW.Reuters.COM./technology/", "Reuters"},
+		{"json", "https://hacker-news.firebaseio.com/v0/newstories.json", "Hacker News"},
 	} {
-		sources := strings.Replace(bulletinSource, "https://security.example.com/", d.url, 1)
-		if d.field == "feed" {
-			sources = strings.Replace(bulletinSource, `"{{server}}/advisories.xml"`, d.url, 1)
+		source, name := bulletinSource, "Example Runtime advisories"
+		switch d.field {
+		case "site":
+			source = strings.Replace(bulletinSource, "https://security.example.com/", d.url, 1)
+		case "feed":
+			source = strings.Replace(bulletinSource, `"{{server}}/advisories.xml"`, d.url, 1)
+		case "json":
+			source, name = strings.Replace(kevSource, `"{{server}}/kev.json"`, d.url, 1), "CISA KEV"
 		}
 		cases = append(cases, struct {
 			name    string
 			sources string
 			want    []string
-		}{"discovery-only " + d.url, sources,
-			[]string{`source "Example Runtime advisories"`, d.field + ` "` + d.url + `"`, d.name, "discovery-only", "never a Source"}})
+		}{"discovery-only " + d.url, source,
+			[]string{`source "` + name + `"`, d.field + ` "` + d.url + `"`, d.name, "discovery-only", "never a Source"}})
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

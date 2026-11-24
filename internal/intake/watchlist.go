@@ -125,10 +125,13 @@ func (s Source) Type() SourceType {
 
 // LoadWatchlist reads and validates the Watchlist file against the known
 // Verticals. Every problem is reported, each naming its Source: an unknown
-// Vertical, kind or beat, both or neither of feed and repository, a
-// duplicate name, a missing name, site or reason, a missing Vertical (an
-// Explainer or Brief Source), beat or terms (a bulletin Source), a
-// malformed URL or repository, a discovery-only site, an unknown key.
+// Vertical, kind or beat, more or fewer than one of feed, repository and
+// json, a json without a known format (or a format without json), a
+// github-advisories Source not at AdvisoryAPI or without known
+// ecosystems (or ecosystems on any other Source), a duplicate name, a
+// missing name, site or reason, a missing Vertical (an Explainer or Brief
+// Source), beat or terms (a bulletin Source), a malformed URL or
+// repository, a discovery-only site, an unknown key.
 func LoadWatchlist(file string, verticals []Vertical) (*Watchlist, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -199,6 +202,21 @@ func (wl *Watchlist) validate(verticals []Vertical) error {
 			bad("format %q goes with json, the JSON API's URL", s.Format)
 		case s.Format != "" && !slices.Contains(JSONFormats, s.Format):
 			bad("unknown format %q (one of %s)", s.Format, strings.Join(JSONFormats, ", "))
+		}
+		if s.Format == string(AdvisorySource) {
+			if s.JSON != AdvisoryAPI {
+				bad("json must be %s: a github-advisories Source is read through the GitHub REST API with GITHUB_TOKEN, never elsewhere", AdvisoryAPI)
+			}
+			if len(s.Ecosystems) == 0 {
+				bad("a github-advisories Source needs ecosystems: the ones whose advisories it lists (of %s)", strings.Join(AdvisoryEcosystems, ", "))
+			}
+			for _, e := range s.Ecosystems {
+				if !slices.Contains(AdvisoryEcosystems, e) {
+					bad("unknown ecosystem %q (one of %s)", e, strings.Join(AdvisoryEcosystems, ", "))
+				}
+			}
+		} else if len(s.Ecosystems) > 0 {
+			bad("ecosystems go with format github-advisories")
 		}
 		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}, {"json", s.JSON}} {
 			if site := discoveryOnlySite(u.url); site != "" {

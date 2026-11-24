@@ -316,6 +316,29 @@ func TestRun_ReportsAMalformedJSONResponseForItsSourceAndGoesOn(t *testing.T) {
 	}
 }
 
+// The advisories are read with the GitHub token, as repository Sources
+// are: without it that Source fails, unasked, and KEV still runs.
+func TestRun_WithoutAGitHubTokenFailsOnlyTheAdvisoriesSource(t *testing.T) {
+	feeds := newFeedServer(t)
+	feeds.serveJSON("/kev.json", "kev.json")
+	in, gh := newIntakeWithGitHub(t, writeWatchlist(t, feeds, "sources:\n"+advisorySource+kevSource))
+	in.Getenv = func(string) string { return "" }
+	offline(t, in, feeds.srv, gh.srv)
+
+	report := mustRun(t, in)
+
+	if len(report.Failed) != 1 || report.Failed[0].Source != "GitHub Advisory Database" ||
+		!strings.Contains(report.Failed[0].Reason, "GITHUB_TOKEN is not set") {
+		t.Errorf("failed = %+v, want only the GitHub Advisory Database, naming GITHUB_TOKEN", report.Failed)
+	}
+	if reqs := gh.requestLog(); len(reqs) != 0 {
+		t.Errorf("GitHub got %d requests without a token, want none", len(reqs))
+	}
+	if len(report.New) != 3 {
+		t.Errorf("KEV beside it lists %d new Leads, want its 3", len(report.New))
+	}
+}
+
 // advisorySource is a GitHub Advisory Database Source following npm, pip
 // and go; it is read through the GitHub REST API (the test's fake).
 const advisorySource = `
