@@ -2,9 +2,14 @@ package intake_test
 
 import (
 	"context"
+	"errors"
+	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"hastcode.com/site/internal/intake"
 )
 
 // validSource is a Watchlist entry that passes; each case breaks it.
@@ -41,11 +46,59 @@ func TestRun_RejectsAnInvalidWatchlistBeforeAnyRequest(t *testing.T) {
 			[]string{"verticle"}},
 		{"every problem reported", strings.Replace(strings.Replace(validSource, "kind: case-study", "kind: casestudy", 1), "distributed-systems", "nope", 1),
 			[]string{`unknown kind "casestudy"`, `unknown vertical "nope"`}},
+		{"missing vertical on an Explainer Source", strings.Replace(validSource, "    vertical: distributed-systems\n", "", 1),
+			[]string{`source "Example Engineering"`, "vertical is required"}},
+		{"unknown beat", strings.Replace(bulletinSource, "beat: security", "beat: secruity", 1),
+			[]string{`source "Example Runtime advisories"`, `unknown beat "secruity"`, "security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms, standards-and-regulation"}},
+		{"unknown beat on a brief Source", strings.Replace(validSource, "kind: case-study", "kind: brief\n    beat: runtimes", 1),
+			[]string{`source "Example Engineering"`, `unknown beat "runtimes"`}},
+		{"bulletin Source without a beat", strings.Replace(bulletinSource, "    beat: security\n", "", 1),
+			[]string{`source "Example Runtime advisories"`, "a bulletin Source needs a beat"}},
+		{"bulletin Source without terms", strings.Replace(bulletinSource, bulletinTerms, "", 1),
+			[]string{`source "Example Runtime advisories"`, "a bulletin Source needs terms"}},
+		{"bulletin Source with blank terms", strings.Replace(bulletinSource, bulletinTerms, "    terms: \" \"\n", 1),
+			[]string{`source "Example Runtime advisories"`, "a bulletin Source needs terms"}},
+		{"discovery-only host on an Explainer Source", strings.Replace(validSource, "https://engineering.example.com/", "https://news.ycombinator.com/", 1),
+			[]string{`source "Example Engineering"`, `site "https://news.ycombinator.com/"`, "Hacker News", "discovery-only"}},
+	}
+	// Discovery-only sites and wires never become Sources (research
+	// tech-news-section.md §2.7–§2.8), whichever URL names them.
+	for _, d := range []struct{ field, url, name string }{
+		{"feed", "https://news.ycombinator.com/rss", "Hacker News"},
+		{"feed", "https://hacker-news.firebaseio.com/v0/topstories.json", "Hacker News"},
+		{"feed", "https://hn.algolia.com/api/v1/search_by_date?tags=story", "Hacker News"},
+		{"feed", "https://lobste.rs/rss", "Lobsters"},
+		{"feed", "https://www.techmeme.com/feed.xml", "Techmeme"},
+		{"feed", "https://www.reddit.com/r/programming/.rss", "Reddit"},
+		{"feed", "https://news.google.com/rss/search?q=kubernetes", "Google News"},
+		{"site", "https://apnews.com/hub/technology", "AP"},
+		{"site", "https://www.ap.org/", "AP"},
+		{"site", "https://www.reuters.com/technology/", "Reuters"},
+		{"site", "https://www.ptinews.com/", "PTI"},
+		{"site", "HTTPS://WWW.Reuters.COM./technology/", "Reuters"},
+	} {
+		sources := strings.Replace(bulletinSource, "https://security.example.com/", d.url, 1)
+		if d.field == "feed" {
+			sources = strings.Replace(bulletinSource, `"{{server}}/advisories.xml"`, d.url, 1)
+		}
+		cases = append(cases, struct {
+			name    string
+			sources string
+			want    []string
+		}{"discovery-only " + d.url, sources,
+			[]string{`source "Example Runtime advisories"`, d.field + ` "` + d.url + `"`, d.name, "discovery-only", "never a Source"}})
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			feeds := newFeedServer(t)
 			in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+tc.sources))
+			// No request may leave the test, even when the check is broken
+			// and a discovery-only URL gets through.
+			var outside []string
+			in.HTTP = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				outside = append(outside, r.URL.String())
+				return nil, errors.New("a Watchlist test makes no request")
+			})}
 
 			_, err := in.Run(context.Background())
 
@@ -57,12 +110,82 @@ func TestRun_RejectsAnInvalidWatchlistBeforeAnyRequest(t *testing.T) {
 					t.Errorf("error does not say %q:\n%v", w, err)
 				}
 			}
-			if n := feeds.requestCount(); n != 0 {
-				t.Errorf("Run made %d requests before failing on the Watchlist", n)
+			if n := feeds.requestCount() + len(outside); n != 0 {
+				t.Errorf("Run made %d requests before failing on the Watchlist: %q", n, outside)
 			}
 			if _, err := os.Stat(in.StateDir); !os.IsNotExist(err) {
 				t.Errorf("Run wrote the state directory before failing on the Watchlist (%v)", err)
 			}
 		})
+	}
+}
+
+// bulletinSource is a Bulletin Source that passes (ADR-0015): kind
+// bulletin, a beat, the terms note, and no Vertical (a Bulletin has none).
+const bulletinSource = `
+  - name: Example Runtime advisories
+    site: https://security.example.com/
+    feed: "{{server}}/advisories.xml"
+    kind: bulletin
+    beat: security
+` + bulletinTerms + `    reason: The runtime vendor's own security advisories, each one a patch a Reader must apply.
+`
+
+// bulletinTerms is bulletinSource's terms line.
+const bulletinTerms = "    terms: \"Read 2026-11-24 at https://security.example.com/terms: advisories may be linked and reported with credit.\"\n"
+
+// Only the discovery-only hosts are refused: a first-party page on a
+// neighbouring host of the same company passes.
+func TestRun_AcceptsFirstPartyHostsBesideTheDiscoveryOnlyOnes(t *testing.T) {
+	feeds := newFeedServer(t)
+	sources := strings.Replace(bulletinSource, "https://security.example.com/", "https://security.googleblog.com/", 1) +
+		strings.Replace(validSource, "https://engineering.example.com/", "https://www.ycombinator.com/blog/", 1)
+	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+sources))
+
+	if _, err := in.Run(context.Background()); err != nil {
+		t.Fatalf("Run refused first-party Sources: %v", err)
+	}
+}
+
+// The committed Source Watchlist passes the check against site.yaml's
+// Verticals, so a bad edit to it fails make test, not the Author's run.
+func TestLoadWatchlist_TheCommittedWatchlistPasses(t *testing.T) {
+	verticals, err := intake.LoadVerticals(filepath.Join("..", "..", "site.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := intake.LoadWatchlist(filepath.Join("..", "..", intake.DefaultWatchlist), verticals); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRun_LoadsABulletinSourceAndListsItsLeadsWithTheirBeat(t *testing.T) {
+	feeds := newFeedServer(t)
+	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+validSource+bulletinSource))
+
+	mustRun(t, in)
+
+	var bulletins []queuedLead
+	for _, l := range readQueue(t, in) {
+		if l.Source == "Example Runtime advisories" {
+			bulletins = append(bulletins, l)
+		}
+	}
+	if len(bulletins) != 2 {
+		t.Fatalf("queue lists %d Leads from the Bulletin Source, want both of its items:\n%+v", len(bulletins), bulletins)
+	}
+	state := readState(t, in)
+	for _, l := range bulletins {
+		if l.Kind != "bulletin" {
+			t.Errorf("Lead %q has kind %q, want the Source's bulletin", l.Title, l.Kind)
+		}
+		// A Bulletin has no Vertical: its Leads are filed under their own heading.
+		if l.Vertical != "Bulletins" {
+			t.Errorf("Lead %q is filed under %q, want Bulletins", l.Title, l.Vertical)
+		}
+		if got := state[l.ID].Beat; got != "security" {
+			t.Errorf("Lead %q has beat %q in the seen-state, want the Source's security", l.Title, got)
+		}
 	}
 }

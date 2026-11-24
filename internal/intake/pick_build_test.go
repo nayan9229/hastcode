@@ -13,7 +13,7 @@ import (
 )
 
 // pickedTree picks one fixture Lead per kind into in's content tree and
-// returns a Build-seam tree holding the four skeletons, the house byline
+// returns a Build-seam tree holding the five skeletons, the house byline
 // they name and the Explainer the Brief links, with the skeletons' paths.
 func pickedTree(t *testing.T) (buildtest.Tree, []string) {
 	t.Helper()
@@ -29,6 +29,7 @@ func pickedTree(t *testing.T) (buildtest.Tree, []string) {
 		{"Why our B-tree pages are 8 KiB", intake.PickOptions{}}, // concept
 		{raftLead, intake.PickOptions{Kind: "comparison"}},       // comparison
 		{walLead, intake.PickOptions{Kind: "brief", Explainers: []string{linked.Slug}}},
+		{advisoryLead, intake.PickOptions{}}, // bulletin
 	}
 	tree := buildtest.NewTree().
 		WithAuthor(buildtest.Author{Slug: "mira-vance", Kind: "organization", Name: "Mira Vance", Body: "HastCode's house byline.\n"}).
@@ -84,6 +85,25 @@ func TestPick_SkeletonsAreDraftsAbsentFromAProductionBuild(t *testing.T) {
 	}
 }
 
+// A Bulletin skeleton is a draft, so a Production build leaves it out
+// (above); once the Author drops draft: true with the Bulletins switch on,
+// its unfilled hints fail the build like any other skeleton's.
+func TestPick_BulletinSkeletonWithItsHintsLeftFailsProductionOnceNotADraft(t *testing.T) {
+	in := newPickIntake(t)
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+	data, err := os.ReadFile(filepath.Join(in.ContentDir, filepath.FromSlash(s.Path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	live := strings.Replace(string(data), "\ndraft: true\n", "\nverified: 2026-10-26\n", 1)
+	cfg := buildtest.Config()
+	cfg.BulletinsEnabled = true
+
+	_, res := buildtest.Build(t, cfg, buildtest.NewTree().With(s.Path, []byte(live)))
+
+	buildtest.RequireErrorRule(t, res, s.Path, "author-placeholder", "TODO(author)")
+}
+
 // A skeleton writes no prose: every body line is a line of its kind's
 // template, except the Lead's line in Sources and a Brief's links to the
 // Explainers it names.
@@ -104,6 +124,7 @@ func TestPick_SkeletonBodyIsTheTemplatesLinesAndTheLeadOnly(t *testing.T) {
 			"TODO(author): our own analysis, never the Source restated: the architectural cause, the lesson for a Reader's systems, and a link to the Explainer that teaches it, as [the idea](metastable-failures). Say \"we infer\" for anything the Source does not state.",
 			"TODO(author): link [the idea](http-connection-reuse) where the analysis uses it.",
 		}},
+		{advisoryLead, intake.PickOptions{}, "bulletin", nil}, // the Lead's link is its source_url
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			tmpl, err := os.ReadFile(filepath.Join(in.Templates, tc.kind+"-template.md"))
