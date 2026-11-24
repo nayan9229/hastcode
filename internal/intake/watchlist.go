@@ -45,15 +45,37 @@ const (
 	// RepositorySource has a GitHub repository (owner/name) whose releases
 	// are its items.
 	RepositorySource SourceType = "repository"
+	// KEVSource has a json URL serving the CISA Known Exploited
+	// Vulnerabilities catalogue (format cisa-kev; fetch_kev.go).
+	KEVSource SourceType = "cisa-kev"
+	// AdvisorySource is the GitHub Advisory Database, read through the
+	// GitHub REST API (format github-advisories; fetch_advisories.go).
+	AdvisorySource SourceType = "github-advisories"
 )
+
+// JSONFormats are the JSON formats a Source may declare (format, beside
+// its json URL), each the name of its Source type: a JSON API is read
+// only by the code written for its documented shape, never guessed.
+var JSONFormats = []string{string(KEVSource), string(AdvisorySource)}
+
+// AdvisoryAPI is the one json URL a github-advisories Source may give: the
+// REST endpoint it is read from, through Intake.GitHubURL with the GitHub
+// token, so the token only ever goes to GitHub's API.
+const AdvisoryAPI = "https://api.github.com/advisories"
+
+// AdvisoryEcosystems are the package ecosystems the GitHub Advisory
+// Database files advisories under (the ecosystem values of
+// https://docs.github.com/en/rest/security-advisories/global-advisories,
+// read 2026-11-24): a github-advisories Source lists the ones it follows.
+var AdvisoryEcosystems = []string{"rubygems", "npm", "pip", "maven", "nuget", "composer", "go", "rust", "erlang", "actions", "pub", "other", "swift"}
 
 // Watchlist is the Source Watchlist file.
 type Watchlist struct {
 	Sources []Source `yaml:"sources"`
 }
 
-// Source is one Watchlist entry (GLOSSARY "Source"). Exactly one of Feed
-// and Repository is set; Vertical, Kind and Beat are copied onto every
+// Source is one Watchlist entry (GLOSSARY "Source"). Exactly one of Feed,
+// Repository and JSON is set; Vertical, Kind and Beat are copied onto every
 // Lead it yields, never guessed.
 type Source struct {
 	// Name identifies the Source in the queue and the state; it is part of
@@ -65,6 +87,15 @@ type Source struct {
 	Feed string `yaml:"feed"`
 	// Repository is a GitHub repository, owner/name.
 	Repository string `yaml:"repository"`
+	// JSON is the URL of a JSON API, read in its declared Format.
+	JSON string `yaml:"json"`
+	// Format is the JSON format of JSON (JSONFormats): required with
+	// JSON, refused without it.
+	Format string `yaml:"format"`
+	// Ecosystems are the package ecosystems (AdvisoryEcosystems) whose
+	// advisories a github-advisories Source lists: required there,
+	// refused on any other Source.
+	Ecosystems []string `yaml:"ecosystems"`
 	// Vertical is a Vertical slug from site.yaml; optional on a bulletin
 	// Source, since a Bulletin has no Vertical (its Leads are filed under
 	// "Bulletins" in the queue).
@@ -83,18 +114,24 @@ type Source struct {
 
 // Type is how the Source is fetched.
 func (s Source) Type() SourceType {
-	if s.Repository != "" {
+	switch {
+	case s.Repository != "":
 		return RepositorySource
+	case s.JSON != "":
+		return SourceType(s.Format)
 	}
 	return FeedSource
 }
 
 // LoadWatchlist reads and validates the Watchlist file against the known
 // Verticals. Every problem is reported, each naming its Source: an unknown
-// Vertical, kind or beat, both or neither of feed and repository, a
-// duplicate name, a missing name, site or reason, a missing Vertical (an
-// Explainer or Brief Source), beat or terms (a bulletin Source), a
-// malformed URL or repository, a discovery-only site, an unknown key.
+// Vertical, kind or beat, more or fewer than one of feed, repository and
+// json, a json without a known format (or a format without json), a
+// github-advisories Source not at AdvisoryAPI or without known
+// ecosystems (or ecosystems on any other Source), a duplicate name, a
+// missing name, site or reason, a missing Vertical (an Explainer or Brief
+// Source), beat or terms (a bulletin Source), a malformed URL or
+// repository, a discovery-only site, an unknown key.
 func LoadWatchlist(file string, verticals []Vertical) (*Watchlist, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -136,19 +173,52 @@ func (wl *Watchlist) validate(verticals []Vertical) error {
 		if !isHTTPURL(s.Site) {
 			bad("site %q must be an absolute http(s) URL", s.Site)
 		}
+		var given []string
+		for _, f := range []struct{ field, value string }{{"feed", s.Feed}, {"repository", s.Repository}, {"json", s.JSON}} {
+			if f.value != "" {
+				given = append(given, f.field)
+			}
+		}
 		switch {
-		case s.Feed != "" && s.Repository != "":
-			bad("has both feed and repository; give one")
-		case s.Feed == "" && s.Repository == "":
-			bad("has neither feed nor repository; give one")
+		case len(given) == 0:
+			bad("has neither feed nor repository nor json; give one")
+		case len(given) == 2:
+			bad("has both %s and %s; give one", given[0], given[1])
+		case len(given) > 2:
+			bad("has feed, repository and json; give one")
 		case s.Feed != "" && !isHTTPURL(s.Feed):
 			bad("feed %q must be an absolute http(s) URL", s.Feed)
+		case s.JSON != "" && !isHTTPURL(s.JSON):
+			bad("json %q must be an absolute http(s) URL", s.JSON)
 		case s.Repository != "":
 			if _, err := content.ParseRepo(s.Repository); err != nil {
 				bad("repository %v", err)
 			}
 		}
-		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}} {
+		switch {
+		case s.JSON != "" && s.Format == "":
+			bad("a json Source needs a format (one of %s)", strings.Join(JSONFormats, ", "))
+		case s.Format != "" && s.JSON == "":
+			bad("format %q goes with json, the JSON API's URL", s.Format)
+		case s.Format != "" && !slices.Contains(JSONFormats, s.Format):
+			bad("unknown format %q (one of %s)", s.Format, strings.Join(JSONFormats, ", "))
+		}
+		if s.Format == string(AdvisorySource) {
+			if s.JSON != AdvisoryAPI {
+				bad("json must be %s: a github-advisories Source is read through the GitHub REST API with GITHUB_TOKEN, never elsewhere", AdvisoryAPI)
+			}
+			if len(s.Ecosystems) == 0 {
+				bad("a github-advisories Source needs ecosystems: the ones whose advisories it lists (of %s)", strings.Join(AdvisoryEcosystems, ", "))
+			}
+			for _, e := range s.Ecosystems {
+				if !slices.Contains(AdvisoryEcosystems, e) {
+					bad("unknown ecosystem %q (one of %s)", e, strings.Join(AdvisoryEcosystems, ", "))
+				}
+			}
+		} else if len(s.Ecosystems) > 0 {
+			bad("ecosystems go with format github-advisories")
+		}
+		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}, {"json", s.JSON}} {
 			if site := discoveryOnlySite(u.url); site != "" {
 				bad("%s %q is %s, a discovery-only site: never a Source (docs/research/tech-news-section.md §2.7–§2.8); add the first-party publisher it points to instead", u.field, u.url, site)
 			}

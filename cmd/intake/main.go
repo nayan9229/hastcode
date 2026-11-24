@@ -13,8 +13,8 @@
 // dismiss write nothing else, and nothing under -content. A pick writes
 // one draft skeleton under -content, from the kind's template in
 // -templates. Repository
-// Sources read GITHUB_TOKEN, as the fetch command does; a feed-only
-// Watchlist needs none. All logic is in internal/intake; main is flags and
+// and github-advisories Sources read GITHUB_TOKEN, as the fetch command
+// does; a Watchlist without them needs none. All logic is in internal/intake; main is flags and
 // exit codes:
 //
 //	0  done, even when Sources failed (each is named in the summary)

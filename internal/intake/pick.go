@@ -82,7 +82,7 @@ func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string
 		return "", err
 	}
 	lead, ok := st.Leads[id]
-	if !ok || lead.Decision == TooOld {
+	if !ok || lead.Decision == TooOld || lead.Decision == Undated {
 		return "", fmt.Errorf("intake: no Lead %q in %s (IDs are in the queue, %s)", id, in.StateDir, QueueFile)
 	}
 	if lead.Decision != Open {

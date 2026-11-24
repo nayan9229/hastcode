@@ -57,17 +57,18 @@ func TestRun_MarksALeadABulletinAlreadyReportsAsCovered(t *testing.T) {
 	if err := os.WriteFile(file, []byte(bulletin), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+bulletinSource))
+	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+validSource+bulletinSource))
 	in.ContentDir = contentDir
 
 	got := readQueueAfterRun(t, in)
 
 	want := map[string]bool{
 		"Example Runtime 4.2.1 fixes a header parsing flaw": true,
-		"Example Runtime 4.0 reaches end of support":        false,
+		"How we lost a region for 40 minutes":               false,
+		"Raft in production: five years on":                 false,
 	}
 	if len(got) != len(want) {
-		t.Fatalf("queue lists %q, want the 2 advisories", titles(got))
+		t.Fatalf("queue lists %q, want the dated advisory and the two posts", titles(got))
 	}
 	for _, l := range got {
 		if l.Covered != want[l.Title] {

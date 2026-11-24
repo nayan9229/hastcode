@@ -25,17 +25,20 @@ const testToken = "test-token"
 // approach, internal/factpack/fake_test.go) answering only
 // GET /repos/{owner}/{name}/releases: the JSON a test set for the
 // repository, else [] (a repository with no releases), paginated by
-// per_page and page with a Link rel="next" header. It sends a weak ETag
-// derived from the body and answers 304 to a matching If-None-Match, as
-// GitHub does, with GitHub's rate-limit headers on every answer. Anything
-// else is 404. It records every request.
+// per_page and page with a Link rel="next" header; and GET /advisories:
+// the JSON a test set (else []), as set, whatever the query asks, so a
+// test sees Intake's own filter. It sends a weak ETag derived from the
+// body and answers 304 to a matching If-None-Match, as GitHub does, with
+// GitHub's rate-limit headers on every answer. Anything else is 404. It
+// records every request.
 type fakeGitHub struct {
 	t   *testing.T
 	srv *httptest.Server
 
-	mu       sync.Mutex
-	releases map[string][]byte // "example/runtime" -> JSON body
-	requests []githubRequest
+	mu         sync.Mutex
+	releases   map[string][]byte // "example/runtime" -> JSON body
+	advisories []byte            // GET /advisories's body; nil: []
+	requests   []githubRequest
 }
 
 // githubRequest is one request the fake received and how it answered.
@@ -71,6 +74,24 @@ func (g *fakeGitHub) setReleases(repo string, body []byte) {
 	g.releases[repo] = body
 }
 
+// serveAdvisories answers GET /advisories with the JSON in file
+// (testdata/github/…).
+func (g *fakeGitHub) serveAdvisories(file string) {
+	g.t.Helper()
+	data, err := os.ReadFile(filepath.Join("testdata", "github", file))
+	if err != nil {
+		g.t.Fatal(err)
+	}
+	g.setAdvisories(data)
+}
+
+// setAdvisories answers GET /advisories with body from now on.
+func (g *fakeGitHub) setAdvisories(body []byte) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.advisories = body
+}
+
 func (g *fakeGitHub) serve(w http.ResponseWriter, r *http.Request) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -85,22 +106,31 @@ func (g *fakeGitHub) serve(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-RateLimit-Reset", strconv.FormatInt(time.Now().Add(time.Hour).Unix(), 10))
 	h.Set("X-RateLimit-Resource", "core")
 
-	repo, ok := strings.CutPrefix(r.URL.Path, "/repos/")
-	repo, ok2 := strings.CutSuffix(repo, "/releases")
-	if !ok || !ok2 || strings.Count(repo, "/") != 1 {
-		w.WriteHeader(status)
-		fmt.Fprint(w, `{"message":"Not Found","status":"404"}`)
-		return
-	}
-	all, ok := g.releases[repo]
-	if !ok {
-		all = []byte("[]")
-	}
-	body, next := g.page(all, r.URL.Query())
-	if next != 0 {
-		q := r.URL.Query()
-		q.Set("page", strconv.Itoa(next))
-		h.Set("Link", fmt.Sprintf(`<%s%s?%s>; rel="next"`, g.srv.URL, r.URL.Path, q.Encode()))
+	var body []byte
+	if r.URL.Path == "/advisories" {
+		body = g.advisories
+		if body == nil {
+			body = []byte("[]")
+		}
+	} else {
+		repo, ok := strings.CutPrefix(r.URL.Path, "/repos/")
+		repo, ok2 := strings.CutSuffix(repo, "/releases")
+		if !ok || !ok2 || strings.Count(repo, "/") != 1 {
+			w.WriteHeader(status)
+			fmt.Fprint(w, `{"message":"Not Found","status":"404"}`)
+			return
+		}
+		all, ok := g.releases[repo]
+		if !ok {
+			all = []byte("[]")
+		}
+		var next int
+		body, next = g.page(all, r.URL.Query())
+		if next != 0 {
+			q := r.URL.Query()
+			q.Set("page", strconv.Itoa(next))
+			h.Set("Link", fmt.Sprintf(`<%s%s?%s>; rel="next"`, g.srv.URL, r.URL.Path, q.Encode()))
+		}
 	}
 	etag := fmt.Sprintf(`W/"%x"`, sha256.Sum256(body))
 	h.Set("ETag", etag)
