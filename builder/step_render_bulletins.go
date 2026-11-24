@@ -70,7 +70,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 // draft in a Preview), since /bulletins/ is then not written.
 func bulletinTrail(s *site, b *content.Bulletin) []views.Link {
 	trail := []views.Link{{Name: "Home", URL: homeURL}}
-	if s.bulletinsLive() {
+	if s.bulletinsSectionOn() {
 		trail = append(trail, views.Link{Name: bulletinsLabel, URL: bulletinsIndexURL})
 	}
 	return append(trail, views.Link{Name: b.Title, URL: bulletinURL(b)})

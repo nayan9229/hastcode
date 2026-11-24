@@ -18,7 +18,7 @@ const bulletinsIndexDescription = "Short, dated reports of one first-party docum
 // it is written only while the section is live (switch on, at least one
 // live Bulletin), so no Reader lands on an empty section.
 func renderBulletinsIndex(s *site) error {
-	if !s.bulletinsLive() {
+	if !s.bulletinsSectionOn() {
 		return nil
 	}
 	for _, lp := range paginate(newestBulletins(s.liveBulletins()), listingPageSize, bulletinsIndexURL) {

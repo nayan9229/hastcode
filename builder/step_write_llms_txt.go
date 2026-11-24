@@ -26,7 +26,7 @@ func writeLlmsTxt(s *site) error {
 	}
 	b.WriteString("\n## Briefs\n\n")
 	fmt.Fprintf(&b, "- [Briefs](%s): short, dated commentary on something that just happened, with the architectural \"why it matters\", linking into Explainers.\n", s.absURL(briefsIndexURL))
-	live := s.bulletinsLive()
+	live := s.bulletinsSectionOn()
 	if live {
 		fmt.Fprintf(&b, "\n## %s\n\n", bulletinsLabel)
 		fmt.Fprintf(&b, "- [%s](%s): short, dated reports of one first-party document each (a release, advisory or changelog): what changed, who is affected and what to do. Credited to %s.\n",

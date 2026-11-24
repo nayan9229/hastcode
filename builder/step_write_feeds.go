@@ -92,7 +92,7 @@ func writeFeeds(s *site) error {
 	if err := s.writeFeed(briefsFeed(), briefsIndexURL, views.Tagline, briefs); err != nil {
 		return err
 	}
-	if s.bulletinsLive() {
+	if s.bulletinsSectionOn() {
 		if err := s.writeFeed(bulletinsFeed(), bulletinsIndexURL, views.Tagline, bulletins); err != nil {
 			return err
 		}

@@ -34,14 +34,8 @@ import (
 	"hastcode.com/site/internal/release"
 )
 
-// india is the offset the clock is read in: the one make lead dates drafts
-// in, so -gaps and -bulletin-allowance read today as the same India day a
-// skeleton carries. verified and reviewed are written in each Piece's own
-// offset regardless.
-var india = content.India
-
 func main() {
-	content := flag.String("content", "content", "content directory")
+	contentDir := flag.String("content", "content", "content directory")
 	site := flag.String("site", "site.yaml", "site config, for bulletins_enabled")
 	files := flag.String("files", "", "drafts to release, space- or comma-separated; empty = every draft")
 	dry := flag.Bool("dry", false, "print the plan and write nothing")
@@ -52,17 +46,21 @@ func main() {
 	nowFlag := flag.String("now", "", "the clock, RFC 3339 (default: now), read in India time")
 	flag.Parse()
 
-	now := time.Now().In(india)
+	// The clock is read in India time (content.India), the one make lead
+	// dates drafts in, so -gaps and -bulletin-allowance read today as the
+	// same India day a skeleton carries. verified and reviewed are written
+	// in each Piece's own offset regardless.
+	now := time.Now().In(content.India)
 	if *nowFlag != "" {
 		t, err := time.Parse(time.RFC3339, *nowFlag)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "release: -now %q is not RFC 3339\n", *nowFlag)
 			os.Exit(2)
 		}
-		now = t.In(india)
+		now = t.In(content.India)
 	}
 	if *gaps {
-		g, err := release.GapDays(*content, now, *lookBack)
+		g, err := release.GapDays(*contentDir, now, *lookBack)
 		if err != nil {
 			fail(err)
 		}
@@ -77,7 +75,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "release: -redate takes exactly one -files path")
 			os.Exit(2)
 		}
-		if err := release.Redate(*content, files[0], *redate); err != nil {
+		if err := release.Redate(*contentDir, files[0], *redate); err != nil {
 			fail(err)
 		}
 		return
@@ -90,7 +88,7 @@ func main() {
 	}
 	bulletins := release.Bulletins(cfg.BulletinsEnabled)
 	if *allowance {
-		n, reason, err := release.BulletinAllowance(*content, now, bulletins)
+		n, reason, err := release.BulletinAllowance(*contentDir, now, bulletins)
 		if err != nil {
 			fail(err)
 		}
@@ -100,7 +98,7 @@ func main() {
 		}
 		return
 	}
-	plan, err := release.NewPlan(*content, strings.Fields(strings.ReplaceAll(*files, ",", " ")), now, bulletins)
+	plan, err := release.NewPlan(*contentDir, strings.Fields(strings.ReplaceAll(*files, ",", " ")), now, bulletins)
 	if err != nil {
 		fail(err)
 	}

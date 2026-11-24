@@ -52,11 +52,11 @@ func (s *site) isLive(b *content.Bulletin) bool {
 	return s.cfg.BulletinsEnabled && !b.Draft
 }
 
-// bulletinsLive reports whether the Bulletins section exists: the switch
+// bulletinsSectionOn reports whether the Bulletins section exists: the switch
 // is on and at least one Bulletin is live. Only then are its index, menu
 // link and feed written (spec "Pages"), so no Reader lands on an empty
 // section.
-func (s *site) bulletinsLive() bool {
+func (s *site) bulletinsSectionOn() bool {
 	return len(s.liveBulletins()) > 0
 }
 

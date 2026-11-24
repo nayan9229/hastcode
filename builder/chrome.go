@@ -88,7 +88,7 @@ func (s *site) chrome() views.Chrome {
 			{Name: "RSS (Briefs)", URL: briefsFeedURL},
 		},
 	}
-	if s.bulletinsLive() {
+	if s.bulletinsSectionOn() {
 		c.Bulletins = views.Link{Name: bulletinsLabel, URL: bulletinsIndexURL}
 	}
 	for _, v := range s.sortedVerticals() {
