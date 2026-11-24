@@ -14,7 +14,7 @@ MODE    ?= production
 # Extra builder flags, e.g. FLAGS=-skip-search-index with MODE=preview.
 FLAGS   ?=
 
-.PHONY: generate build test vet check dev adapt prune-images lint-workflows fetch refresh intake lead lead-dismiss daily release crawl-check
+.PHONY: generate build test vet check dev adapt prune-images lint-workflows fetch refresh intake lead lead-dismiss daily release crawl-check minutes
 
 # `make dev`: build (preview mode by default, so drafts show) and serve the
 # output plus the subscribe function behind the built config.json routes
@@ -139,6 +139,14 @@ daily: generate
 FILES ?=
 release: generate
 	FILES="$(FILES)" DRY="$(DRY)" scripts/release.sh
+
+# `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
+# spent:" lines (the Author fills one per draft) and print the minutes per
+# day, the average over the last 14 days and where Phase 0 stands. A line
+# left blank or not a whole number is listed by file and its day marked
+# incomplete; nothing is guessed. Read-only: changes no file.
+minutes:
+	python3 scripts/daily/minutes.py
 
 # `make crawl-check`: the weekly read-only check that search and answer
 # crawlers can still reach live Production (site.yaml site_url). It reads
