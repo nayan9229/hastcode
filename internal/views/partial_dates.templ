@@ -1,6 +1,10 @@
 package views
 
-import "time"
+import (
+	"time"
+
+	"hastcode.com/site/internal/content"
+)
 
 // PieceDates shows the published and last-reviewed dates. datetime carries
 // the exact RFC 3339 instant (with the frontmatter's offset) so it matches
@@ -14,10 +18,7 @@ templ PieceDates(published, reviewed time.Time) {
 
 func humanDate(t time.Time) string { return t.Format("2 January 2006") }
 
-// indiaTime is India Standard Time, UTC+05:30 all year (India keeps no
-// daylight saving), fixed so the build needs no time zone database.
-var indiaTime = time.FixedZone("IST", 5*60*60+30*60)
-
-// indiaDateTime is t's date and time in India time, e.g. "24 November
-// 2026, 09:30 IST": how a Bulletin shows when it was published.
-func indiaDateTime(t time.Time) string { return t.In(indiaTime).Format("2 January 2006, 15:04 MST") }
+// indiaDateTime is t's date and time in India time (content.India, the
+// fixed +05:30 zone drafts are dated in), e.g. "24 November 2026, 09:30
+// IST": how a Bulletin shows when it was published.
+func indiaDateTime(t time.Time) string { return t.In(content.India).Format("2 January 2006, 15:04 MST") }

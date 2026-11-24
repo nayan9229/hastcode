@@ -407,7 +407,7 @@ optional `hero`/`hero_alt`. No `author`, `vertical`, `kind`, `reviewed`,
 "Bulletin", the title, the three H2 sections "What changed", "Who is
 affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
 the first ad slot follows "What changed"), its date and time in India time
-("24 November 2026, 09:30 IST"; the `<time datetime>` and JSON-LD keep the
+(`content.India`, "24 November 2026, 09:30 IST"; the `<time datetime>` and JSON-LD keep the
 frontmatter's offset), "By HastCode" linking `/about/` in place of a byline
 (`partial_credit.templ`, `.credit a.p-author`), the source's host, a
 NewsArticle whose author is the HastCode Organization with the About page
