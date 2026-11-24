@@ -23,14 +23,34 @@ import (
 	"hastcode.com/site/internal/content"
 )
 
+// Kind is which kind of Piece a content file holds, by its folder.
+type Kind string
+
+const (
+	Explainer Kind = "Explainer" // explainers/<vertical>/: carries kind and reviewed
+	Brief     Kind = "Brief"     // briefs/
+	Bulletin  Kind = "Bulletin"  // bulletins/ (ADR-0015)
+)
+
+// kindOf is the kind of the Piece at rel, a content-relative,
+// slash-separated path.
+func kindOf(rel string) Kind {
+	switch {
+	case strings.HasPrefix(rel, "explainers/"):
+		return Explainer
+	case strings.HasPrefix(rel, "bulletins/"):
+		return Bulletin
+	}
+	return Brief
+}
+
 // Piece is one content file's release-relevant frontmatter.
 type Piece struct {
 	Path      string // relative to the content directory, slash-separated
+	Kind      Kind
 	Title     string
 	Published time.Time
 	Draft     bool
-	Explainer bool // under explainers/ (carries kind and reviewed)
-	Bulletin  bool // under bulletins/; neither means a Brief
 }
 
 // Day is the Piece's Publication Day: the calendar day of published in its
@@ -51,7 +71,7 @@ var (
 
 // bucket is the daily cap the Piece counts against.
 func (p Piece) bucket() bucket {
-	if p.Bulletin {
+	if p.Kind == Bulletin {
 		return bulletins
 	}
 	return explainersAndBriefs
@@ -114,7 +134,7 @@ func BulletinAllowance(contentDir string, now time.Time, bulletinsSwitch Bulleti
 	today := now.Format(time.DateOnly)
 	allowance := content.MaxBulletinsPerDay
 	for _, p := range pieces {
-		if p.Bulletin && p.Day() == today {
+		if p.Kind == Bulletin && p.Day() == today {
 			allowance--
 		}
 	}
@@ -133,10 +153,10 @@ func Redate(contentDir, file, day string) error {
 	if err != nil {
 		return err
 	}
-	switch {
-	case strings.HasPrefix(rel, "bulletins/"):
+	switch kindOf(rel) {
+	case Bulletin:
 		return fmt.Errorf("%s: a Bulletin is never re-dated to a Gap Day: it expires, like a Brief (ADR-0012, ADR-0015)", rel)
-	case !strings.HasPrefix(rel, "explainers/"):
+	case Brief:
 		return fmt.Errorf("%s: only an Explainer may be re-dated to a Gap Day, never a Brief (ADR-0012)", rel)
 	}
 	path := filepath.Join(contentDir, filepath.FromSlash(rel))
@@ -235,11 +255,10 @@ func read(path, rel string) (Piece, error) {
 	}
 	return Piece{
 		Path:      rel,
+		Kind:      kindOf(rel),
 		Title:     values["title"],
 		Published: published,
 		Draft:     values["draft"] == "true",
-		Explainer: strings.HasPrefix(rel, "explainers/"),
-		Bulletin:  strings.HasPrefix(rel, "bulletins/"),
 	}, nil
 }
 
@@ -304,7 +323,7 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 		for _, p := range pieces {
 			switch {
 			case !p.Draft:
-			case p.Bulletin && bulletinsSwitch == BulletinsOff:
+			case p.Kind == Bulletin && bulletinsSwitch == BulletinsOff:
 				held = append(held, p)
 			default:
 				releases = append(releases, p)
@@ -322,7 +341,7 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 				return nil, fmt.Errorf("%s: not an Explainer, Brief or Bulletin under %s", f, contentDir)
 			case !p.Draft:
 				return nil, fmt.Errorf("%s: not a draft (no draft: true), nothing to release", p.Path)
-			case p.Bulletin && bulletinsSwitch == BulletinsOff:
+			case p.Kind == Bulletin && bulletinsSwitch == BulletinsOff:
 				return nil, fmt.Errorf("%s: %s. Leave it out of FILES=", p.Path, switchedOff)
 			}
 			releases = append(releases, p)
@@ -427,7 +446,7 @@ func (p *Plan) Apply() error {
 				case "draft", "verified":
 					continue // dropped; verified is re-added after published
 				case "reviewed":
-					if piece.Explainer {
+					if piece.Kind == Explainer {
 						out = append(out, reviewed)
 						hadReviewed = true
 						continue
@@ -438,7 +457,7 @@ func (p *Plan) Apply() error {
 					out = append(out, verified)
 				}
 			}
-			if piece.Explainer && !hadReviewed {
+			if piece.Kind == Explainer && !hadReviewed {
 				out = append(out, reviewed)
 			}
 			return out
