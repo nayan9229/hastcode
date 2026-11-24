@@ -45,15 +45,23 @@ const (
 	// RepositorySource has a GitHub repository (owner/name) whose releases
 	// are its items.
 	RepositorySource SourceType = "repository"
+	// KEVSource has a json URL serving the CISA Known Exploited
+	// Vulnerabilities catalogue (format cisa-kev; fetch_kev.go).
+	KEVSource SourceType = "cisa-kev"
 )
+
+// JSONFormats are the JSON formats a Source may declare (format, beside
+// its json URL), each the name of its Source type: a JSON API is read
+// only by the code written for its documented shape, never guessed.
+var JSONFormats = []string{string(KEVSource)}
 
 // Watchlist is the Source Watchlist file.
 type Watchlist struct {
 	Sources []Source `yaml:"sources"`
 }
 
-// Source is one Watchlist entry (GLOSSARY "Source"). Exactly one of Feed
-// and Repository is set; Vertical, Kind and Beat are copied onto every
+// Source is one Watchlist entry (GLOSSARY "Source"). Exactly one of Feed,
+// Repository and JSON is set; Vertical, Kind and Beat are copied onto every
 // Lead it yields, never guessed.
 type Source struct {
 	// Name identifies the Source in the queue and the state; it is part of
@@ -65,6 +73,11 @@ type Source struct {
 	Feed string `yaml:"feed"`
 	// Repository is a GitHub repository, owner/name.
 	Repository string `yaml:"repository"`
+	// JSON is the URL of a JSON API, read in its declared Format.
+	JSON string `yaml:"json"`
+	// Format is the JSON format of JSON (JSONFormats): required with
+	// JSON, refused without it.
+	Format string `yaml:"format"`
 	// Vertical is a Vertical slug from site.yaml; optional on a bulletin
 	// Source, since a Bulletin has no Vertical (its Leads are filed under
 	// "Bulletins" in the queue).
@@ -83,8 +96,11 @@ type Source struct {
 
 // Type is how the Source is fetched.
 func (s Source) Type() SourceType {
-	if s.Repository != "" {
+	switch {
+	case s.Repository != "":
 		return RepositorySource
+	case s.JSON != "":
+		return SourceType(s.Format)
 	}
 	return FeedSource
 }
@@ -136,19 +152,37 @@ func (wl *Watchlist) validate(verticals []Vertical) error {
 		if !isHTTPURL(s.Site) {
 			bad("site %q must be an absolute http(s) URL", s.Site)
 		}
+		var given []string
+		for _, f := range []struct{ field, value string }{{"feed", s.Feed}, {"repository", s.Repository}, {"json", s.JSON}} {
+			if f.value != "" {
+				given = append(given, f.field)
+			}
+		}
 		switch {
-		case s.Feed != "" && s.Repository != "":
-			bad("has both feed and repository; give one")
-		case s.Feed == "" && s.Repository == "":
-			bad("has neither feed nor repository; give one")
+		case len(given) == 0:
+			bad("has neither feed nor repository nor json; give one")
+		case len(given) == 2:
+			bad("has both %s and %s; give one", given[0], given[1])
+		case len(given) > 2:
+			bad("has feed, repository and json; give one")
 		case s.Feed != "" && !isHTTPURL(s.Feed):
 			bad("feed %q must be an absolute http(s) URL", s.Feed)
+		case s.JSON != "" && !isHTTPURL(s.JSON):
+			bad("json %q must be an absolute http(s) URL", s.JSON)
 		case s.Repository != "":
 			if _, err := content.ParseRepo(s.Repository); err != nil {
 				bad("repository %v", err)
 			}
 		}
-		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}} {
+		switch {
+		case s.JSON != "" && s.Format == "":
+			bad("a json Source needs a format (one of %s)", strings.Join(JSONFormats, ", "))
+		case s.Format != "" && s.JSON == "":
+			bad("format %q goes with json, the JSON API's URL", s.Format)
+		case s.Format != "" && !slices.Contains(JSONFormats, s.Format):
+			bad("unknown format %q (one of %s)", s.Format, strings.Join(JSONFormats, ", "))
+		}
+		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}, {"json", s.JSON}} {
 			if site := discoveryOnlySite(u.url); site != "" {
 				bad("%s %q is %s, a discovery-only site: never a Source (docs/research/tech-news-section.md §2.7–§2.8); add the first-party publisher it points to instead", u.field, u.url, site)
 			}

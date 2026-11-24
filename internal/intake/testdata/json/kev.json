@@ -1,0 +1,51 @@
+{
+  "title": "CISA Catalog of Known Exploited Vulnerabilities",
+  "catalogVersion": "2026.10.25",
+  "dateReleased": "2026-10-25T18:02:11.0420Z",
+  "count": 3,
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2026-41234",
+      "vendorProject": "Example Networks",
+      "product": "EdgeGate",
+      "vulnerabilityName": "Example Networks EdgeGate Authentication Bypass Vulnerability",
+      "dateAdded": "2026-10-25",
+      "shortDescription": "Example Networks EdgeGate contains an authentication bypass vulnerability that allows a remote attacker to gain administrative access.",
+      "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+      "dueDate": "2026-11-15",
+      "knownRansomwareCampaignUse": "Known",
+      "notes": "https://security.example.net/advisories/EG-2026-07 ; https://nvd.nist.gov/vuln/detail/CVE-2026-41234",
+      "cwes": [
+        "CWE-287"
+      ]
+    },
+    {
+      "cveID": "CVE-2026-39001",
+      "vendorProject": "Example Software",
+      "product": "Example Runtime",
+      "vulnerabilityName": "Example Runtime Use-After-Free Vulnerability",
+      "dateAdded": "2026-10-23",
+      "shortDescription": "Example Runtime contains a use-after-free vulnerability that could allow a remote attacker to execute code via a crafted request.",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+      "dueDate": "2026-11-13",
+      "knownRansomwareCampaignUse": "Unknown",
+      "notes": "https://security.example.com/advisories/ex-2026-0042 ; https://nvd.nist.gov/vuln/detail/CVE-2026-39001",
+      "cwes": [
+        "CWE-416"
+      ]
+    },
+    {
+      "cveID": "CVE-2019-11510",
+      "vendorProject": "Example Corp",
+      "product": "Legacy VPN",
+      "vulnerabilityName": "Example Corp Legacy VPN Arbitrary File Read Vulnerability",
+      "dateAdded": "2026-10-20",
+      "shortDescription": "Example Corp Legacy VPN contains an arbitrary file read vulnerability that allows an unauthenticated remote attacker to read files.",
+      "requiredAction": "The impacted product is end-of-life and should be disconnected if still in use.",
+      "dueDate": "2026-11-10",
+      "knownRansomwareCampaignUse": "Unknown",
+      "notes": "",
+      "cwes": []
+    }
+  ]
+}
