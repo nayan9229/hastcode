@@ -33,8 +33,13 @@ generate:
 build: generate
 	go run ./cmd/builder -content $(CONTENT) -config $(CONFIG) -out $(OUT) -mode $(MODE) $(FLAGS)
 
+# -timeout 20m: go test stops a package's tests after 10 minutes by
+# default, and the builder package (hundreds of full site builds, Pagefind
+# and Mermaid through Node, the AVIF encoder in WASM) has come close to
+# that on a busy laptop or CI runner, failing as a timeout panic rather
+# than a test failure. The limit is per package, so it only bounds a hang.
 test: generate
-	go test ./...
+	go test -timeout 20m ./...
 
 vet: generate
 	go vet ./...

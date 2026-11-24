@@ -18,7 +18,7 @@ pinned npm packages (see "Mermaid diagrams" below).
 ```sh
 npm ci          # Node build tools from package.json (Mermaid renderer, Pagefind)
 make generate   # go generate ./...  (runs `go tool templ generate`)
-make test       # generate + go test ./...
+make test       # generate + go test -timeout 20m ./...
 make vet        # generate + go vet ./...
 make build      # generate + go run ./cmd/builder (content/ -> .vercel/output/)
 make dev        # build (preview mode) + serve site and subscribe on http://localhost:3000
@@ -28,7 +28,9 @@ make lint-workflows  # pinned actionlint over .github/workflows/
 ## Working on the site
 
 **Run the tests.** `npm ci` once, then `make test` (templ generate + `go
-test ./...`, about a minute; `go test -short ./...` skips the slow
+test -timeout 20m ./...`, about a minute warm, several cold: the builder
+package alone can near Go's default 10-minute limit on a slow machine,
+so the Makefile raises it; `go test -short ./...` skips the slow
 1,000-entry news-sitemap case). Build-seam tests skip, with the reason,
 when Node or the npm packages are missing, so run `npm ci` first or most
 of them will not run. The review-queue tests (`scripts/daily/report_test.go`,
