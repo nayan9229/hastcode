@@ -117,6 +117,37 @@ func TestRelease_ReleasesEveryDraftKeepingItsPublicationDay(t *testing.T) {
 	}
 }
 
+// Drafts are dated in India time (+05:30) since 2026-11-24; older Pieces
+// carry UTC. A release just after midnight in India writes verified and
+// reviewed in each Piece's own offset: the India day for the first, the
+// UTC day for the second, as before.
+func TestRelease_WritesVerifiedAndReviewedInEachPiecesOwnOffset(t *testing.T) {
+	dir := t.TempDir()
+	india := piece(t, dir, "explainers/distributed-systems/india.md", "2026-11-24T00:10:00+05:30", true)
+	utc := piece(t, dir, "explainers/databases-storage/utc.md", "2026-11-23T09:00:00Z", true)
+	now := clock("2026-11-23T18:54:04Z") // 00:24 on 24 Nov in India
+
+	plan, err := release.NewPlan(dir, nil, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := plan.Apply(); err != nil {
+		t.Fatal(err)
+	}
+
+	for file, want := range map[string][]string{
+		india: {"published: \"2026-11-24T00:10:00+05:30\"\nverified: 2026-11-24\n", "reviewed: \"2026-11-24T00:24:04+05:30\"\n"},
+		utc:   {"published: \"2026-11-23T09:00:00Z\"\nverified: 2026-11-23\n", "reviewed: \"2026-11-23T18:54:04Z\"\n"},
+	} {
+		got, _ := os.ReadFile(file)
+		for _, w := range want {
+			if !strings.Contains(string(got), w) {
+				t.Errorf("released %s lacks %q:\n%s", filepath.Base(file), w, got)
+			}
+		}
+	}
+}
+
 func TestRelease_RefusesADayOverTheCapNamingTheFiles(t *testing.T) {
 	dir := t.TempDir()
 	piece(t, dir, "explainers/distributed-systems/x.md", "2026-11-13T09:00:00Z", false)

@@ -50,9 +50,9 @@ type Gap struct {
 // GapDays lists the Gap Days inside the look-back: the lookBack days before
 // now's own calendar day (never today, never before CapStart), oldest
 // first, each with the Pieces, live or draft, that already carry it
-// counted against the cap. now's day is read in now's own location, the
-// same clock make lead stamps a skeleton with. An empty list means nothing
-// to fill.
+// counted against the cap. now's day is read in now's own location;
+// cmd/release passes the India clock (content.India), the one make lead
+// stamps a skeleton with. An empty list means nothing to fill.
 func GapDays(contentDir string, now time.Time, lookBack int) ([]Gap, error) {
 	pieces, err := load(contentDir)
 	if err != nil {

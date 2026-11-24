@@ -28,6 +28,8 @@
 # reserves today's Briefs and Explainers first, so BRIEFS=all may exceed
 # it); such a draft's published is moved to that day at the pick's clock
 # time (cmd/release -redate) and the check list says which day it fills.
+# Every draft is dated in India time (+05:30): a run just after midnight in
+# India lands on the India day, and <date> above is that day too.
 # make release keeps the day.
 # Run logs and each session's JSON are kept under .intake/daily/<run>/.
 set -euo pipefail
@@ -122,7 +124,8 @@ command -v "$CLAUDE" >/dev/null || { echo "make daily needs Claude Code (claude)
 if [ -z "$DRY" ] && ! { git diff --quiet && git diff --cached --quiet; }; then
   echo "make daily commits its drafts: commit or stash your tracked changes first" >&2; exit 2
 fi
-now="$(date -u +%Y-%m-%dT%H:%M:%SZ)" day="${now%%T*}"
+# day is today in India, the day make lead dates the drafts on (+05:30).
+now="$(date -u +%Y-%m-%dT%H:%M:%SZ)" day="$(TZ=Asia/Kolkata date +%Y-%m-%d)"
 run=".intake/daily/$(date -u +%Y%m%d-%H%M%S)"
 mkdir -p "$run"
 

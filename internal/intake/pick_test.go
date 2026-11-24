@@ -13,6 +13,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"hastcode.com/site/internal/intake"
+	"hastcode.com/site/internal/release"
 )
 
 // The skeleton headings of each kind, as its writing guide lists them under
@@ -169,8 +170,8 @@ func TestPick_CaseStudySkeletonHasFrontmatterHeadingsAndTheLeadInSources(t *test
 		"vertical":  "distributed-systems",
 		"author":    "mira-vance",
 		"draft":     true,
-		"published": "2026-10-26T09:00:00Z", // provisional: the pick time
-		"reviewed":  "2026-10-26T09:00:00Z",
+		"published": "2026-10-26T14:30:00+05:30", // provisional: the pick time, in India
+		"reviewed":  "2026-10-26T14:30:00+05:30",
 	} {
 		if got := s.Frontmatter[key]; got != want {
 			t.Errorf("frontmatter %s = %#v, want %#v", key, got, want)
@@ -186,6 +187,45 @@ func TestPick_CaseStudySkeletonHasFrontmatterHeadingsAndTheLeadInSources(t *test
 	}
 	if got, want := s.section(t, "Sources"), "- ["+regionOutage+"](https://engineering.example.com/posts/region-outage), Example Engineering"; got != want {
 		t.Errorf("## Sources = %q, want the Lead's link %q", got, want)
+	}
+}
+
+// afterMidnightInIndia is the clock of the 2026-11-24 make daily run:
+// 00:24 on 24 November in India, still 23 November in UTC.
+var afterMidnightInIndia = time.Date(2026, 11, 23, 18, 54, 4, 0, time.UTC)
+
+// Drafts are dated in India time (spec "India day"): a pick just after
+// midnight in India lands on the India Publication Day, not the previous
+// UTC day.
+func TestPick_DatesTheSkeletonOnTheIndiaDayInPlus0530(t *testing.T) {
+	in := newPickIntake(t)
+	at(in, afterMidnightInIndia)
+
+	s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{}))
+
+	for _, key := range []string{"published", "reviewed"} {
+		if got, want := s.Frontmatter[key], "2026-11-24T00:24:04+05:30"; got != want {
+			t.Errorf("frontmatter %s = %#v, want %#v (the pick time in India)", key, got, want)
+		}
+	}
+}
+
+// make daily moves a pick to a Gap Day with the release command's Redate
+// (ADR-0012): the day changes, the India clock time and offset stay.
+func TestPick_AGapDayRedateKeepsTheIndiaOffsetAndClockTime(t *testing.T) {
+	in := newPickIntake(t)
+	at(in, afterMidnightInIndia)
+	file := mustPick(t, in, regionOutage, intake.PickOptions{})
+
+	if err := release.Redate(in.ContentDir, file, "2026-11-22"); err != nil {
+		t.Fatal(err)
+	}
+
+	s := readSkeleton(t, in, file)
+	for _, key := range []string{"published", "reviewed"} {
+		if got, want := s.Frontmatter[key], "2026-11-22T00:24:04+05:30"; got != want {
+			t.Errorf("re-dated frontmatter %s = %#v, want %#v (the Gap Day at the pick's India clock time)", key, got, want)
+		}
 	}
 }
 
@@ -293,7 +333,7 @@ func TestPick_BriefSkeletonLinksTheLeadAndTheNamedExplainers(t *testing.T) {
 	}
 	for key, want := range map[string]any{
 		"title":      regionOutage,
-		"published":  "2026-10-26T09:00:00Z",
+		"published":  "2026-10-26T14:30:00+05:30",
 		"author":     "mira-vance",
 		"source_url": "https://engineering.example.com/posts/region-outage",
 		"draft":      true,
@@ -397,8 +437,8 @@ func TestPick_TakesABriefFromALeadExactlyThreeDaysOld(t *testing.T) {
 
 	s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{Kind: "brief", Explainers: []string{"metastable-failures"}}))
 
-	if s.Frontmatter["published"] != "2026-10-27T14:30:00Z" {
-		t.Errorf("published = %v, want the pick time 2026-10-27T14:30:00Z", s.Frontmatter["published"])
+	if s.Frontmatter["published"] != "2026-10-27T20:00:00+05:30" {
+		t.Errorf("published = %v, want the pick time in India 2026-10-27T20:00:00+05:30", s.Frontmatter["published"])
 	}
 }
 

@@ -42,14 +42,14 @@ func (p pick) frontmatter(fm string) (string, error) {
 		"title":     quote(p.lead.Title),
 		"published": published,
 	}
-	dates := "published is the pick time (make daily may move it to a Gap Day);"
+	dates := "published is the pick time in India (make daily may move it to a Gap Day);"
 	if p.isBrief() {
 		values["source_url"] = quote(p.lead.Link)
 		values["explainers"] = "[" + strings.Join(p.explainers, ", ") + "]"
 	} else {
 		values["vertical"] = p.vertical
 		values["reviewed"] = published
-		dates = "published and reviewed are the pick time (make daily may move them to a Gap Day);"
+		dates = "published and reviewed are the pick time in India (make daily may move them to a Gap Day);"
 	}
 	lines := []string{
 		fmt.Sprintf("# Skeleton from Lead %s (%s), picked %s.", p.lead.ID, p.lead.Source, p.now.Format(time.DateOnly)),

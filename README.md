@@ -139,7 +139,8 @@ a `YYYY-MM-DD` date fails with rule `frontmatter`
 
 **The publish-pace gate (ADR-0010).** At most two non-draft Pieces,
 Explainers and Briefs together, may share a `published` day (read in its
-own offset). A production build fails (rule `publish-pace`, one site-wide
+own offset: a draft dated `2026-11-24T00:24:04+05:30` counts against 24
+November, though it is still 23 November in UTC). A production build fails (rule `publish-pace`, one site-wide
 error per day over the cap, naming the day and every file) on any such day
 from 2026-10-30; a Preview warns. Days before 2026-10-30 are exempt. The
 build has no scheduling, so a backlog waits as drafts: the Author verifies
@@ -659,7 +660,9 @@ fake GitHub (`newFakeGitHub`, paginated releases), `newIntakeWithGitHub`,
 `pick_test.go` `newPickIntake` (empty temp content tree, the real
 templates, one run done), `leadID`, `mustPick`, `readSkeleton` (a parsed
 `skeleton`, whose `.section` returns one H2's text), `withExplainer`,
-`requireRefused`, `toStrings`; `pick_build_test.go` `pickedTree`) and the hero card's
+`requireRefused`, `toStrings`, `afterMidnightInIndia` (the 2026-11-24
+run's clock, 00:24 in India; the India-day tests also re-date the pick
+with `release.Redate`, as `make daily` does); `pick_build_test.go` `pickedTree`) and the hero card's
 text seam (`views.HeroCardText`, below). Build-seam tests live in `builder/` as package
 `builder_test`, import only `builder` and `internal/buildtest`, and assert on
 parsed output. Helpers in `internal/buildtest`:
@@ -992,7 +995,8 @@ draft skeleton, the only write Intake makes under the content tree. The
 skeleton is the kind's template (`docs/editorial/<kind>-template.md`,
 `-templates`) with the Lead filled in and no prose written: the title from
 the Lead, `kind` and `vertical` (the Source's, or `KIND=`/`VERTICAL=`), a
-`published` (and `reviewed` for an Explainer) at the pick time, which
+`published` (and `reviewed` for an Explainer) at the pick time in India
+time (`+05:30`, `content.India`; spec "India day", 2026-11-24), which
 `make daily` may move to a Gap Day and `make release` keeps, `author: mira-vance`,
 `draft: true`, no `verified` and no `hero` (the build draws the title card),
 every template heading in order, the template's `TODO(author)` hints left
@@ -1011,6 +1015,19 @@ slug or an Explainer that does not exist, or from a Lead more than 3 days (72 ho
 as an Explainer. The skeleton builds in preview (`make dev`) with one
 `author-placeholder` warning per file; a production build leaves it out
 while it is a draft and fails on any `TODO(author)` once it is not.
+
+**India day** (spec "India day", 2026-11-24): drafts are dated in India
+time. `make lead`, and so `make daily`, write `published` with a `+05:30`
+offset, so a run at 00:24 in India on 24 November dates its drafts 24
+November, not 23 November (still the UTC day). Intake's clock is read in
+`content.India` (a fixed `+05:30`; India has no daylight saving, so no
+time-zone database is needed) only for the skeleton; Lead ages and
+first-seen times are instants and are unchanged. `cmd/release` reads its
+clock (`-now` included) in India time too, so `-gaps` counts back from
+today in India, and `make daily` names its review queue and commit after
+the India day. Every day rule reads a Piece's day in its own offset (the
+verified and publish-pace gates, `GapDays`, `make release`), so live
+Pieces keep their UTC timestamps and nothing already published moves.
 
 **The daily rhythm** (ADR-0009): run `make daily` each morning. It runs
 Intake, then a headless Claude Code session (`claude -p`, on the Author's
@@ -1063,8 +1080,11 @@ runs **`make release`** (`scripts/release.sh`, `cmd/release`,
 `internal/release`): every draft, or `FILES="…"`; it refuses when a
 Publication Day would exceed two Pieces live plus released, else per Piece
 removes `draft: true`, sets `verified` to today in the Piece's own offset,
-sets `reviewed` to now on an Explainer, keeps `published`, runs the
-production build and commits "Release <day>: …, verified by the Author".
+sets `reviewed` to now in that offset on an Explainer (so a `+05:30`
+draft gets the India day and a `+05:30` `reviewed`, an older `Z` one the
+UTC day as before), keeps `published`, runs the
+production build and commits "Release <day>: …, verified by the Author"
+(`<day>` is today in India).
 `DRY=1` prints the plan. Then `git push origin main` and
 `scripts/publish.sh cf`. An agent never runs `make release` (CLAUDE.md). A
 production build fails (rule `publish-pace`) on any day from 2026-10-30

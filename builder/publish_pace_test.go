@@ -3,6 +3,7 @@ package builder_test
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/buildtest"
@@ -70,6 +71,35 @@ func TestPublishPace_BriefsCountToo(t *testing.T) {
 	_, res := buildtest.Build(t, verifiedConfig(), tree)
 
 	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Pieces are published on 2026-10-31")
+}
+
+// indiaDayConfig is verifiedConfig with the build clock after the
+// 2026-11-24 make daily run, so its verified days are not in the future.
+func indiaDayConfig() builder.Config {
+	cfg := verifiedConfig()
+	cfg.Now = time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC)
+	return cfg
+}
+
+// Drafts are dated in India time: 00:24 on 24 November in +05:30 is
+// still 23 November in UTC, and it counts against 24 November, its own
+// Publication Day.
+func TestPublishPace_APlus0530PieceCountsAgainstItsIndiaDay(t *testing.T) {
+	const afterMidnightInIndia = "2026-11-24T00:24:04+05:30"
+
+	t.Run("not against the UTC day before", func(t *testing.T) {
+		tree := pacedTree("2026-11-23T08:00:00Z", "2026-11-23T12:00:00Z", afterMidnightInIndia)
+
+		buildtest.MustBuild(t, indiaDayConfig(), tree)
+	})
+	t.Run("against the India day", func(t *testing.T) {
+		tree := pacedTree("2026-11-24T08:00:00Z", "2026-11-24T12:00:00Z", afterMidnightInIndia)
+
+		_, res := buildtest.Build(t, indiaDayConfig(), tree)
+
+		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Pieces are published on 2026-11-24")
+		buildtest.RequireErrorRule(t, res, "", "publish-pace", "raft-log-compaction-2.md")
+	})
 }
 
 func TestPublishPace_PreviewOnlyWarns(t *testing.T) {

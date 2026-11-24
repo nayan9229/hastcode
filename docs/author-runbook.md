@@ -123,6 +123,12 @@ It never publishes, never pushes, never marks anything verified. It
 refuses to start if you have uncommitted changes, so commit or stash
 first. It prints its Claude cost at the end.
 
+Drafts are dated in India time: `published:` ends in `+05:30`. So a run
+just after midnight (say 00:24 on 24 November) dates its drafts 24
+November, and `<today>` in the check list's folder is that India day too.
+Older pieces keep the UTC times (ending in `Z`) they were published
+with; nothing live changes date.
+
 Want to see the picks without writing anything? `make daily DRY=1`.
 
 ### Step 2: verify
@@ -178,7 +184,10 @@ scripts/publish.sh cf        # go live on hastcode.com
 `make release` does, for each draft: removes `draft: true`, sets
 `verified:` to today, sets `reviewed:` to now on Explainers, keeps
 `published:` as the draft has it, runs the production build, and commits
-with a "Release <day>: ..." message. Only you run it; an agent never does.
+with a "Release <day>: ..." message. "Today" and "now" are in the
+draft's own time: India time for a draft ending in `+05:30`, so
+releasing at 00:30 in India gives `verified:` the new India day. Only
+you run it; an agent never does.
 `make release DRY=1` shows what it would do.
 
 It refuses, before changing anything, when a day would end up with more
@@ -229,9 +238,10 @@ Code, tables, quotes in `>` boxes and link addresses are never checked.
 
 ### Missed a day? `make daily` fills it
 
-If you skip a morning, the next `make daily` looks back up to 3 days for
-days with fewer than two pieces (a **Gap Day**) and drafts Explainers for
-them, oldest day first, two per day, up to 6 drafts in one run. Such a
+If you skip a morning, the next `make daily` looks back up to 3 days
+(counted from today in India) for days with fewer than two pieces (a
+**Gap Day**) and drafts Explainers for them, oldest day first, two per
+day, up to 6 drafts in one run. Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
 get Briefs: a Brief is news and goes stale. (ADR-0012)
@@ -339,6 +349,8 @@ not run them).
 ## 7. Rules to remember
 
 - Two pieces a day, counted by `published` day. The build enforces it.
+  The day is read in the piece's own time: a draft ending in `+05:30`
+  counts for its India day. Drafts are dated in India time.
 - `verified` is yours alone (`make release` writes it when you run it).
   Same day as `published` or later, never before, never in the future.
 - A Brief must be published within 72 hours of its Lead's date. A Brief
