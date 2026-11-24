@@ -5,7 +5,7 @@
 //	release -content content                 # release every draft
 //	release -content content -files "a b"    # only these (repo-relative or absolute)
 //	release -content content -dry            # print the plan, write nothing
-//	release -content content -gaps -lookback 3   # Gap Days, one "day slots" line each, for make daily
+//	release -content content -gaps -lookback 3   # Gap Days before today in India, one "day slots" line each, for make daily
 //	release -content content -redate 2026-11-13 -files path   # move a draft Explainer to a Gap Day
 //
 // Prints one line per Piece, tab-separated: "release" (dry) or "released",
@@ -21,8 +21,14 @@ import (
 	"strings"
 	"time"
 
+	"hastcode.com/site/internal/content"
 	"hastcode.com/site/internal/release"
 )
+
+// india is the offset the clock is read in: the one make lead dates drafts
+// in, so -gaps reads today as the same India day a skeleton carries.
+// verified and reviewed are written in each Piece's own offset regardless.
+var india = content.India
 
 func main() {
 	content := flag.String("content", "content", "content directory")
@@ -31,17 +37,17 @@ func main() {
 	gaps := flag.Bool("gaps", false, "print the Gap Days inside -lookback, one \"day slots\" line each, and exit")
 	lookBack := flag.Int("lookback", 3, "days before today to check for Gap Days")
 	redate := flag.String("redate", "", "move the draft Explainer in -files to this Publication Day (YYYY-MM-DD) and exit")
-	nowFlag := flag.String("now", "", "the clock, RFC 3339 (default: now)")
+	nowFlag := flag.String("now", "", "the clock, RFC 3339 (default: now), read in India time")
 	flag.Parse()
 
-	now := time.Now()
+	now := time.Now().In(india)
 	if *nowFlag != "" {
 		t, err := time.Parse(time.RFC3339, *nowFlag)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "release: -now %q is not RFC 3339\n", *nowFlag)
 			os.Exit(2)
 		}
-		now = t
+		now = t.In(india)
 	}
 	if *gaps {
 		g, err := release.GapDays(*content, now, *lookBack)

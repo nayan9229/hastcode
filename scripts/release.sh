@@ -7,7 +7,8 @@
 #   make release DRY=1                 # print the plan, change nothing
 #
 # Per Piece: removes draft: true, sets verified to today (in the Piece's own
-# offset), sets reviewed to now on an Explainer, keeps published as the
+# offset: the India day for a +05:30 draft, the UTC day for an older Z
+# one), sets reviewed to now in that offset on an Explainer, keeps published as the
 # draft carries it (a backfilled Gap Day stays that day). Refuses before
 # touching anything when a Publication Day would exceed two Pieces. Then
 # runs the production build (the gates) and commits. Nothing is pushed or
@@ -35,7 +36,7 @@ if ! make -s build; then
   echo "build failed: the drafts above are released in the working tree; fix the error and run make build, or git checkout -- content to undo" >&2
   exit 1
 fi
-day=$(date -u +%Y-%m-%d)
+day=$(TZ=Asia/Kolkata date +%Y-%m-%d) # today in India, as drafts are dated
 printf '%s\n' "$paths" | xargs git add --
 git commit -q -m "Release $day: $titles, verified by the Author" -m "Released by make release (ADR-0012); Publication Days kept as drafted."
 echo "Committed on $(git branch --show-current). Next: git push origin main && scripts/publish.sh cf"

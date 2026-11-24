@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"hastcode.com/site/internal/content"
 )
 
 // DefaultTemplates is the directory holding the per-kind templates
@@ -42,7 +44,9 @@ type PickOptions struct {
 // The skeleton is the kind's template (Templates/<kind>-template.md) with
 // the Lead filled in and nothing written for the Author: the title from
 // the Lead, the kind, the Vertical, a provisional `published` (and, for an
-// Explainer, `reviewed`) at the pick time, the Lead's link in Sources (a
+// Explainer, `reviewed`) at the pick time in India time (content.India,
+// +05:30, so a pick just after midnight in India carries the India day),
+// the Lead's link in Sources (a
 // Brief: `source_url`, and its `explainers` linked in "Why it matters"),
 // and every other line the template's, its TODO(author) hints included,
 // so the build refuses to publish it until the Author has replaced them.
@@ -71,7 +75,7 @@ func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string
 	if lead.Decision != Open {
 		return "", fmt.Errorf("intake: Lead %s (%q) is already %s; only an open Lead can be picked", id, lead.Title, lead.Decision)
 	}
-	now := in.now().UTC().Truncate(time.Second)
+	now := in.now().In(content.India).Truncate(time.Second)
 	p, err := in.planPick(lead, opts, now)
 	if err != nil {
 		return "", err
