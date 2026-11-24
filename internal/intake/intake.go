@@ -134,7 +134,8 @@ type Count struct {
 // Run validates the Watchlist, fetches every Source in Watchlist order,
 // records each entry not seen before as an open Lead (an entry published
 // before the age cutoff as TooOld, an undated one from a bulletin Source
-// as Undated: seen, not listed), saves the state and rewrites the queue. A Watchlist error stops the run before any request.
+// as Undated: seen, not listed), saves the state and rewrites the queue.
+// A Watchlist error stops the run before any request.
 // Requests go one at a time; a Source that fails (network, timeout, a
 // status other than 200 or 304, unparseable) is reported in Report.Failed
 // and the run goes on.
