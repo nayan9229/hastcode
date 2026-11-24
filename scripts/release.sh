@@ -10,22 +10,25 @@
 # offset: the India day for a +05:30 draft, the UTC day for an older Z
 # one), sets reviewed to now in that offset on an Explainer, keeps published as the
 # draft carries it (a backfilled Gap Day stays that day). Refuses before
-# touching anything when a Publication Day would exceed two Pieces. Then
-# runs the production build (the gates) and commits. Nothing is pushed or
-# tagged: next is git push origin main, then scripts/publish.sh cf.
+# touching anything when a Publication Day would exceed two Explainers and
+# Briefs, or one Bulletin (ADR-0015), naming the files. While site.yaml's
+# bulletins_enabled is false it releases no Bulletin: they stay drafts (and
+# one named in FILES is refused). Then runs the production build (the
+# gates) and commits. Nothing is pushed or tagged: next is git push origin
+# main, then scripts/publish.sh cf.
 # An agent never runs this (CLAUDE.md): verified: is the Author's record.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FILES="${FILES:-}" DRY="${DRY:-}"
 
 if [ -n "$DRY" ]; then
-  go run ./cmd/release -content content -files "$FILES" -dry
+  go run ./cmd/release -content content -site site.yaml -files "$FILES" -dry
   exit 0
 fi
 if ! { git diff --quiet && git diff --cached --quiet; }; then
   echo "make release commits its release: commit or stash your tracked changes first" >&2; exit 2
 fi
-out=$(go run ./cmd/release -content content -files "$FILES")
+out=$(go run ./cmd/release -content content -site site.yaml -files "$FILES")
 printf '%s\n' "$out"
 paths=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{print "content/" $2}')
 titles=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{t=(t==""?"":t", ")$5} END{print t}')

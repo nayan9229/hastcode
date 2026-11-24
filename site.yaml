@@ -36,6 +36,14 @@ same_as: []
 # Previews and make dev still show draft Bulletins. Only the Author turns
 # it on.
 bulletins_enabled: false
+# Owner (ADR-0015): enter the AdSense account holder's name here, as it
+# should appear to Readers, e.g. owner_name: "First Last". The About page
+# then shows "Who is behind HastCode", naming the owner and saying one
+# editor verifies every claim before release; Mira Vance's page and the
+# Editorial Policy link to it. Only the Author fills it in. While blank,
+# every build warns (owner-name) and About leaves the section out; with
+# bulletins_enabled true, a blank name fails a Production build.
+owner_name: ""
 # Images (hero variants and crops, Author photos, the OG badge).
 # store is the one switch for every build, local and CI (ADR-0004 as
 # amended 2026-10-25). local writes them under /assets/ in the output and

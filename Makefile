@@ -135,8 +135,9 @@ daily: generate
 # `make release` (ADR-0012): the Author's release step after verifying the
 # review queue. Every draft (or FILES="…"): removes draft: true, sets
 # verified to today and reviewed to now (Explainers), keeps published,
-# refuses a Publication Day over two Pieces, runs the production build,
-# commits. DRY=1 prints the plan. Then git push origin main and
+# refuses a Publication Day over two Explainers and Briefs or one Bulletin,
+# leaves Bulletins as drafts while bulletins_enabled is false, runs the
+# production build, commits. DRY=1 prints the plan. Then git push origin main and
 # scripts/publish.sh cf. An agent never runs it.
 FILES ?=
 release: generate

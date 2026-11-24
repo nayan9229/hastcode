@@ -11,15 +11,21 @@ import (
 	"hastcode.com/site/internal/release"
 )
 
-// piece writes a minimal Piece file under dir (content/explainers/<vertical>/
-// or content/briefs/) with the given published timestamp and draft flag.
+// piece writes a minimal Piece file under dir (content/explainers/<vertical>/,
+// content/briefs/ or content/bulletins/) with the given published timestamp
+// and draft flag. A Bulletin has no author: it is credited to the Publisher.
 func piece(t *testing.T, dir, rel, published string, draft bool) string {
 	t.Helper()
 	fm := "---\ntitle: \"T " + filepath.Base(rel) + "\"\n"
 	if strings.HasPrefix(rel, "explainers") {
 		fm += "kind: concept\n"
 	}
-	fm += "published: \"" + published + "\"\nauthor: ada\n"
+	fm += "published: \"" + published + "\"\n"
+	if strings.HasPrefix(rel, "bulletins") {
+		fm += "source_url: https://go.dev/doc/devel/release\n"
+	} else {
+		fm += "author: ada\n"
+	}
 	if strings.HasPrefix(rel, "explainers") {
 		fm += "reviewed: \"" + published + "\"\n"
 	}
@@ -75,6 +81,25 @@ func TestGapDays_NeverBeforeTheCapStartedAndNeverToday(t *testing.T) {
 	}
 }
 
+// A Bulletin fills no Explainer slot (ADR-0015), so a day with one
+// Bulletin, live or drafted, is still a Gap Day with both slots open.
+func TestGapDays_IgnoreBulletins(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "bulletins/live.md", "2026-11-22T09:30:00+05:30", false)
+	piece(t, dir, "bulletins/draft.md", "2026-11-23T09:30:00+05:30", true)
+	piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-23T08:00:00+05:30", false)
+	piece(t, dir, "bulletins/today.md", "2026-11-24T09:30:00+05:30", true)
+
+	got, err := release.GapDays(dir, clock("2026-11-24T10:00:00+05:30"), 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []release.Gap{{Day: "2026-11-21", Slots: 2}, {Day: "2026-11-22", Slots: 2}, {Day: "2026-11-23", Slots: 1}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("GapDays = %+v, want %+v", got, want)
+	}
+}
+
 func TestRelease_ReleasesEveryDraftKeepingItsPublicationDay(t *testing.T) {
 	dir := t.TempDir()
 	e := piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-13T09:17:00Z", true)
@@ -82,7 +107,7 @@ func TestRelease_ReleasesEveryDraftKeepingItsPublicationDay(t *testing.T) {
 	piece(t, dir, "explainers/databases-storage/live.md", "2026-11-12T09:00:00Z", false)
 	now := clock("2026-11-15T20:00:00Z") // already 16 Nov in +05:30
 
-	plan, err := release.NewPlan(dir, nil, now)
+	plan, err := release.NewPlan(dir, nil, now, release.BulletinsOff)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +152,7 @@ func TestRelease_WritesVerifiedAndReviewedInEachPiecesOwnOffset(t *testing.T) {
 	utc := piece(t, dir, "explainers/databases-storage/utc.md", "2026-11-23T09:00:00Z", true)
 	now := clock("2026-11-23T18:54:04Z") // 00:24 on 24 Nov in India
 
-	plan, err := release.NewPlan(dir, nil, now)
+	plan, err := release.NewPlan(dir, nil, now, release.BulletinsOff)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,9 +179,55 @@ func TestRelease_RefusesADayOverTheCapNamingTheFiles(t *testing.T) {
 	piece(t, dir, "briefs/y.md", "2026-11-13T10:00:00Z", false)
 	piece(t, dir, "explainers/databases-storage/z.md", "2026-11-13T11:00:00Z", true)
 
-	_, err := release.NewPlan(dir, nil, clock("2026-11-15T10:00:00Z"))
+	_, err := release.NewPlan(dir, nil, clock("2026-11-15T10:00:00Z"), release.BulletinsOff)
 	if err == nil || !strings.Contains(err.Error(), "2026-11-13") || !strings.Contains(err.Error(), "explainers/databases-storage/z.md") {
 		t.Fatalf("Plan error = %v, want a refusal naming 2026-11-13 and z.md", err)
+	}
+}
+
+// Bulletins have their own cap (ADR-0015): one a Publication Day, on top
+// of the two Explainers and Briefs.
+
+func TestRelease_RefusesASecondBulletinOnADayNamingTheFiles(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "bulletins/live.md", "2026-11-24T09:30:00+05:30", false)
+	second := piece(t, dir, "bulletins/second.md", "2026-11-24T18:00:00+05:30", true)
+	before, _ := os.ReadFile(second)
+
+	_, err := release.NewPlan(dir, nil, clock("2026-11-24T14:00:00Z"), release.BulletinsOn)
+	if err == nil {
+		t.Fatal("Plan released a second Bulletin on 2026-11-24")
+	}
+	for _, want := range []string{"2026-11-24", "2 Bulletins", "bulletins/second.md", "bulletins/live.md", "ADR-0015"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("Plan error = %v, want it to name %q", err, want)
+		}
+	}
+	if after, _ := os.ReadFile(second); string(after) != string(before) {
+		t.Error("a refused plan changed the draft")
+	}
+}
+
+func TestRelease_ABulletinBesideTwoExplainersAndBriefsIsReleased(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "explainers/distributed-systems/x.md", "2026-11-24T08:00:00+05:30", false)
+	piece(t, dir, "briefs/y.md", "2026-11-24T10:00:00+05:30", false)
+	piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-24T14:00:00Z"), release.BulletinsOn)
+	if err != nil {
+		t.Fatalf("a Bulletin must not count toward the two Explainers and Briefs: %v", err)
+	}
+	if len(plan.Releases) != 1 || plan.Releases[0].Path != "bulletins/b.md" {
+		t.Fatalf("plan releases %+v, want bulletins/b.md", plan.Releases)
+	}
+	if err := plan.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, "bulletins", "b.md"))
+	if !strings.Contains(string(got), "published: \"2026-11-24T09:30:00+05:30\"\nverified: 2026-11-24\n") ||
+		strings.Contains(string(got), "draft: true") || strings.Contains(string(got), "reviewed:") {
+		t.Errorf("released Bulletin wants verified after published, no draft and no reviewed:\n%s", got)
 	}
 }
 
@@ -167,7 +238,7 @@ func TestRelease_FilesLimitsTheReleaseAndMustBeDrafts(t *testing.T) {
 	live := piece(t, dir, "briefs/live.md", "2026-11-12T09:00:00Z", false)
 	now := clock("2026-11-15T10:00:00Z")
 
-	plan, err := release.NewPlan(dir, []string{b}, now)
+	plan, err := release.NewPlan(dir, []string{b}, now, release.BulletinsOff)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +251,7 @@ func TestRelease_FilesLimitsTheReleaseAndMustBeDrafts(t *testing.T) {
 	if data, _ := os.ReadFile(b); strings.Contains(string(data), "draft: true") {
 		t.Error("b.md was not released")
 	}
-	if _, err := release.NewPlan(dir, []string{live}, now); err == nil || !strings.Contains(err.Error(), "briefs/live.md") {
+	if _, err := release.NewPlan(dir, []string{live}, now, release.BulletinsOff); err == nil || !strings.Contains(err.Error(), "briefs/live.md") {
 		t.Errorf("Plan with a live file = %v, want an error naming it", err)
 	}
 }
@@ -211,7 +282,7 @@ func TestRelease_ADraftAlreadyCarryingVerifiedGetsExactlyOneVerifiedLine(t *test
 		t.Fatal(err)
 	}
 
-	plan, err := release.NewPlan(dir, []string{"explainers/distributed-systems/a.md"}, clock("2026-11-15T10:00:00Z")) // content-relative form
+	plan, err := release.NewPlan(dir, []string{"explainers/distributed-systems/a.md"}, clock("2026-11-15T10:00:00Z"), release.BulletinsOff) // content-relative form
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,5 +311,193 @@ func TestRedate_MovesAnExplainersDayKeepingTheClockTimeAndRefusesABrief(t *testi
 	}
 	if err := release.Redate(dir, b, "2026-11-13"); err == nil || !strings.Contains(err.Error(), "Brief") {
 		t.Errorf("Redate on a Brief = %v, want a refusal naming Briefs", err)
+	}
+}
+
+// While site.yaml's bulletins_enabled is off, no Bulletin goes live
+// (ADR-0015): a release of every draft leaves the Bulletins as drafts and
+// releases the rest.
+func TestRelease_SwitchOffHoldsBulletinsBackAndReleasesTheRest(t *testing.T) {
+	dir := t.TempDir()
+	e := piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-24T08:00:00+05:30", true)
+	b := piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+	before, _ := os.ReadFile(b)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-24T14:00:00Z"), release.BulletinsOff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Releases) != 1 || plan.Releases[0].Path != "explainers/distributed-systems/a.md" {
+		t.Errorf("plan releases %+v, want only the Explainer", plan.Releases)
+	}
+	if len(plan.Held) != 1 || plan.Held[0].Path != "bulletins/b.md" {
+		t.Errorf("plan holds back %+v, want bulletins/b.md", plan.Held)
+	}
+	if err := plan.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(e); strings.Contains(string(got), "draft: true") {
+		t.Error("the Explainer was not released")
+	}
+	if after, _ := os.ReadFile(b); string(after) != string(before) {
+		t.Errorf("the Bulletin changed while bulletins_enabled is off:\n%s", after)
+	}
+}
+
+func TestRelease_SwitchOffRefusesANamedBulletin(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-24T08:00:00+05:30", true)
+	b := piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+	now := clock("2026-11-24T14:00:00Z")
+
+	_, err := release.NewPlan(dir, []string{b, "explainers/distributed-systems/a.md"}, now, release.BulletinsOff)
+	if err == nil || !strings.Contains(err.Error(), "bulletins/b.md") || !strings.Contains(err.Error(), "bulletins_enabled") {
+		t.Errorf("Plan with the Bulletin in FILES = %v, want a refusal naming bulletins/b.md and bulletins_enabled", err)
+	}
+
+	onlyBulletins := t.TempDir()
+	piece(t, onlyBulletins, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+	_, err = release.NewPlan(onlyBulletins, nil, now, release.BulletinsOff)
+	if err == nil || !strings.Contains(err.Error(), "bulletins/b.md") || !strings.Contains(err.Error(), "bulletins_enabled") {
+		t.Errorf("Plan with only a Bulletin draft = %v, want a refusal naming bulletins/b.md and bulletins_enabled", err)
+	}
+
+	plan, err := release.NewPlan(dir, []string{b}, now, release.BulletinsOn)
+	if err != nil || len(plan.Releases) != 1 {
+		t.Errorf("with the switch on, Plan = %+v, %v; want the Bulletin released", plan, err)
+	}
+}
+
+// Today's Bulletin allowance is what make daily may draft (spec "Daily
+// allowance"): 0 while the switch is off or when today already has a
+// Bulletin, live or drafted; otherwise 1.
+func TestBulletinAllowance(t *testing.T) {
+	now := clock("2026-11-24T10:00:00+05:30")
+	for _, tc := range []struct {
+		name     string
+		bulletin func(t *testing.T, dir string)
+		switched release.Bulletins
+		want     int
+	}{
+		{"switch off", nil, release.BulletinsOff, 0},
+		{"switch on, none today", nil, release.BulletinsOn, 1},
+		{"switch on, a live Bulletin today", func(t *testing.T, dir string) {
+			piece(t, dir, "bulletins/live.md", "2026-11-24T07:00:00+05:30", false)
+		}, release.BulletinsOn, 0},
+		{"switch on, a drafted Bulletin today", func(t *testing.T, dir string) {
+			piece(t, dir, "bulletins/draft.md", "2026-11-24T09:30:00+05:30", true)
+		}, release.BulletinsOn, 0},
+		{"switch on, Bulletins on other days only", func(t *testing.T, dir string) {
+			piece(t, dir, "bulletins/yesterday.md", "2026-11-23T23:50:00+05:30", false)
+			piece(t, dir, "bulletins/tomorrow.md", "2026-11-25T00:10:00+05:30", true)
+		}, release.BulletinsOn, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-24T08:00:00+05:30", false)
+			piece(t, dir, "briefs/b.md", "2026-11-24T08:30:00+05:30", true)
+			if tc.bulletin != nil {
+				tc.bulletin(t, dir)
+			}
+			got, err := release.BulletinAllowance(dir, now, tc.switched)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("BulletinAllowance = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+// Today is the clock's own day: 00:10 on 25 November in India is still
+// 24 November in UTC, and a Bulletin drafted for 24 November leaves 25
+// November's allowance open.
+func TestBulletinAllowance_TodayIsTheClocksOwnDay(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+
+	got, err := release.BulletinAllowance(dir, clock("2026-11-25T00:10:00+05:30"), release.BulletinsOn)
+	if err != nil || got != 1 {
+		t.Errorf("BulletinAllowance = %d, %v; want 1", got, err)
+	}
+}
+
+func TestBulletinAllowance_WritesNothing(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-24T08:00:00+05:30", true)
+	piece(t, dir, "bulletins/b.md", "2026-11-23T09:30:00+05:30", true)
+	before := snapshot(t, dir)
+
+	for _, s := range []release.Bulletins{release.BulletinsOff, release.BulletinsOn} {
+		if _, err := release.BulletinAllowance(dir, clock("2026-11-24T10:00:00+05:30"), s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if after := snapshot(t, dir); !reflect.DeepEqual(after, before) {
+		t.Errorf("the allowance query changed the content tree:\nbefore %v\nafter  %v", before, after)
+	}
+}
+
+func TestReadSwitch_ReadsBulletinsEnabledFromSiteYAMLOffByDefault(t *testing.T) {
+	dir := t.TempDir()
+	for yaml, want := range map[string]release.Bulletins{
+		"":                           release.BulletinsOff,
+		"bulletins_enabled: false\n": release.BulletinsOff,
+		"bulletins_enabled: true\n":  release.BulletinsOn,
+	} {
+		path := filepath.Join(dir, "site.yaml")
+		if err := os.WriteFile(path, []byte("site_url: https://hastcode.test\nverticals: [{slug: a, name: A, order: 1}]\n"+yaml), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, err := release.ReadSwitch(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("site.yaml with %q: switch = %v, want %v", yaml, got, want)
+		}
+	}
+	if _, err := release.ReadSwitch(filepath.Join(dir, "missing.yaml")); err == nil {
+		t.Error("ReadSwitch on a missing site.yaml returned no error")
+	}
+}
+
+// snapshot is every file under dir with its contents and modification
+// time.
+func snapshot(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		files[path] = info.ModTime().String() + "\n" + string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// A Bulletin, like a Brief, is never backfilled to a Gap Day (ADR-0012,
+// ADR-0015): it expires.
+func TestRedate_RefusesABulletinAndLeavesItAsDrafted(t *testing.T) {
+	dir := t.TempDir()
+	b := piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
+	before, _ := os.ReadFile(b)
+
+	err := release.Redate(dir, b, "2026-11-22")
+	if err == nil || !strings.Contains(err.Error(), "bulletins/b.md") || !strings.Contains(err.Error(), "a Bulletin") {
+		t.Errorf("Redate on a Bulletin = %v, want a refusal naming the file and saying it is a Bulletin", err)
+	}
+	if after, _ := os.ReadFile(b); string(after) != string(before) {
+		t.Errorf("a refused Redate changed the Bulletin:\n%s", after)
 	}
 }

@@ -33,3 +33,17 @@ func (d *Document) InsertHTMLAfterSection(heading, html string) bool {
 	d.Root.InsertAfter(d.Root, last, &rawHTML{html: html})
 	return true
 }
+
+// InsertHTMLAfterIntro places html (a block the builder generated, emitted
+// verbatim) right after the intro: before the first H1/H2, or at the end
+// of a document without one.
+func (d *Document) InsertHTMLAfterIntro(html string) {
+	block := &rawHTML{html: html}
+	for n := d.Root.FirstChild(); n != nil; n = n.NextSibling() {
+		if h, ok := n.(*ast.Heading); ok && h.Level <= 2 {
+			d.Root.InsertBefore(d.Root, n, block)
+			return
+		}
+	}
+	d.Root.AppendChild(d.Root, block)
+}
