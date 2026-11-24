@@ -410,3 +410,10 @@ sources:
     beat: ai-platforms
     terms: "Read 2026-11-24: the footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here: Allow /) and keep Google's content and branding Google's: no reuse licence, no logos."
     reason: Google's first-party announcements of Gemini models and APIs a Reader can adopt or must migrate to, about three a week; its research posts are dismissed.
+  - name: IETF Last Call
+    site: https://datatracker.ietf.org/
+    feed: https://datatracker.ietf.org/feed/last-call/
+    kind: bulletin
+    beat: standards-and-regulation
+    terms: "Read 2026-11-24 at https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/ (Trust Legal Provisions 5.0, effective 2015-03-25): §3.c licenses copying IETF Documents and Contributions, Internet-Drafts included, 'in full and without modification', or unmodified portions only when each 'is clearly attributed to IETF and identifies the RFC or other IETF Document'; robots.txt disallows only /doc/pdf/."
+    reason: Internet-Drafts entering IETF Last Call, the last review before they become RFCs, each titled with its review window; about five a week.
