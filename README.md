@@ -1127,6 +1127,27 @@ their terms forbid rewriting. Use one to find a document; add the
 first-party publisher as the Source. `make test` checks the committed
 `sources.yaml` (`TestLoadWatchlist_TheCommittedWatchlistPasses`).
 
+**The starting Bulletin Sources** (ticket 09, spec stories 40–41 and 46)
+are at the end of `sources.yaml`, each with a `terms` note read on its own
+terms or licence page on 2026-11-24:
+
+| Beat | Sources |
+|---|---|
+| `security` | CISA Known Exploited Vulnerabilities (JSON), GitHub Advisory Database (JSON; `ecosystems: [go, npm, pip, maven, rust]`, the languages the site covers, which the Author may change), Chrome Releases |
+| `cloud-and-developer-tools` | GitHub Changelog |
+| `os-browsers-and-runtimes` | Go blog, Rust blog, Python Insider, Node.js releases, Kubernetes releases: the runtime release feeds already watched, still `kind: brief` with their Vertical, so they feed Briefs as before; they name the beat (and a `terms` note) for a `KIND=bulletin` pick |
+| `ai-platforms` | Google DeepMind blog, the one AI-platform changelog, chosen from research §2.2 (why is in the comment above its entry) |
+| `standards-and-regulation` | IETF Last Call, EU Digital Strategy |
+
+AWS Security Bulletins, approved with them, was left out: the AWS Site
+Terms grant only "a limited license to access and make personal use" and
+exclude commercial use and "any use of data mining, robots, or similar
+data gathering and extraction tools". The GitHub Advisory Database, Node.js releases and Kubernetes
+releases need `GITHUB_TOKEN`. The first run records KEV's whole catalogue
+(about 1,800 entries) as `too-old`, as a feed's back catalogue is. `make
+test` checks that every beat has a Source
+(`TestLoadWatchlist_TheCommittedWatchlistHasASourceOnEveryBeat`).
+
 **A run** fetches each feed Source in Watchlist order, reads RSS 2.0 or
 Atom (told apart by the root element, never the `Content-Type`), and
 records each item not seen before as an open Lead whose kind, Vertical and beat
@@ -1206,14 +1227,15 @@ Their filters are fixed rules in code, never AI classification
     site: https://github.com/advisories
     json: https://api.github.com/advisories   # the only json a github-advisories Source may give
     format: github-advisories
-    ecosystems: [npm, pip, go]   # rubygems, npm, pip, maven, nuget, composer, go, rust, erlang, actions, pub, other or swift
+    ecosystems: [go, npm, pip, maven, rust]   # rubygems, npm, pip, maven, nuget, composer, go, rust, erlang, actions, pub, other or swift
     kind: bulletin
     beat: security
     terms: "Read 2026-11-24 at https://github.com/github/advisory-database: CC-BY 4.0, with credit."
     reason: Reviewed advisories for the packages our Readers install.
 ```
 
-(Examples only: the real Sources are added to `sources.yaml` by ticket 09.)
+(Shortened: the real entries in `sources.yaml` carry the full terms notes;
+see "The starting Bulletin Sources" above.)
 
 - **`format: cisa-kev`** (`fetch_kev.go`): one conditional GET of the
   catalogue file, as for a feed (`ETag` and `Last-Modified` sent back; a
