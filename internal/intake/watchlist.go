@@ -18,12 +18,22 @@ import (
 const DefaultWatchlist = "sources.yaml"
 
 // Kinds a Source may suggest for its Leads: the three Explainer kinds a
-// Lead can become, and a Brief. Repo Profiles are chosen by other means
-// (docs/editorial/repo-profile-selection.md).
-var Kinds = []string{string(content.CaseStudy), string(content.Concept), string(content.Comparison), briefKind}
+// Lead can become, a Brief and a Bulletin. Repo Profiles are chosen by
+// other means (docs/editorial/repo-profile-selection.md).
+var Kinds = []string{string(content.CaseStudy), string(content.Concept), string(content.Comparison), briefKind, bulletinKind}
 
 // briefKind is the kind a Lead becomes when it is picked as a Brief.
 const briefKind = "brief"
+
+// bulletinKind is the kind a Lead becomes when it is picked as a Bulletin
+// (ADR-0015).
+const bulletinKind = "bulletin"
+
+// Beats are the five beats of a Bulletin (ADR-0015), each a tag value
+// spelled as docs/editorial/bulletin-writing-guide.md spells it. A
+// bulletin Source names the beat of its Leads; a Bulletin skeleton carries
+// it as its first tag.
+var Beats = []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-regulation"}
 
 // SourceType is how a Source is fetched: the key of the fetcher registry
 // (fetch.go).
@@ -43,8 +53,8 @@ type Watchlist struct {
 }
 
 // Source is one Watchlist entry (GLOSSARY "Source"). Exactly one of Feed
-// and Repository is set; Vertical and Kind are copied onto every Lead it
-// yields, never guessed.
+// and Repository is set; Vertical, Kind and Beat are copied onto every
+// Lead it yields, never guessed.
 type Source struct {
 	// Name identifies the Source in the queue and the state; it is part of
 	// every Lead ID, so renaming a Source lists its items again.
@@ -55,10 +65,18 @@ type Source struct {
 	Feed string `yaml:"feed"`
 	// Repository is a GitHub repository, owner/name.
 	Repository string `yaml:"repository"`
-	// Vertical is a Vertical slug from site.yaml.
+	// Vertical is a Vertical slug from site.yaml; optional on a bulletin
+	// Source, since a Bulletin has no Vertical (its Leads are filed under
+	// "Bulletins" in the queue).
 	Vertical string `yaml:"vertical"`
 	// Kind is the kind its Leads usually become (Kinds).
 	Kind string `yaml:"kind"`
+	// Beat is the beat its Leads belong to when picked as a Bulletin
+	// (Beats): required on a bulletin Source, optional on any other.
+	Beat string `yaml:"beat"`
+	// Terms says where the Source's terms of use were read, when, and what
+	// they allow: required on a bulletin Source (spec story 41).
+	Terms string `yaml:"terms"`
 	// Reason is the one line saying why the Source is on the Watchlist.
 	Reason string `yaml:"reason"`
 }
@@ -73,9 +91,10 @@ func (s Source) Type() SourceType {
 
 // LoadWatchlist reads and validates the Watchlist file against the known
 // Verticals. Every problem is reported, each naming its Source: an unknown
-// Vertical or kind, both or neither of feed and repository, a duplicate
-// name, a missing name, site or reason, a malformed URL or repository, an
-// unknown key.
+// Vertical, kind or beat, both or neither of feed and repository, a
+// duplicate name, a missing name, site or reason, a missing Vertical (an
+// Explainer or Brief Source), beat or terms (a bulletin Source), a
+// malformed URL or repository, a discovery-only site, an unknown key.
 func LoadWatchlist(file string, verticals []Vertical) (*Watchlist, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -129,17 +148,72 @@ func (wl *Watchlist) validate(verticals []Vertical) error {
 				bad("repository %v", err)
 			}
 		}
-		if !knownVertical(verticals, s.Vertical) {
+		for _, u := range []struct{ field, url string }{{"site", s.Site}, {"feed", s.Feed}} {
+			if site := discoveryOnlySite(u.url); site != "" {
+				bad("%s %q is %s, a discovery-only site: never a Source (docs/research/tech-news-section.md §2.7–§2.8); add the first-party publisher it points to instead", u.field, u.url, site)
+			}
+		}
+		bulletin := s.Kind == bulletinKind
+		switch {
+		case s.Vertical == "" && !bulletin:
+			bad("vertical is required (only a bulletin Source may leave it out; site.yaml has %s)", verticalSlugs(verticals))
+		case s.Vertical != "" && !knownVertical(verticals, s.Vertical):
 			bad("unknown vertical %q (site.yaml has %s)", s.Vertical, verticalSlugs(verticals))
 		}
 		if !slices.Contains(Kinds, s.Kind) {
 			bad("unknown kind %q (one of %s)", s.Kind, strings.Join(Kinds, ", "))
+		}
+		switch {
+		case s.Beat != "" && !slices.Contains(Beats, s.Beat):
+			bad("unknown beat %q (one of %s)", s.Beat, strings.Join(Beats, ", "))
+		case s.Beat == "" && bulletin:
+			bad("a bulletin Source needs a beat (one of %s)", strings.Join(Beats, ", "))
+		}
+		if bulletin && strings.TrimSpace(s.Terms) == "" {
+			bad("a bulletin Source needs terms: where its terms of use were read, on what date, and what they allow")
 		}
 		if strings.TrimSpace(s.Reason) == "" {
 			bad("reason is required")
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// discoveryOnly are the sites that may point the Author to a document but
+// never become a Source (docs/research/tech-news-section.md §2.7–§2.8):
+// link aggregators and forums whose terms or robots.txt forbid automated
+// or AI use, or whose headlines are other publishers' reporting, and wire
+// services whose terms forbid rewriting. Each host matches itself and its
+// subdomains; the Author cites the first-party document instead.
+var discoveryOnly = []struct{ host, site string }{
+	{"news.ycombinator.com", "Hacker News"},
+	{"hacker-news.firebaseio.com", "Hacker News"},
+	{"hn.algolia.com", "Hacker News"},
+	{"lobste.rs", "Lobsters"},
+	{"techmeme.com", "Techmeme"},
+	{"reddit.com", "Reddit"},
+	{"redd.it", "Reddit"},
+	{"news.google.com", "Google News"},
+	{"apnews.com", "AP"},
+	{"ap.org", "AP"},
+	{"reuters.com", "Reuters"},
+	{"ptinews.com", "PTI"},
+}
+
+// discoveryOnlySite names the discovery-only site rawURL is on, or "" when
+// it is on none (or is not a URL).
+func discoveryOnlySite(rawURL string) string {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return ""
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	for _, d := range discoveryOnly {
+		if host == d.host || strings.HasSuffix(host, "."+d.host) {
+			return d.site
+		}
+	}
+	return ""
 }
 
 func isHTTPURL(s string) bool {

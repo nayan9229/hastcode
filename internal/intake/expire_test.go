@@ -126,6 +126,7 @@ func TestRun_StateRecordsEachLeadsDecisionAndFirstSeenDate(t *testing.T) {
 type stateLead struct {
 	Decision  string `json:"decision"`
 	FirstSeen string `json:"first_seen"`
+	Beat      string `json:"beat"`
 }
 
 // readState reads the Leads of in's seen-state file, by ID.

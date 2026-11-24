@@ -94,8 +94,9 @@ refresh:
 # only, like a Refresh; never in GitHub Actions. The queue and the
 # seen-state live in $(INTAKE_STATE), gitignored; intake and lead-dismiss
 # write nothing else. `make lead-dismiss ID=…` hides a Lead for good; `make lead
-# ID=… [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]]` starts a draft skeleton
-# from one (a Brief names the Explainers it links), the only write under
+# ID=… [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…]` starts a draft
+# skeleton from one (a Brief names the Explainers it links; KIND=bulletin
+# takes the Source's beat, or BEAT=), the only write under
 # $(CONTENT). Repository Sources need GITHUB_TOKEN (the
 # REST API, as for `make fetch`). See README "Intake".
 INTAKE_STATE ?= .intake
@@ -104,6 +105,7 @@ INTAKE_FLAGS  = -watchlist $(WATCHLIST) -config $(CONFIG) -content $(CONTENT) -s
 ID       ?=
 KIND     ?=
 VERTICAL ?=
+BEAT     ?=
 # MAX_AGE=30d widens the age cutoff for one run (default 14 days: older
 # entries are recorded as seen, never listed).
 MAX_AGE  ?=
@@ -167,8 +169,8 @@ crawl-check: generate
 	go run ./cmd/crawlcheck -config $(CONFIG) $(CRAWL_FLAGS)
 
 lead: generate
-	@test -n "$(ID)" || { echo "usage: make lead ID=<id> [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=)" >&2; exit 2; }
-	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -pick "$(ID)" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)"
+	@test -n "$(ID)" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=)" >&2; exit 2; }
+	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -pick "$(ID)" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)" -beat "$(BEAT)"
 
 dev:
 	$(MAKE) build MODE=$(DEV_MODE)

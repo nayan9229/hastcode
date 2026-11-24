@@ -28,10 +28,14 @@ type queueGroup struct {
 	leads   []Lead
 }
 
-// queue builds the queue of st's open Leads: groups in Vertical order (a
-// Vertical no longer in site.yaml last, under its slug), newest first (a
-// date after now counts as now), ties by title then ID so the file is
-// stable.
+// bulletinsHeading is the queue group of the Leads with no Vertical: those
+// of a bulletin Source that names none (a Bulletin has no Vertical).
+const bulletinsHeading = "Bulletins"
+
+// queue builds the queue of st's open Leads: groups in Vertical order,
+// then the Leads with no Vertical under bulletinsHeading (a Vertical no
+// longer in site.yaml last, under its slug), newest first (a date after
+// now counts as now), ties by title then ID so the file is stable.
 func (in *Intake) queue(st *state, isNew, covered map[string]bool, now time.Time) *queue {
 	byVertical := map[string][]Lead{}
 	for _, l := range st.Leads {
@@ -56,6 +60,8 @@ func (in *Intake) queue(st *state, isNew, covered map[string]bool, now time.Time
 		add(v.Name, byVertical[v.Slug])
 		delete(byVertical, v.Slug)
 	}
+	add(bulletinsHeading, byVertical[""])
+	delete(byVertical, "")
 	var unknown []string
 	for slug := range byVertical {
 		unknown = append(unknown, slug)

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Runtime security advisories</title>
+    <link>https://security.example.com/</link>
+    <description>Security advisories for Example Runtime</description>
+    <item>
+      <title>Example Runtime 4.2.1 fixes a header parsing flaw</title>
+      <link>https://security.example.com/advisories/ex-2026-0042</link>
+      <guid isPermaLink="false">ex-2026-0042</guid>
+      <pubDate>Sun, 25 Oct 2026 06:15:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Example Runtime 4.0 reaches end of support</title>
+      <link>https://security.example.com/advisories/ex-2026-0040</link>
+      <guid isPermaLink="false">ex-2026-0040</guid>
+    </item>
+  </channel>
+</rss>
