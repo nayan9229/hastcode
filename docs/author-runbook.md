@@ -338,8 +338,13 @@ open .intake/queue.md       # find the Lead's 8-letter ID
 make lead ID=abcd1234 KIND=case-study VERTICAL=databases-storage
 ```
 
-`KIND` is `brief`, `case-study`, `concept` or `comparison`. A Brief also
-needs `EXPLAINER=<slug>` naming the live Explainer it links. This writes a
+`KIND` is `brief`, `case-study`, `concept`, `comparison` or `bulletin`. A Brief also
+needs `EXPLAINER=<slug>` naming the live Explainer it links. A Bulletin
+needs a Lead at most 3 days old with a date, and a beat: add
+`BEAT=security` (or `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
+`ai-platforms`, `standards-and-regulation`) when its Source names none.
+It lands in `content/bulletins/` and stays `draft: true` while Bulletins
+are switched off. This writes a
 skeleton file with empty headings. Then open Claude Code in the repo and
 say: "Draft `content/explainers/<vertical>/<slug>.md` following
 `docs/editorial/<kind>-writing-guide.md` and `docs/editorial/house-byline-voice.md`,

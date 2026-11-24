@@ -55,8 +55,8 @@ func isSlug(s string) bool {
 }
 
 // pieceFile is the content-relative file of the Piece using slug
-// (explainers/<vertical>/<slug>.md or briefs/<slug>.md; slugs are unique
-// site-wide), or "" when none does. slug must be a slug (isSlug): it is
+// (explainers/<vertical>/<slug>.md, briefs/<slug>.md or
+// bulletins/<slug>.md; slugs are unique site-wide), or "" when none does. slug must be a slug (isSlug): it is
 // joined into exact paths, never matched as a pattern.
 func (in *Intake) pieceFile(slug string) (string, error) {
 	var candidates []string
@@ -69,7 +69,7 @@ func (in *Intake) pieceFile(slug string) (string, error) {
 			candidates = append(candidates, path.Join(explainersDir, v.Name(), slug+".md"))
 		}
 	}
-	candidates = append(candidates, path.Join(briefsDir, slug+".md"))
+	candidates = append(candidates, path.Join(briefsDir, slug+".md"), path.Join(bulletinsDir, slug+".md"))
 	for _, rel := range candidates {
 		info, err := os.Stat(filepath.Join(in.ContentDir, filepath.FromSlash(rel)))
 		if errors.Is(err, fs.ErrNotExist) {

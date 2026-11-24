@@ -17,7 +17,7 @@
 // The rest, also one concern per file:
 //
 //	verticals.go   Vertical and LoadVerticals (site.yaml's Verticals in display order)
-//	watchlist.go   the Watchlist file: Source, LoadWatchlist and its validation
+//	watchlist.go   the Watchlist file: Source, Kinds, Beats, LoadWatchlist and its validation (discovery-only hosts refused)
 //	fetch.go       the per-Source-type fetcher registry (registerFetcher) and Entry
 //	fetch_feed.go  feed Sources: RSS 2.0 and Atom, the format read from the root element
 //	fetch_github.go  repository Sources: releases through the GitHub REST API (internal/github), never github.com pages

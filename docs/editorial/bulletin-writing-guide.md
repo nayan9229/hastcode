@@ -45,7 +45,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 
 ## The flow
 
-1. **Pick a Lead** the Reader must act on (see "Bulletin or Brief"). To start by hand, copy [the template](bulletin-template.md) to `content/bulletins/<slug>.md` on a branch. The slug names the product and the change (`go-net-http-request-smuggling`). Keep `draft: true`.
+1. **Pick a Lead** the Reader must act on (see "Bulletin or Brief"). `make lead ID=<id> KIND=bulletin` writes the skeleton at `content/bulletins/<slug>.md`: the Lead's link in `source_url`, its Source's beat as the first tag (`BEAT=` supplies one when the Source names none, or replaces it), the Lead's date in `lead_published`, and `published` at the pick time in India time. It refuses an undated Lead and one more than 3 days old, and a Lead already picked as any kind. To start by hand, copy [the template](bulletin-template.md) there on a branch. The slug names the product and the change (`go-net-http-request-smuggling`); rename the file to change it. Keep `draft: true`.
 2. **Draft** into the template. AI assistance is fine; it is a draft, not a source.
 3. **Self-edit** with [the self-edit checklist](self-edit-checklist.md), as for a Brief: no hook, nut graf, TL;DR, diagram or worked example, and the 250-word cap replaces the per-H2 line.
 4. **Write the check list.** In the ticket or pull request, list every version, identifier, date and action for the Author to check against the document.
@@ -76,7 +76,7 @@ These are the template's H2s, in order. All three are literal; every H2 is a sta
 ## Why it matters
 ```
 
-Frontmatter: `title`, `description`, `tags` (the beat tag first), `published` (India time), `source_url`, `draft: true`; `explainers`, `hero` and `hero_alt` optional and commented out. No `author`, `kind`, `vertical`, `reviewed`, `related` or `sources` (a Bulletin rejects them), and no `verified`.
+Frontmatter: `title`, `description`, `tags` (the beat tag first), `published` (India time), `lead_published` (the Lead's date: when the document was published), `source_url`, `draft: true`; `explainers`, `hero` and `hero_alt` optional and commented out. No `author`, `kind`, `vertical`, `reviewed`, `related` or `sources` (a Bulletin rejects them), and no `verified`.
 
 ## Section by section
 

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"hastcode.com/site/internal/content"
 )
 
 // skeleton fills the template tmpl for p.
@@ -22,9 +24,13 @@ func (p pick) skeleton(tmpl string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if p.isBrief() {
+	switch {
+	case p.isBrief():
 		body, err = p.briefBody(body)
-	} else {
+	case p.isBulletin():
+		// The template's three sections and their hints, as they are:
+		// the Lead's link is the source_url.
+	default:
 		body, err = p.explainerBody(body)
 	}
 	if err != nil {
@@ -42,20 +48,32 @@ func (p pick) frontmatter(fm string) (string, error) {
 		"title":     quote(p.lead.Title),
 		"published": published,
 	}
-	dates := "published is the pick time in India (make daily may move it to a Gap Day);"
-	if p.isBrief() {
-		values["source_url"] = quote(p.lead.Link)
-		values["explainers"] = "[" + strings.Join(p.explainers, ", ") + "]"
-	} else {
-		values["vertical"] = p.vertical
-		values["reviewed"] = published
-		dates = "published and reviewed are the pick time in India (make daily may move them to a Gap Day);"
-	}
 	lines := []string{
 		fmt.Sprintf("# Skeleton from Lead %s (%s), picked %s.", p.lead.ID, p.lead.Source, p.now.Format(time.DateOnly)),
 		fmt.Sprintf("# Follow docs/editorial/%s-writing-guide.md and replace every", p.kind),
-		"# TODO(author) line. " + dates,
-		"# make release keeps it (ADR-0012). verified: is the Author's alone (ADR-0007).",
+	}
+	switch {
+	case p.isBrief():
+		values["source_url"] = quote(p.lead.Link)
+		values["explainers"] = "[" + strings.Join(p.explainers, ", ") + "]"
+		lines = append(lines,
+			"# TODO(author) line. published is the pick time in India (make daily may move it to a Gap Day);",
+			"# make release keeps it (ADR-0012). verified: is the Author's alone (ADR-0007).")
+	case p.isBulletin():
+		values["source_url"] = quote(p.lead.Link)
+		values["lead_published"] = quote(p.lead.Published.In(content.India).Format(time.RFC3339))
+		values["tags"] = "[" + quote(p.beat) + ", " + quote("TODO(author): one to three lower-case tags after the beat") + "]"
+		lines = append(lines,
+			"# TODO(author) line. published is the pick time in India; lead_published is",
+			"# the Lead's date, at most 72 hours before published. A Bulletin is never",
+			"# moved to a Gap Day (ADR-0015). Keep draft: true while bulletins_enabled",
+			"# is off. verified: is the Author's alone (ADR-0007).")
+	default:
+		values["vertical"] = p.vertical
+		values["reviewed"] = published
+		lines = append(lines,
+			"# TODO(author) line. published and reviewed are the pick time in India (make daily may move them to a Gap Day);",
+			"# make release keeps it (ADR-0012). verified: is the Author's alone (ADR-0007).")
 	}
 	opening := true
 	set := map[string]bool{}

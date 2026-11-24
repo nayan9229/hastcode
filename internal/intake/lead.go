@@ -8,9 +8,9 @@ import (
 )
 
 // Lead is one item a Source published that the Author may turn into a
-// Piece (GLOSSARY "Lead"). Its Kind and Vertical are the Source's, copied,
-// never guessed. It is also the seen-state record (state.go), so its JSON
-// names are the state file's format.
+// Piece (GLOSSARY "Lead"). Its Kind, Vertical and Beat are the Source's,
+// copied, never guessed. It is also the seen-state record (state.go), so
+// its JSON names are the state file's format.
 type Lead struct {
 	ID        string    `json:"id"`
 	Source    string    `json:"source"`
@@ -18,7 +18,10 @@ type Lead struct {
 	Link      string    `json:"link"`
 	Published time.Time `json:"published,omitzero"` // zero when the Source gives no date
 	Kind      string    `json:"kind"`
-	Vertical  string    `json:"vertical"`
+	Vertical  string    `json:"vertical"` // empty for a bulletin Source that names none
+	// Beat is the Source's beat (Beats), empty when it names none: the
+	// beat tag of a Bulletin picked from this Lead.
+	Beat string `json:"beat,omitempty"`
 	// FirstSeen is the date of the run that first listed it.
 	FirstSeen time.Time `json:"first_seen"`
 	// Decision is what the Author decided: open until picked or
@@ -50,6 +53,7 @@ func newLead(src Source, e Entry, now time.Time) Lead {
 		Published: e.Published,
 		Kind:      src.Kind,
 		Vertical:  src.Vertical,
+		Beat:      src.Beat,
 		FirstSeen: now.UTC().Truncate(time.Second),
 		Decision:  Open,
 	}

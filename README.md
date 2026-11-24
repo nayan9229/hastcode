@@ -274,7 +274,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_validate_repo_profile_skeleton.go` | The Repo Profile skeleton: the one place the nine written headings are spelled (`repoProfileHeadings`) and where the fact sections are placed (`repoProfileFactSections`: Signals after Architecture, Changelog after Alternatives). Rules `repo-profile-sections` (a missing, extra or reordered H2, naming the heading and its position), `repo-profile-fact-section` (a hand-written Signals or Changelog) and `repo-profile-faq` (five to eight `###` questions). See "Repo Profiles" under Conventions. Tests: `builder/repo_profile_skeleton_test.go`. |
 | `internal/factpack/`, `cmd/fetch/` | The fetch command (ADR-0005): `Fetcher{GitHub, CacheDir, Now, Log}` with `Fetch(ctx, repo, markdownFile)` (ten REST calls at most, `assemble.go`; file flags from the trees, `files.go`; the Fact Pack written beside the Markdown in a stable layout, `write.go`) and `Refresh(ctx, contentDir)` (`refresh.go`; what changed, fetched-at aside, `diff.go`), whose `RefreshReport.ExitStatus()` is the command's exit status (`ExitChanged` 3 when a Fact Pack was rewritten, `ExitNothingChanged` 0). `cmd/fetch` is flags and exit codes only. Tests: `internal/factpack/*_test.go` against the in-process GitHub of `fake_test.go`. See "Repo Profiles: fetching a Fact Pack". |
 | `internal/github/` | The GitHub REST client two commands share: the fetch command (Fact Packs) and Intake (repository Sources' releases). `NewClient(getenv)` (token from `GITHUB_TOKEN`, refused when unset; `Client.UserAgent` defaults to the fetch command's `UserAgent`, Intake sets its own), `Get(ctx, path, v)` (Bearer token, the client's User-Agent, `Retry-After` and primary rate-limit headers honoured with a bounded backoff, 202 and 5xx retried a bounded number of times, `RateLimitError` when the wait exceeds the bound), `GetIfNoneMatch(ctx, path, etag, v)` (`Get` as a conditional request: a 304 returns `notModified`; Intake's releases request), `LastPage(header)`. |
-| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers}`, `BriefMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
+| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation, the kinds (`Kinds`, `bulletin` among them), `Beats` and the discovery-only hosts (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers, Beat}`, `BriefMaxAge`, `BulletinMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
 | `internal/markdown/` | goldmark `Parse` -> `*Document` (AST + source) and `Render(doc)`. Steps inspect/rewrite the AST between the two. `doc.Diagrams()` finds ```` ```mermaid ```` fences (title from a leading `%% title:` line); `doc.ReplaceDiagram(d, html)` swaps one for builder HTML; `doc.InsertHTMLAfterSection(heading, html)` places builder HTML at the end of an H2 section (a Repo Profile's fact sections). |
 | `internal/mermaid/` | Mermaid -> SVG: one batch Node process (`render.mjs`, embedded) per build, type/syntax checks, post-processing, on-disk cache by source hash, `PrefixIDs`. |
 | `internal/views/` | templ components + view-model structs (`models.go`). |
@@ -405,7 +405,10 @@ one first-party document, credited to the Publisher, HastCode.
 (`content.ParseBulletin`): `title`, `description`, `tags` (one names its
 beat: `security`, `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
 `ai-platforms` or `standards-and-regulation`), `published` (RFC 3339 with
-offset, India time `+05:30` for new ones), `source_url` (the one
+offset, India time `+05:30` for new ones), optional `lead_published` (the
+Lead's date, RFC 3339 with offset: when the document was published;
+`make lead KIND=bulletin` writes it, and the Lead-age rule reads it),
+`source_url` (the one
 first-party document), optional `explainers`, `draft`, `verified`,
 optional `hero`/`hero_alt`. No `author`, `vertical`, `kind`, `reviewed`,
 `related` or `sources`: any other key fails with `frontmatter`. The page
@@ -428,10 +431,12 @@ Piece for the site-wide rules: `duplicate-slug`, `broken-link`, `ai-note`
 place in `make release` (refused while the switch is off, never re-dated
 to a Gap Day; "The daily rhythm"). Its index, menu link, feed, sitemaps
 and search are "The Bulletins section" below. Not yet: the shape rules
-(length, sections, one source, Lead age, beat) and `make lead
-KIND=bulletin` (later tickets in `.scratch/hastcode-bulletins/`). Writing
-one: `docs/editorial/bulletin-template.md` and
-`bulletin-writing-guide.md`, built by `builder/kind_templates_test.go`.
+(length, sections, one source, Lead age, beat; a later ticket in
+`.scratch/hastcode-bulletins/`). Writing one: `make lead ID=…
+KIND=bulletin` (README "Intake") writes the skeleton from a Lead, or copy
+`docs/editorial/bulletin-template.md`; follow
+`bulletin-writing-guide.md`. The template is built by
+`builder/kind_templates_test.go`.
 
 **The Bulletins switch.** `site.yaml` `bulletins_enabled`, `false` by
 default and in `site.yaml` until the Author turns it on (after the
@@ -769,7 +774,10 @@ fake GitHub (`newFakeGitHub`, paginated releases), `newIntakeWithGitHub`,
 `tokenEnv`; `run_test.go` `readQueueAfterRun`, `filesUnder`;
 `expire_test.go` `at` (moves the clock), `readState`; `polite_test.go`
 `conditionalFeed`, `statusRecorder`; `github_test.go` `roundTripFunc`;
-`pick_test.go` `newPickIntake` (empty temp content tree, the real
+`watchlist_test.go` `validSource`, `bulletinSource` (a bulletin Source
+on `testdata/feeds/advisories.xml`: one dated advisory, one undated);
+`pick_test.go` `newPickIntake` (the example Watchlist plus
+`bulletinSource`, empty temp content tree, the real
 templates, one run done), `leadID`, `mustPick`, `readSkeleton` (a parsed
 `skeleton`, whose `.section` returns one H2's text), `withExplainer`,
 `requireRefused`, `toStrings`, `afterMidnightInIndia` (the 2026-11-24
@@ -1010,7 +1018,8 @@ make intake                   # list new Leads in .intake/queue.md (MAX_AGE=30d:
 make lead-dismiss ID=opu7b35z # hide a Lead for good
 make lead ID=opu7b35z         # start a draft skeleton (KIND=… VERTICAL=… override the Source's)
 make lead ID=kp36dgi3 KIND=brief EXPLAINER=metastable-failures  # a Brief names the Explainer(s) it links
-# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]]]
+make lead ID=q4wz7c2m KIND=bulletin   # a Bulletin takes its Source's beat (BEAT=security etc. supplies or overrides it)
+# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B]]
 #          -watchlist sources.yaml -config site.yaml -content content -state .intake [-templates docs/editorial]
 ```
 
@@ -1024,19 +1033,49 @@ sources:
     feed: https://kubernetes.io/feed.xml   # RSS 2.0 or Atom; or instead:
     # repository: kubernetes/kubernetes    # a GitHub repository (owner/name): its releases
     vertical: infrastructure-cloud   # a slug from site.yaml
-    kind: concept                    # case-study, concept, comparison or brief
+    kind: concept                    # case-study, concept, comparison, brief or bulletin
     reason: Release and feature explainers from the maintainers.
 ```
 
-Adding a Source is one entry with a reason, in its own commit. Every run
+A **Bulletin Source** (ADR-0015) has `kind: bulletin`, a `beat` and a
+`terms` note, and may leave out `vertical` (a Bulletin has none; its Leads
+are listed under "Bulletins" in the queue):
+
+```yaml
+  - name: Example Runtime advisories
+    site: https://security.example.com/
+    feed: https://security.example.com/advisories.xml
+    kind: bulletin
+    beat: security    # security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-regulation
+    terms: "Read 2026-11-24 at https://security.example.com/terms: advisories may be linked and reported with credit."
+    reason: The vendor's own security advisories, each one a patch a Reader must apply.
+```
+
+Any other Source may name a `beat` too (a runtime release feed that
+feeds Briefs and, picked with `KIND=bulletin`, Bulletins); it is copied
+onto its Leads like the kind and Vertical. Adding a Source is one entry
+with a reason, in its own commit. Every run
 validates the whole file first and stops before any request on an unknown
-Vertical or kind, both or neither of `feed` and `repository`, a duplicate
-name, a missing name, site or reason, or an unknown key, listing every
-problem by Source name.
+Vertical, kind or beat, both or neither of `feed` and `repository`, a duplicate
+name, a missing name, site or reason, a missing Vertical (any Source but
+a bulletin one), a bulletin Source with no beat or no `terms`, a
+discovery-only site, or an unknown key, listing every
+problem by Source name. **Discovery-only sites** never become Sources
+(`site` or `feed` on their host or a subdomain; research
+`docs/research/tech-news-section.md` §2.7–§2.8, `discoveryOnly` in
+`internal/intake/watchlist.go`): Hacker News (`news.ycombinator.com`,
+`hacker-news.firebaseio.com`, `hn.algolia.com`), Lobsters (`lobste.rs`),
+Techmeme (`techmeme.com`), Reddit (`reddit.com`, `redd.it`), Google News
+(`news.google.com`) and the wires AP (`apnews.com`, `ap.org`), Reuters
+(`reuters.com`) and PTI (`ptinews.com`): their terms or robots.txt forbid
+automated or AI use, their headlines are other publishers' reporting, or
+their terms forbid rewriting. Use one to find a document; add the
+first-party publisher as the Source. `make test` checks the committed
+`sources.yaml` (`TestLoadWatchlist_TheCommittedWatchlistPasses`).
 
 **A run** fetches each feed Source in Watchlist order, reads RSS 2.0 or
 Atom (told apart by the root element, never the `Content-Type`), and
-records each item not seen before as an open Lead whose kind and Vertical
+records each item not seen before as an open Lead whose kind, Vertical and beat
 are copied from its Source, never guessed. A second run lists nothing new.
 **Age cutoff**: a run lists only entries published within 14 days of its
 clock (`Intake.MaxAge`, `DefaultMaxAge`), so the first run does not list
@@ -1086,12 +1125,14 @@ release to a full one, the next run lists it.
 **Where state lives**: `.intake/` at the repository root (gitignored;
 `-state` moves it, but never inside the content tree, which Intake refuses).
 `.intake/queue.md` is the queue the Author reads: every open Lead grouped
-by Vertical (site.yaml order), newest first, one line each (ID, title
+by Vertical (site.yaml order; a bulletin Source's Leads with no Vertical
+last, under "Bulletins"), newest first, one line each (ID, title
 linked, Source, kind, date and age, `new` on the run that first listed
-it, `covered` when a Piece already cites its link), rewritten from the state on every run.
+it, `covered` when a Piece, Bulletins included, already cites its link), rewritten from the state on every run.
 A date after the run clock (a publisher's clock or time zone) shows as
 `2026-10-30 (date in future)` and sorts as if published at the run clock. `.intake/state.json` is the
-seen-state: every entry ever seen, keyed by Lead ID, with its decision
+seen-state: every entry ever seen, keyed by Lead ID, with its Source's
+kind, Vertical and `beat` (when it names one), its decision
 (`open`, `picked`, `dismissed`, `expired`, or `too-old`: seen, never listed) and first-seen time, plus
 per-Source state (`etag`, `last_modified`, `newest`). Deleting `.intake/` makes the next run list everything within the cutoff
 again.
@@ -1122,15 +1163,31 @@ Explainer lands at `content/explainers/<vertical>/<slug>.md`, a Brief at
 file to retitle it). A Brief has the Lead's link in `source_url`, and needs
 `EXPLAINER=slug[,slug]`: each must be the exact slug of an existing
 Explainer (no wildcards or paths), written to
-`explainers` and linked in "Why it matters". The Lead becomes `picked`, so
-no later queue shows it. Refused, writing nothing: an unknown or non-open
-Lead; an unknown kind or Vertical; a slug any Piece already uses (slugs are
-site-wide); a Brief without `EXPLAINER=`, naming something that is not a
+`explainers` and linked in "Why it matters". **A Bulletin**
+(`KIND=bulletin`, or a bulletin Source's Lead) lands at
+`content/bulletins/<slug>.md` from `docs/editorial/bulletin-template.md`:
+no `author`, `kind`, `vertical` or `reviewed`; the Lead's link in
+`source_url`; its beat (the Source's, or `BEAT=`) as the first of `tags`,
+then a `TODO(author)` for the free tags; `lead_published`, the Lead's
+publication date in India time (`+05:30`); `published` at the pick time
+in India time; and the three sections with their `TODO(author)` hints.
+A Bulletin is never moved to a Gap Day. The Lead becomes `picked`, so
+no later queue shows it and no second pick, of any kind, takes it: one
+Lead becomes at most one Piece (ADR-0015). Refused, writing nothing: an unknown or non-open
+Lead; an unknown kind, Vertical or beat; a slug any Piece already uses (slugs are
+site-wide, `content/bulletins/` included); a Brief without `EXPLAINER=`, naming something that is not a
 slug or an Explainer that does not exist, or from a Lead more than 3 days (72 hours) old by its date
 (published, else first seen) at the pick clock, which can still be picked
-as an Explainer. The skeleton builds in preview (`make dev`) with one
+as an Explainer; a Bulletin from an undated Lead (the 72-hour rule needs
+the document's own date), from one more than 72 hours old at the pick
+clock, with no beat (the Source names none and no `BEAT=`), or with
+`VERTICAL=` or `EXPLAINER=` (a Bulletin's Explainer link is optional and
+added by hand); `BEAT=` on any other kind; an Explainer from a Lead with
+no Vertical (a bulletin Source's) without `VERTICAL=`. The skeleton builds in preview (`make dev`) with one
 `author-placeholder` warning per file; a production build leaves it out
-while it is a draft and fails on any `TODO(author)` once it is not.
+while it is a draft and fails on any `TODO(author)` once it is not (for
+a Bulletin, once `bulletins_enabled` is on; while it is off,
+`bulletins-off` fails first).
 
 **India day** (spec "India day", 2026-11-24): drafts are dated in India
 time. `make lead`, and so `make daily`, write `published` with a `+05:30`
