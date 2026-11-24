@@ -48,12 +48,26 @@ const (
 	// KEVSource has a json URL serving the CISA Known Exploited
 	// Vulnerabilities catalogue (format cisa-kev; fetch_kev.go).
 	KEVSource SourceType = "cisa-kev"
+	// AdvisorySource is the GitHub Advisory Database, read through the
+	// GitHub REST API (format github-advisories; fetch_advisories.go).
+	AdvisorySource SourceType = "github-advisories"
 )
 
 // JSONFormats are the JSON formats a Source may declare (format, beside
 // its json URL), each the name of its Source type: a JSON API is read
 // only by the code written for its documented shape, never guessed.
-var JSONFormats = []string{string(KEVSource)}
+var JSONFormats = []string{string(KEVSource), string(AdvisorySource)}
+
+// AdvisoryAPI is the one json URL a github-advisories Source may give: the
+// REST endpoint it is read from, through Intake.GitHubURL with the GitHub
+// token, so the token only ever goes to GitHub's API.
+const AdvisoryAPI = "https://api.github.com/advisories"
+
+// AdvisoryEcosystems are the package ecosystems the GitHub Advisory
+// Database files advisories under (the ecosystem values of
+// https://docs.github.com/en/rest/security-advisories/global-advisories,
+// read 2026-11-24): a github-advisories Source lists the ones it follows.
+var AdvisoryEcosystems = []string{"rubygems", "npm", "pip", "maven", "nuget", "composer", "go", "rust", "erlang", "actions", "pub", "other", "swift"}
 
 // Watchlist is the Source Watchlist file.
 type Watchlist struct {
@@ -78,6 +92,10 @@ type Source struct {
 	// Format is the JSON format of JSON (JSONFormats): required with
 	// JSON, refused without it.
 	Format string `yaml:"format"`
+	// Ecosystems are the package ecosystems (AdvisoryEcosystems) whose
+	// advisories a github-advisories Source lists: required there,
+	// refused on any other Source.
+	Ecosystems []string `yaml:"ecosystems"`
 	// Vertical is a Vertical slug from site.yaml; optional on a bulletin
 	// Source, since a Bulletin has no Vertical (its Leads are filed under
 	// "Bulletins" in the queue).

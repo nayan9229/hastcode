@@ -137,3 +137,68 @@ func TestRun_ListsEveryKEVEntryAsABulletinLead(t *testing.T) {
 		t.Errorf("KEV request User-Agent = %q, want Intake's %q", ua, intake.UserAgent)
 	}
 }
+
+// advisorySource is a GitHub Advisory Database Source following npm, pip
+// and go; it is read through the GitHub REST API (the test's fake).
+const advisorySource = `
+  - name: GitHub Advisory Database
+    site: https://github.com/advisories
+    json: https://api.github.com/advisories
+    format: github-advisories
+    ecosystems: [npm, pip, go]
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://github.com/github/advisory-database: CC-BY 4.0."
+    reason: Reviewed advisories for the packages our Readers install.
+`
+
+// The fixed filter (ADR-0007): reviewed, high or critical, in a listed
+// ecosystem, not withdrawn. The fake serves every advisory whatever the
+// query, so only Intake's own filter can drop one.
+func TestRun_ListsOnlyReviewedHighOrCriticalAdvisoriesInTheListedEcosystems(t *testing.T) {
+	feeds := newFeedServer(t)
+	in, gh := newIntakeWithGitHub(t, writeWatchlist(t, feeds, "sources:\n"+advisorySource))
+	gh.serveAdvisories("advisories.json")
+	offline(t, in, gh.srv)
+
+	report := mustRun(t, in)
+
+	want := []queuedLead{
+		{Vertical: "Bulletins", Title: "example-router allows path traversal through encoded slashes", // critical, npm
+			Link: "https://github.com/advisories/GHSA-2c3m-7wq4-x9fh", Source: "GitHub Advisory Database", Kind: "bulletin",
+			Date: "2026-10-26 (today)", New: true},
+		{Vertical: "Bulletins", Title: "exampleyaml loads arbitrary objects from untrusted input", // high, pip
+			Link: "https://github.com/advisories/GHSA-9v4q-hm6p-3wrj", Source: "GitHub Advisory Database", Kind: "bulletin",
+			Date: "2026-10-25 (today)", New: true},
+		{Vertical: "Bulletins", Title: "Example gRPC bridge skips TLS verification", // high, maven and go
+			Link: "https://github.com/advisories/GHSA-r8pm-4f6c-9qjw", Source: "GitHub Advisory Database", Kind: "bulletin",
+			Date: "2026-10-24 (2 days old)", New: true},
+	}
+	got := readQueue(t, in)
+	if len(got) != len(want) {
+		t.Fatalf("queue lists %d advisories %q, want %d: not the medium, low, maven-only, unreviewed or withdrawn ones",
+			len(got), titles(got), len(want))
+	}
+	for i := range want {
+		if g := withoutID(got[i]); g != want[i] {
+			t.Errorf("advisory Lead %d:\n got %+v\nwant %+v", i, g, want[i])
+		}
+	}
+	if len(report.New) != 3 || len(report.Failed) != 0 {
+		t.Errorf("report: %d new, failed %+v; want 3 new, none failed", len(report.New), report.Failed)
+	}
+	reqs := gh.requestLog()
+	if len(reqs) != 1 {
+		t.Fatalf("GitHub got %d requests, want one", len(reqs))
+	}
+	r := reqs[0]
+	if want := "/advisories?type=reviewed&sort=published&direction=desc&per_page=100"; r.URI != want {
+		t.Errorf("GitHub got GET %s, want GET %s", r.URI, want)
+	}
+	if got := r.Header.Get("Authorization"); got != "Bearer "+testToken {
+		t.Errorf("Authorization = %q, want the GitHub token", got)
+	}
+	if ua := r.Header.Get("User-Agent"); ua != intake.UserAgent {
+		t.Errorf("User-Agent = %q, want Intake's %q", ua, intake.UserAgent)
+	}
+}
