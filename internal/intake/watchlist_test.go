@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -183,6 +184,27 @@ func TestLoadWatchlist_TheCommittedWatchlistPasses(t *testing.T) {
 
 	if _, err := intake.LoadWatchlist(filepath.Join("..", "..", intake.DefaultWatchlist), verticals); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Ticket 09: the starting Bulletin Sources put at least one Source on
+// every beat (a bulletin Source, or a reused release feed that names one),
+// so intake can list Bulletin Leads on all five (spec stories 40, 46).
+func TestLoadWatchlist_TheCommittedWatchlistHasASourceOnEveryBeat(t *testing.T) {
+	verticals, err := intake.LoadVerticals(filepath.Join("..", "..", "site.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wl, err := intake.LoadWatchlist(filepath.Join("..", "..", intake.DefaultWatchlist), verticals)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The spec's five beats, spelled as the Bulletin tags (ticket 03).
+	for _, beat := range []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-regulation"} {
+		if !slices.ContainsFunc(wl.Sources, func(s intake.Source) bool { return s.Beat == beat }) {
+			t.Errorf("no Source on beat %s", beat)
+		}
 	}
 }
 
