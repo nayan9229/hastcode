@@ -53,6 +53,7 @@ type site struct {
 	authors    map[string]*content.Author
 	explainers []*content.Explainer
 	briefs     []*content.Brief
+	bulletins  []*content.Bulletin
 	pages      []*content.Page  // static pages; see step_static_pages.go
 	heroes     map[string]*hero // by content file; see step_transform_heroes.go
 	// factPacks are the Repo Profiles' Fact Packs by content file; see
@@ -126,7 +127,8 @@ func (s *site) warn(file, rule, format string, args ...any) {
 
 // passed returns the items whose content file (file(item)) has produced
 // no error so far, in their original order: the one "skip failed files"
-// filter behind publishedExplainers, publishedBriefs and publishedPages.
+// filter behind publishedExplainers, publishedBriefs, publishedBulletins
+// and publishedPages.
 func passed[T any](s *site, items []T, file func(T) string) []T {
 	var ok []T
 	for _, it := range items {
@@ -147,6 +149,12 @@ func (s *site) publishedExplainers() []*content.Explainer {
 // order. Render and write steps must use this, not s.briefs.
 func (s *site) publishedBriefs() []*content.Brief {
 	return passed(s, s.briefs, func(b *content.Brief) string { return b.File })
+}
+
+// publishedBulletins are the Bulletins that passed every gate so far, in
+// load order. Render and write steps must use this, not s.bulletins.
+func (s *site) publishedBulletins() []*content.Bulletin {
+	return passed(s, s.bulletins, func(b *content.Bulletin) string { return b.File })
 }
 
 // publishedPages are the static pages that passed every gate so far.

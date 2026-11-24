@@ -111,7 +111,8 @@ Content layout (spec "Content model"): `content/explainers/<vertical>/<slug>.md`
 `organization` for a team byline, `name`, `same_as` list, optional `photo`
 raster beside it + `photo_alt`; body = bio), `content/pages/<slug>.md`
 (static pages at `/<slug>/`: `title`, `description`, Markdown body). Briefs come
-in `content/briefs/<slug>.md`. Optional frontmatter `sources` (list of
+in `content/briefs/<slug>.md`, Bulletins in `content/bulletins/<slug>.md`
+(see "Bulletins" under Conventions). Optional frontmatter `sources` (list of
 `title` + `url`) adds to the inline links: an Explainer's are appended to
 its `## Sources` list (page and feed), a Brief's are listed after its
 `source_url`; a URL already linked there is not repeated
@@ -124,7 +125,7 @@ Contact and Editorial Policy pages are filled in. Preview builds (`make
 dev`, `make build MODE=preview`, the Preview workflow) only warn, so the
 drafts can be read in place.
 
-**The verified gate (ADR-0007).** Explainers (every kind) and Briefs take
+**The verified gate (ADR-0007).** Explainers (every kind), Briefs and Bulletins take
 an optional frontmatter `verified: YYYY-MM-DD`: the day the Author checked
 every claim against its Source. Only the Author sets it; an agent never
 does (CLAUDE.md). A **production** build fails (rule `unverified`, naming
@@ -140,7 +141,9 @@ a `YYYY-MM-DD` date fails with rule `frontmatter`
 **The publish-pace gate (ADR-0010).** At most two non-draft Pieces,
 Explainers and Briefs together, may share a `published` day (read in its
 own offset: a draft dated `2026-11-24T00:24:04+05:30` counts against 24
-November, though it is still 23 November in UTC). A production build fails (rule `publish-pace`, one site-wide
+November, though it is still 23 November in UTC). Bulletins are not counted
+(ADR-0015 gives them their own cap of one a day, not yet enforced by this
+gate). A production build fails (rule `publish-pace`, one site-wide
 error per day over the cap, naming the day and every file) on any such day
 from 2026-10-30; a Preview warns. Days before 2026-10-30 are exempt. The
 build has no scheduling, so a backlog waits as drafts: the Author verifies
@@ -153,7 +156,8 @@ the site on a Reader's behalf), not for rankings: research found no AEO
 value, so this exists for agent tooling only. Every Piece page gets a
 Markdown twin at its URL with `.md` in place of the trailing slash
 (`/briefs/x/` -> `/briefs/x.md`): a generated header (title, canonical
-URL, kind, dates, author, Brief source, "© HastCode. Quote with a link
+URL, kind, dates, author (a Bulletin's is "HastCode"), a Brief's or
+Bulletin's source, "© HastCode. Quote with a link
 to <canonical>") then the Piece's written Markdown, frontmatter removed,
 Mermaid left as code, every inline internal link absolute (located
 through the parsed tree, so code is never touched; reference-style links
@@ -174,7 +178,7 @@ Pack sections are in its HTML page only. Tests: `builder/agent_surface_test.go`.
 Add a Vertical by adding one entry to `site.yaml`.
 
 Heroes: every Piece's hero comes from the build unless it names one.
-`hero` (and `hero_alt`) are optional for every kind and for Briefs, and
+`hero` (and `hero_alt`) are optional for every kind, for Briefs and for Bulletins, and
 one rule holds for all of them: a Piece without `hero` gets a 1600x900
 card the build draws (light palette, accent band along the bottom, the
 `hastcode` wordmark at the top; Go Mono Bold and Go Regular, the OG
@@ -188,9 +192,9 @@ never silently swapped for the card.
   description, language, stars, license, latest release; alt text
   "{repo}: {description}"), so a changed star count or release renames
   every variant (`internal/views/hero_card.go`).
-- **Case Study, Concept, Comparison, Brief: the title card**, from the
+- **Case Study, Concept, Comparison, Brief, Bulletin: the title card**, from the
   frontmatter: an eyebrow in upper case ("CASE STUDY · INFRASTRUCTURE &
-  CLOUD"; a Brief's reads "BRIEF"), the title under it in Go Mono Bold
+  CLOUD"; a Brief's reads "BRIEF", a Bulletin's "BULLETIN"), the title under it in Go Mono Bold
   at the largest size (76 down to 48 px) that wraps it into four lines
   (cut with an ellipsis at 48), and the accent rule under the title; the
   eyebrow, title and rule are centred as one block below the wordmark.
@@ -256,13 +260,13 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `cmd/builder/` | CLI only: flags, `LoadConfig`, print `Result`, exit code. No logic. |
 | `builder/` | The single deep module. Public API: `Config`, `Vertical`, `Mode` (`Production`, `Preview`, `ParseMode`), `ImageConfig` + `ImageStoreMode` (`StoreLocal`, `StoreR2`) + `DefaultImageCacheDir`, `LoadConfig`, `Build(cfg, contentDir, outDir) Result`, `Result`/`Problem`, and `Prune`/`PruneOptions`/`PruneReport` (the prune command). Everything else unexported. |
 | `internal/buildflags/` | The flags `cmd/builder` and `cmd/prune` share (`-content`, `-config`, `-tools`, `-cache`, `-image-cache`) and `LoadConfig()`, which applies them. |
-| `builder/pipeline.go` | Phases, `registerStep`, the `site` state struct, `fail`/`warn`, the "skip failed files" filter `passed` behind `publishedExplainers()`/`publishedBriefs()`/`publishedPages()`. |
+| `builder/pipeline.go` | Phases, `registerStep`, the `site` state struct, `fail`/`warn`, the "skip failed files" filter `passed` behind `publishedExplainers()`/`publishedBriefs()`/`publishedBulletins()`/`publishedPages()`. |
 | `builder/step_*.go` | One file per pipeline step (load, validate, transform, render, write). |
 | `builder/urls.go` | The URL scheme: one func per page type (`explainerURL`, …), every fixed page, feed and sitemap path, the asset directories, and the retired paths (`retiredSections`, `homeAliasURL`). |
 | `builder/render.go` | Output helpers: `writePage(urlPath, templComponent)` incl. the 52 KB HTML size gate (rule `html-size`; the spec's 50 KB, raised with ADR-0011), `writeXML`, `isWritten`, rule `markdown`. The output reset is `step_render_reset.go`. |
 | `builder/load.go` | `eachMarkdown` and rule `frontmatter`, shared by the `step_load_*.go` steps. |
 | `builder/*_test.go` | Build-seam tests (package `builder_test`), one file per feature area. |
-| `internal/content/` | Parse content files (frontmatter + body) into `Explainer`, `Brief`, `Author`, `Page`, and a Repo Profile's `FactPack` (`fact_pack.go`: the Fact Pack v1 shape with its JSON names, `ParseFactPack`, and `FactPackFile(markdownFile)`, the naming rule: the same name with `.json`, beside the Markdown), and `Repo` (`repo.go`: owner/name, `ParseRepo`, the one check the frontmatter `repo` key and the fetch command's `-repo` share). No config or output knowledge. |
+| `internal/content/` | Parse content files (frontmatter + body) into `Explainer`, `Brief`, `Bulletin` (`bulletin.go`, `ParseBulletin`), `Author`, `Page`, and a Repo Profile's `FactPack` (`fact_pack.go`: the Fact Pack v1 shape with its JSON names, `ParseFactPack`, and `FactPackFile(markdownFile)`, the naming rule: the same name with `.json`, beside the Markdown), and `Repo` (`repo.go`: owner/name, `ParseRepo`, the one check the frontmatter `repo` key and the fetch command's `-repo` share). No config or output knowledge. |
 | `builder/repo_profile.go`, `step_load_fact_packs.go`, `step_validate_fact_packs.go`, `step_transform_fact_sections.go` | Repo Profiles (ADR-0005): each Profile's Fact Pack is loaded beside its Markdown (rule `fact-pack`: missing or unparsable), checked against its `repo` (`fact-pack-repo`) and the build clock (`fact-pack-stale`, a warning when it has been unchanged upstream for over 30 days: the repository may be dormant), and mapped to the header card (`repoProfileCard` -> `views.RepoProfileCard`, `partial_repo_profile_card.templ`), the Signals and Changelog sections inserted into the body at transform 35 (`repoProfileSignals`, `repoProfileChangelog` -> `views.RepoProfileSignals`, `views.RepoProfileChangelog`; `partial_repo_profile_signals.templ`, `partial_repo_profile_changelog.templ`; rule `fact-sections`) and the `SoftwareSourceCode` JSON-LD (`softwareSourceCode`). Tests: `builder/repo_profile_test.go`, `builder/repo_profile_facts_test.go`. |
 | `builder/step_validate_repo_profile_skeleton.go` | The Repo Profile skeleton: the one place the nine written headings are spelled (`repoProfileHeadings`) and where the fact sections are placed (`repoProfileFactSections`: Signals after Architecture, Changelog after Alternatives). Rules `repo-profile-sections` (a missing, extra or reordered H2, naming the heading and its position), `repo-profile-fact-section` (a hand-written Signals or Changelog) and `repo-profile-faq` (five to eight `###` questions). See "Repo Profiles" under Conventions. Tests: `builder/repo_profile_skeleton_test.go`. |
 | `internal/factpack/`, `cmd/fetch/` | The fetch command (ADR-0005): `Fetcher{GitHub, CacheDir, Now, Log}` with `Fetch(ctx, repo, markdownFile)` (ten REST calls at most, `assemble.go`; file flags from the trees, `files.go`; the Fact Pack written beside the Markdown in a stable layout, `write.go`) and `Refresh(ctx, contentDir)` (`refresh.go`; what changed, fetched-at aside, `diff.go`), whose `RefreshReport.ExitStatus()` is the command's exit status (`ExitChanged` 3 when a Fact Pack was rewritten, `ExitNothingChanged` 0). `cmd/fetch` is flags and exit codes only. Tests: `internal/factpack/*_test.go` against the in-process GitHub of `fake_test.go`. See "Repo Profiles: fetching a Fact Pack". |
@@ -283,7 +287,8 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `internal/views/analytics.go`, `layout_analytics.templ` | Google Analytics 4 (ADR-0008): the inline snippet (`analyticsSnippet`: regional `analytics_storage` consent defaults, the host guard with Google's `ga-disable-<id>` opt-out, the config) and the deferred gtag.js. Validated by `builder/step_validate_analytics_config.go` (rule `analytics-config`). Tests: `builder/ads_analytics_test.go`. |
 | `internal/views/site.css`, `stylesheet.go`, `theme.js` | The one stylesheet (inlined in every page's `<head>`, ADR-0006) and the inline theme-toggle script. |
 | `builder/step_render_authors.go`, `step_{validate,transform,render}_author_photos.go` | Author pages (`/authors/<slug>/`: h-card, photo, profiles, latest pieces via `s.authorPieces`, top-level `Person` or `Organization` by the Author's `kind`) and the square photo (validate, encode, write). |
-| `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
+| `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go` | Bulletins (ADR-0015): the label and section headings the steps share, loading `content/bulletins/`, the switch (rule `bulletins-off`), and the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`). See "Bulletins" under Conventions. Tests: `builder/bulletin_test.go`. |
+| `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, Bulletin, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
 | `builder/step_{load_static_pages,validate_static_page_paths,render_static_pages}.go`, `step_render_not_found.go` | Static pages from `content/pages/` (slug may not take a Vertical or reserved path, rule `page-path`) and the noindex `/404.html`. |
 | `builder/step_render_home.go`, `step_render_verticals.go`, `step_render_kinds.go` | Listings: home `/` (6 latest Explainers, 5 latest Briefs, every Vertical with its `description`, kind links), Vertical hubs `/{vertical}/` and kind pages `/explainers/{kind}/` (both paginated, `s.listingPage`). |
 | `builder/listing.go`, `builder/related.go` | Shared listing helpers: `newestFirst` (via `newestExplainers`/`newestBriefs`), `s.explainerItems`/`s.briefItems` (-> `views.ListingItem` with the 480 px hero thumbnail), `explainerKinds` (badge and kind-page names); `s.readingLists(e)` ("More in {Vertical}" and "Related" at the end of an Explainer). |
@@ -292,7 +297,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `internal/pagefind/` | Runs the Pagefind CLI (`node node_modules/pagefind/lib/runner/bin.cjs --site …`) and reads the bundle's page count. |
 | `internal/views/page_search.templ`, `search.js` | Search page and its inline lazy loader (Pagefind modular UI on first focus). |
 | `builder/chrome.go` | `s.page(urlPath, title, description)`: every page's `views.Page` incl. canonical, default Open Graph, header/footer nav, ads flag and Google Analytics 4 config. |
-| `builder/head.go` | Head + JSON-LD shared by page types: `s.articlePage(articleHead{Type, URL, Headline, …, Breadcrumbs})` (Article/NewsArticle + BreadcrumbList + og:type article with the 1200x630 hero crop + visible breadcrumb), and the schema builders `s.person(author)`, `s.organization()`, `s.breadcrumbs(links)`, `s.absURL(path)`. |
+| `builder/head.go` | Head + JSON-LD shared by page types: `s.articlePage(articleHead{Type, URL, Headline, …, Breadcrumbs})` (Article/NewsArticle + BreadcrumbList + og:type article with the 1200x630 hero crop + visible breadcrumb), and the schema builders `s.author(author)` (an article's `articleHead.Author` for an Explainer or a Brief), `s.publisherCredit()` (a Bulletin's: the HastCode Organization with the About page as url), `s.organization()`, `s.breadcrumbs(links)`, `s.absURL(path)`. |
 | `internal/schema/` | schema.org JSON-LD node types (`Article` with `TypeArticle`/`TypeNewsArticle`, `Person`, `Organization`, `BreadcrumbList`, `WebSite` + `NewSearchAction`; `SoftwareSourceCode` for Repo Profiles only). Plain data; `views.StructuredData` marshals each `Page.StructuredData` block into `<head>`. |
 | `internal/vercel/` | Build Output API writer (`static/` files, `config.json` with `Route`s) and `NewRouter`, the local router that applies a built `config.json`'s routes. |
 | `internal/buildtest/` | Test support for the Build seam (fixtures, run build, parse output). |
@@ -310,7 +315,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
-| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles). |
+| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions). |
 | `package.json` | Pinned Node build tools (`beautiful-mermaid`, `pagefind`). Not a JS app. |
 
 Planned homes for parallel tickets: editorial gates -> `builder/step_validate_*.go`;
@@ -328,18 +333,18 @@ the build with rule `build-step`. Phases run in order: `phaseLoad` -> `phaseVali
 `phaseTransform` -> `phaseRender` -> `phaseWrite`; within a phase, by `order`
 (use gaps: 10, 20, 30…). Existing orders: load authors 10, load explainers 20,
 load fact packs 22 (Repo Profiles), load static pages 25, load briefs 25,
-exclude drafts (production only; Explainers
-and Briefs) 30, draw hero cards 35 (every Explainer and Brief without
+load bulletins 26, exclude drafts (production only; Explainers, Briefs
+and Bulletins) 30, draw hero cards 35 (every Explainer, Brief and Bulletin without
 `hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, references 10, Brief references 12,
 no AI note 13 (`ai-note`), Fact Packs 15, unique slugs 20, static page paths 25, Explainer skeleton 30, Repo Profile
 skeleton 32, Brief skeleton 35, section-length warning 40, prose warnings 41
-(`sentence-length`, `banned-word`, `question-heading`), verified gate 45, Review-overdue warning 50, validate heroes 50
-(Explainers and Briefs), author photos 55; transform render diagrams 10,
+(`sentence-length`, `banned-word`, `question-heading`), Bulletins switch 44 (`bulletins-off`), verified gate 45, Review-overdue warning 50, validate heroes 50
+(Explainers, Briefs and Bulletins), author photos 55; transform render diagrams 10,
 rewrite Brief Explainer links 20, merge Explainer frontmatter sources 30
 (and a Repo Profile's Fact Pack sources), insert Repo Profile fact sections 35,
 encode heroes 50, encode author photos 55;
 render reset 0, write site assets 10 (`/mark.svg`, `/apple-touch-icon.png`, and the OG badge), write hero assets 15,
-write author photos 16, upload images 17 (r2 mode), render explainers 20, render briefs 30, render author pages 40,
+write author photos 16, upload images 17 (r2 mode), render explainers 20, render briefs 30, render bulletins 35, render author pages 40,
 render briefs index 40, render static pages 45, render vertical hubs 50,
 render kind pages 52, render home 54, render subscribed page 60,
 render search page 62, render 404 page 65, check internal links 1000
@@ -388,11 +393,54 @@ slug (`[text](raft-leader-election)`) or `/{vertical}/{slug}` (slash and
 rewritten to the canonical trailing-slash URL (`brief_links.go`). The first
 ad slot follows "What happened".
 
+**Bulletins** (ADR-0015, GLOSSARY "Bulletin"). A short, dated report of
+one first-party document, credited to the Publisher, HastCode.
+`content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
+(`content.ParseBulletin`): `title`, `description`, `tags` (one names its
+beat: `security`, `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
+`ai-platforms` or `standards-and-regulation`), `published` (RFC 3339 with
+offset, India time `+05:30` for new ones), `source_url` (the one
+first-party document), optional `explainers`, `draft`, `verified`,
+optional `hero`/`hero_alt`. No `author`, `vertical`, `kind`, `reviewed`,
+`related` or `sources`: any other key fails with `frontmatter`. The page
+(`step_render_bulletins.go`, `article_bulletin.templ`) has the label
+"Bulletin", the title, the three H2 sections "What changed", "Who is
+affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
+the first ad slot follows "What changed"), its date and time in India time
+("24 November 2026, 09:30 IST"; the `<time datetime>` and JSON-LD keep the
+frontmatter's offset), "By HastCode" linking `/about/` in place of a byline
+(`partial_credit.templ`, `.credit a.p-author`), the source's host, a
+NewsArticle whose author is the HastCode Organization with the About page
+as its url (`s.publisherCredit()`) and whose publisher is `s.organization()`,
+the breadcrumb Home > the Bulletin, the title card when it names no `hero`
+(eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a Piece for the
+site-wide rules: `duplicate-slug`, `broken-link`, `ai-note` ("this
+bulletin" and "our bulletins" count as the site's own work), `unverified`,
+`author-placeholder` and the hero rules. Not yet: the shape rules
+(length, sections, one source, Lead age, beat), the Bulletin pace bucket,
+the Bulletins index, menu link, feed, sitemaps and `make lead
+KIND=bulletin` (later tickets in `.scratch/hastcode-bulletins/`). Writing
+one: `docs/editorial/bulletin-template.md` and
+`bulletin-writing-guide.md`, built by `builder/kind_templates_test.go`.
+
+**The Bulletins switch.** `site.yaml` `bulletins_enabled`, `false` by
+default and in `site.yaml` until the Author turns it on (after the
+lawyer's written answer and Phase 0, ADR-0015). While false, a
+**production** build fails on any non-draft Bulletin (rule
+`bulletins-off`, naming the file; the page is not written;
+`step_validate_bulletins_switch.go`), so a hand edit that lifts `draft`
+cannot bypass the switch, and production drops draft Bulletins like any
+draft, so nothing links to Bulletins and no menu shows them. Previews
+render draft Bulletins either way and only warn (`bulletins-off`) on a
+non-draft one. While true, a verified non-draft Bulletin publishes. No
+page says "News": the section is "Bulletins" (tested in
+`builder/bulletin_test.go`, with the template and guide).
+
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown
 twins, `llms.txt`, feeds, sitemaps and structured data. The error rule
 `ai-note` (`step_validate_ai_note.go`, production and preview) fails
-every Explainer, Brief, static page and Author file, and every site.yaml
+every Explainer, Brief, Bulletin, static page and Author file, and every site.yaml
 Vertical name and description, whose Reader-visible text holds:
 
 - the note's own wording anywhere: "drafted with/by/using" an AI term
@@ -521,7 +569,7 @@ keep them. Run `make generate` after editing `.templ` files.
 `s.writePage(url, component)`. Build the page's `views.Page` with
 `s.page(url, title, description)` (never a bare `views.Page{}`) so the
 canonical, header and footer nav are filled, and wrap the component in
-`@Layout(page)`. Article pages (Explainer, Brief) use
+`@Layout(page)`. Article pages (Explainer, Brief, Bulletin) use
 `s.articlePage(articleHead{...})` instead, which calls `s.page` and adds
 the hero preload, Open Graph article tags, the breadcrumb trail and the
 Article/NewsArticle + BreadcrumbList JSON-LD. Other pages set
@@ -676,7 +724,11 @@ parsed output. Helpers in `internal/buildtest`:
   beside it, and no `hero`, so the build draws its card; `FactPack.JSON()` spells the keys by hand, independently of
   the parser, and `e.FactPack = nil` leaves the JSON out), `ValidBrief()` +
   `Tree.WithBrief(b)` (meets the Brief skeleton; links `ValidExplainer()` by
-  slug, so use it with `ValidTree()`), `RoundupProfiles()` +
+  slug, so use it with `ValidTree()`), `ValidBulletin()` +
+  `Tree.WithBulletin(b)` (a draft Bulletin with the three sections, a beat
+  tag, `published` in India time and no `hero`; set `Draft = false`,
+  `Verified`, a pinned `cfg.Now` and `cfg.BulletinsEnabled` for a live
+  one), `RoundupProfiles()` +
   `RoundupBrief()` (the Friday roundup: five Profiles with Fact Packs and
   the Brief linking them), `DefaultAuthor()`,
   `HeroPNG(w, h)`, `HeroPNGFilled(w, h, colour)`, `Config()` (launch Verticals,

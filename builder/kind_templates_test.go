@@ -7,14 +7,16 @@ import (
 	"strings"
 	"testing"
 
+	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/buildtest"
 )
 
-// The Case Study, Concept, Comparison and Brief templates
+// The Case Study, Concept, Comparison, Brief and Bulletin templates
 // (docs/editorial/<kind>-template.md) are what `make lead` writes as a
 // skeleton and what an Author copies to start by hand. These tests fill
-// each one the way its writing guide says and build all four together, so
-// a template can never drift from its kind's editorial gates.
+// each one the way its writing guide says and build all five together
+// (with bulletins_enabled on, as a Bulletin is at Publish), so a template
+// can never drift from its kind's editorial gates.
 
 // kindTemplate is one template, where its filled copy lives in the content
 // tree, the values an Author would write for its frontmatter placeholders
@@ -28,6 +30,9 @@ type kindTemplate struct {
 	// does with its `explainers` frontmatter, even when the prose is not.
 	links *strings.Replacer
 	rules []string // the kind's structural gates
+	// publisher marks a kind credited to the Publisher (a Bulletin): no
+	// `author` key, where every other kind names the house byline.
+	publisher bool
 }
 
 var explainerTemplateRules = []string{"frontmatter", "tldr", "sources", "diagram", "trade-offs-table", "hero-missing"}
@@ -90,6 +95,20 @@ var kindTemplates = []kindTemplate{
 		links:  strings.NewReplacer("{explainer}", "retry-storms"),
 		rules:  []string{"frontmatter", "brief-length", "brief-sections", "brief-source", "brief-explainer-link", "broken-link", "hero-missing"},
 	},
+	{
+		file:        "docs/editorial/bulletin-template.md",
+		contentPath: "bulletins/example-runtime-patch.md",
+		frontmatter: map[string]string{
+			"title":       `"Example Runtime 4.2.1 fixes a header parsing flaw"`,
+			"description": `"Example Runtime 4.2.1 fixes a flaw in how its HTTP server parses headers. Upgrade every service that runs 4.2.0."`,
+			"tags":        `["security", "http"]`,
+			"published":   `"2026-10-21T14:30:00+05:30"`,
+			"source_url":  `https://runtime.example.com/releases/4.2.1`,
+		},
+		tokens:    strings.NewReplacer(),
+		rules:     []string{"frontmatter", "bulletins-off", "broken-link", "hero-missing"},
+		publisher: true,
+	},
 }
 
 // fill reads the template and fills its frontmatter as `make lead` and the
@@ -135,9 +154,15 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 			t.Errorf("%s frontmatter has no %s placeholder", k.file, key)
 		}
 	}
-	for _, want := range []string{"\nauthor: mira-vance\n", "\ndraft: true\n"} {
-		if !strings.Contains("\n"+fm+"\n", want) {
-			t.Errorf("%s frontmatter lacks %q", k.file, strings.TrimSpace(want))
+	want := []string{"\ndraft: true\n"}
+	if !k.publisher {
+		want = append(want, "\nauthor: mira-vance\n")
+	} else if regexp.MustCompile(`(?m)^author:`).MatchString(fm) {
+		t.Errorf("%s names an author: this kind is credited to the Publisher", k.file)
+	}
+	for _, w := range want {
+		if !strings.Contains("\n"+fm+"\n", w) {
+			t.Errorf("%s frontmatter lacks %q", k.file, strings.TrimSpace(w))
 		}
 	}
 	if !regexp.MustCompile(`(?m)^# hero: `).MatchString(fm) || !regexp.MustCompile(`(?m)^# hero_alt: `).MatchString(fm) {
@@ -156,6 +181,14 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 	return []byte("---\n" + strings.Join(lines, "\n") + "\n---\n" + body)
 }
 
+// kindTemplateConfig builds the filled templates as Production would at
+// Publish, with the Bulletins switch on.
+func kindTemplateConfig() builder.Config {
+	cfg := buildtest.Config()
+	cfg.BulletinsEnabled = true
+	return cfg
+}
+
 // kindTemplateTree holds every filled template (the Brief links the
 // Concept) and the house byline they name.
 func kindTemplateTree(t *testing.T, fillBody bool) buildtest.Tree {
@@ -168,7 +201,7 @@ func kindTemplateTree(t *testing.T, fillBody bool) buildtest.Tree {
 }
 
 func TestKindTemplates_FilledWithProseBuildCleanUnderEveryGate(t *testing.T) {
-	_, res := buildtest.Build(t, buildtest.Config(), kindTemplateTree(t, true))
+	_, res := buildtest.Build(t, kindTemplateConfig(), kindTemplateTree(t, true))
 
 	for _, k := range kindTemplates {
 		for _, rule := range append(append(k.rules, "author-placeholder", "section-length"), proseRules...) {
@@ -181,7 +214,7 @@ func TestKindTemplates_FilledWithProseBuildCleanUnderEveryGate(t *testing.T) {
 }
 
 func TestKindTemplates_UnfilledHintsFailAProductionBuild(t *testing.T) {
-	_, res := buildtest.Build(t, buildtest.Config(), kindTemplateTree(t, false))
+	_, res := buildtest.Build(t, kindTemplateConfig(), kindTemplateTree(t, false))
 
 	for _, k := range kindTemplates {
 		buildtest.RequireErrorRule(t, res, k.contentPath, "author-placeholder", "TODO(author)")

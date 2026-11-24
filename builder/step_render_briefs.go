@@ -48,7 +48,7 @@ func briefPage(s *site, b *content.Brief, lead, body string) views.BriefPage {
 		Hero:        hero,
 		Published:   b.Published,
 		Modified:    b.Published, // a Brief is never revised in place
-		Author:      author,
+		Author:      s.author(author),
 		Keywords:    b.Tags,
 		Breadcrumbs: []views.Link{
 			{Name: "Home", URL: homeURL},

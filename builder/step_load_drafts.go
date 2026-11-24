@@ -20,5 +20,6 @@ func excludeDrafts(s *site) error {
 	}
 	s.explainers = slices.DeleteFunc(s.explainers, func(e *content.Explainer) bool { return e.Draft })
 	s.briefs = slices.DeleteFunc(s.briefs, func(b *content.Brief) bool { return b.Draft })
+	s.bulletins = slices.DeleteFunc(s.bulletins, func(b *content.Bulletin) bool { return b.Draft })
 	return nil
 }

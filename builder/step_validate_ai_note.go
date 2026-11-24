@@ -48,7 +48,7 @@ var (
 	// is about this Piece or the site's own work (aiSelf).
 	aiNoteMaking = regexp.MustCompile(`(?i)` + aiMaking + `(?:` + aiSep + `\S+){0,4}?` + aiSep + aiWith + `|` + aiTerm + aiDash + `(?:` + aiMade + `|assistance|help)\b|\bwith` + aiSep + aiTerm + aiDash + `(?:assistance|help)\b`)
 	// aiSelf points at this Piece or at the site's own Pieces and team.
-	aiSelf = regexp.MustCompile(`(?i)\b(?:this|these)` + aiSep + `(?:piece|article|post|page|brief|explainer|profile|repo` + aiSep + `profile|case` + aiSep + `study|concept|comparison|summary|story|text|draft|site|write-?up|content)s?\b|\bour` + aiSep + `(?:pieces|articles|posts|briefs|explainers|profiles|drafts|content|writing|work|site|editorial)\b|\bHastCode\b|\beditorial` + aiSep + `team\b|\bMira` + aiSep + `Vance\b|\bhouse` + aiSep + `byline\b|\bthis` + aiSep + `(?:name|byline)\b|` + aiLead + `(?:drafts|pieces|articles|briefs|explainers|posts)\b`)
+	aiSelf = regexp.MustCompile(`(?i)\b(?:this|these)` + aiSep + `(?:piece|article|post|page|brief|bulletin|explainer|profile|repo` + aiSep + `profile|case` + aiSep + `study|concept|comparison|summary|story|text|draft|site|write-?up|content)s?\b|\bour` + aiSep + `(?:pieces|articles|posts|briefs|bulletins|explainers|profiles|drafts|content|writing|work|site|editorial)\b|\bHastCode\b|\beditorial` + aiSep + `team\b|\bMira` + aiSep + `Vance\b|\bhouse` + aiSep + `byline\b|\bthis` + aiSep + `(?:name|byline)\b|` + aiLead + `(?:drafts|pieces|articles|briefs|bulletins|explainers|posts)\b`)
 	// aiSentenceEnd splits text into sentences: at . ! ? before a space,
 	// and at a blank line (a blockquote's ">" lines count as one block).
 	aiSentenceEnd = regexp.MustCompile(`[.!?]+["'”’)\]*_]*[\s\p{Z}]+|\n[ \t>]*\n`)
@@ -77,8 +77,8 @@ func aiNoteWording(text string) string {
 // readerText is one Reader-visible field of a content file.
 type readerText struct{ where, text string }
 
-// pieceFields are the Reader-visible fields an Explainer and a Brief
-// share. Source titles are left out: they are other publishers' titles,
+// pieceFields are the Reader-visible fields an Explainer, a Brief and a
+// Bulletin share. Source titles are left out: they are other publishers' titles,
 // copied as they are, so they describe that publisher's work, not ours.
 type pieceFields struct {
 	title, description, heroAlt string
@@ -102,6 +102,9 @@ func validateNoAINote(s *site) error {
 		checkNoAINote(s, e.File, append(texts, readerText{"who_for", e.WhoFor}))
 	}
 	for _, b := range s.briefs {
+		checkNoAINote(s, b.File, pieceFields{b.Title, b.Description, b.HeroAlt, b.Tags, b.Body.Source}.texts())
+	}
+	for _, b := range s.bulletins {
 		checkNoAINote(s, b.File, pieceFields{b.Title, b.Description, b.HeroAlt, b.Tags, b.Body.Source}.texts())
 	}
 	for _, p := range s.pages {
