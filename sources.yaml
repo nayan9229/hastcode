@@ -7,7 +7,9 @@
 # releases come through the GitHub REST API (repository Sources), never
 # releases.atom. Each Vertical's comment names what was left out of the
 # research table and why. Add a Source with one entry and a reason, in its
-# own commit.
+# own commit. The Bulletin Sources at the end (ADR-0015) were added
+# 2026-11-24 from docs/research/tech-news-section.md §2.2–§2.6, each with
+# the terms note read on its own page that day.
 sources:
   # Distributed Systems. Left out: All Things Distributed (3 items in 90
   # days); Dropbox, Airbnb (no validators, lower cadence than Netflix);
@@ -341,3 +343,31 @@ sources:
     vertical: distributed-systems
     kind: case-study
     reason: Atlassian's live incident history (replaces the stale status.atlassian.com feed), including cross-product platform incidents.
+
+  # Bulletin Sources (ADR-0015, spec stories 40-41 and 46): the starting
+  # Sources the Author approved, one or two per beat, kind bulletin and no
+  # Vertical (a Bulletin has none). Each `terms` note was read on the
+  # Source's own terms or licence page on the date it gives; a Bulletin
+  # states facts in our own words, links the document and quotes at most
+  # a short credited line, whatever the licence. The beat "OS, browsers
+  # and runtimes" comes from the runtime release feeds above (Go blog,
+  # Rust blog, Python Insider, Node.js releases, Kubernetes releases),
+  # which keep kind brief and gain the beat. Left out: AWS Security
+  # Bulletins (https://aws.amazon.com/security/security-bulletins/rss/feed/,
+  # approved in grilling Q13): the AWS Site Terms
+  # (https://aws.amazon.com/terms/, last updated 2025-06-04, read
+  # 2026-11-24) grant "a limited license to access and make personal use"
+  # and exclude "any resale or commercial use of the AWS Site or its
+  # contents", any derivative use and "any use of data mining, robots, or
+  # similar data gathering and extraction tools": an ad-funded Bulletin
+  # from a feed polled by Intake is all three. The page's own "Subscribe
+  # to the RSS Feed" link grants nothing more. The security beat keeps
+  # KEV, GitHub Advisories and Chrome Releases.
+  - name: CISA Known Exploited Vulnerabilities
+    site: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    json: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    format: cisa-kev
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: 'The KEV database is distributed under the Creative Commons 0 1.0 License', 'You may use this data in any legal manner'; it does not authorize use of the CISA Logo or DHS Seal or imply endorsement, and linked pages keep their own terms."
+    reason: Vulnerabilities CISA has seen exploited, each with a required action and a due date; every entry is listed (34 added in 30 days).
