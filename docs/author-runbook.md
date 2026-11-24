@@ -293,7 +293,8 @@ If you skip a morning, the next `make daily` looks back up to 3 days
 (counted from today in India) for days with fewer than two Explainers and
 Briefs (a **Gap Day**; a Bulletin on that day does not count) and drafts
 Explainers for them, oldest day first, two per
-day, up to 6 drafts in one run. Such a
+day, up to 6 drafts in one run (today's Bulletin, if any, is extra: it
+never takes an Explainer's place). Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
 get Briefs or Bulletins: they go stale, so they are never moved to a past

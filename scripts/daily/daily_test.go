@@ -338,14 +338,16 @@ func TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay(t *testing.T) {
 	r := dryRun(t, dryRunSetup{
 		bulletinsEnabled: true,
 		leads:            []lead{goFix, second},
-		// Two Explainers for today, then a Bulletin, then an Explainer for
-		// the one Gap Day slot TOTAL leaves (6 - 2 Briefs - 2 Explainers -
-		// 1 Bulletin), then a second Bulletin over the allowance.
+		// Two Explainers for today, then a Bulletin, then Explainers for
+		// the two Gap Day slots TOTAL leaves (6 - 2 Briefs - 2 Explainers:
+		// a Bulletin is outside the six, ADR-0015), then a second Bulletin
+		// over the allowance.
 		picks: []pickJSON{
 			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
 			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
 			{"id": goFix.ID, "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "patch to 1.27.3"},
 			{"id": "leade003", "kind": "case-study", "vertical": "infrastructure-cloud", "slug": "acme-cells", "angle": "c"},
+			{"id": "leade004", "kind": "concept", "vertical": "apis-networking", "slug": "request-hedging", "angle": "d"},
 			{"id": second.ID, "kind": "bulletin", "beat": "os-browsers-and-runtimes", "slug": "node-24-9-1-security-release", "angle": "upgrade"},
 		},
 	})
@@ -359,14 +361,21 @@ func TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay(t *testing.T) {
 	if !want.MatchString(r.out) {
 		t.Errorf("the Bulletin is not planned as make lead ID=leadb001 KIND=bulletin BEAT=security, on today:\n%s", r.out)
 	}
-	if !regexp.MustCompile(`(?m)^  case-study +leade003 .*fills Gap Day \d{4}-\d\d-\d\d\)$`).MatchString(r.out) {
-		t.Errorf("the Gap Day slot does not go to the next Explainer:\n%s", r.out)
+	// The Bulletin takes nothing from the Gap Days: the same two slots
+	// as with the switch off.
+	if !strings.Contains(r.out, "Explainers: 2 today plus 2 for Gap Days") {
+		t.Errorf("the Bulletin reduced the Gap Day room (want \"Explainers: 2 today plus 2 for Gap Days\"):\n%s", r.out)
+	}
+	for _, id := range []string{"case-study +leade003", "concept +leade004"} {
+		if !regexp.MustCompile(`(?m)^  ` + id + ` .*fills Gap Day \d{4}-\d\d-\d\d\)$`).MatchString(r.out) {
+			t.Errorf("a Gap Day slot does not go to %s:\n%s", id, r.out)
+		}
 	}
 	if !regexp.MustCompile(`✗ bulletin +leadb002 .*allowance \(1\)`).MatchString(r.out) {
 		t.Errorf("the second Bulletin is not refused by name:\n%s", r.out)
 	}
-	if !strings.Contains(r.out, "4 picked, 1 refused") {
-		t.Errorf("want 4 picked, 1 refused:\n%s", r.out)
+	if !strings.Contains(r.out, "5 picked, 1 refused") {
+		t.Errorf("want 5 picked, 1 refused:\n%s", r.out)
 	}
 }
 

@@ -1448,12 +1448,12 @@ BEAT=…`, is drafted and fact-checked by
 template, and is listed in the check list like a Brief: its Source, its
 beat, the time 72 hours after the Lead's date (India time) by which it is
 published or deleted, the drafter's checks and the `Minutes spent: __`
-line. `TOTAL` counts the Bulletin among today's picks. **Gap Days (ADR-0012):** a Publication Day in
+line. Today's Bulletin is outside `TOTAL` (ADR-0015): it never displaces an Explainer draft. **Gap Days (ADR-0012):** a Publication Day in
 the last `LOOKBACK` (3) days with fewer than two Explainers and Briefs,
 live or drafted (Bulletins are not counted: a day with one is still a Gap
 Day), is filled with Explainers (never Briefs or Bulletins), oldest day first, two a day,
-within `TOTAL` (6) drafts a run, after today's Briefs, Explainers and
-Bulletin; such a draft's `published` is that day at
+within `TOTAL` (6) drafts a run, after today's Briefs and Explainers
+(today's Bulletin, if any, comes on top); such a draft's `published` is that day at
 the pick's clock time (`cmd/release -gaps`, `internal/release.GapDays`;
 `cmd/release -redate` refuses a Brief or a Bulletin)
 and the check list says which day it fills. **Today's Bulletin

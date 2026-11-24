@@ -28,3 +28,4 @@ The Author asked for a technology-news section published by five new users. The 
 
 - The `publish-pace` rule and `make release` count Bulletins separately from Explainers and Briefs. ADR-0012's "never a Brief" for Gap Days extends to Bulletins.
 - Bulletins need the Lead freshness of a Brief: they expire, so they cannot wait in a backlog.
+- A Bulletin draft is outside `make daily`'s six-drafts-a-run budget (ADR-0012), so it never displaces an Explainer draft.

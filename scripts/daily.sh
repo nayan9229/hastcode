@@ -31,8 +31,9 @@
 # Gap Days (ADR-0012): a Publication Day in the last LOOKBACK (3) days with
 # fewer than two Explainers and Briefs, live or drafted, gets Explainers
 # (never Briefs or Bulletins), oldest day first, two per day, within TOTAL
-# (6) drafts a run (TOTAL reserves today's Briefs, Explainers and Bulletin
-# first, so BRIEFS=all may exceed it); such a draft's published is moved to
+# (6) drafts a run (TOTAL reserves today's Briefs and Explainers first, so
+# BRIEFS=all may exceed it; today's Bulletin is outside it, ADR-0015, so it
+# never takes a Gap Day's Explainer); such a draft's published is moved to
 # that day at the pick's clock
 # time (cmd/release -redate) and the check list says which day it fills.
 # Every draft is dated in India time (+05:30): a run just after midnight in
@@ -138,12 +139,13 @@ fi
 # Today's Bulletin allowance (ADR-0015, spec "Daily allowance"): 0 while
 # site.yaml's bulletins_enabled is false or today (in India) already has a
 # Bulletin, live or drafted, else 1. When it is 0, cmd/release says why on
-# stderr. A Bulletin is one of today's picks, so TOTAL keeps room for it
-# before Gap Days; it never fills a Gap Day itself.
+# stderr. A Bulletin draft is outside TOTAL, the six-drafts-a-run budget
+# (ADR-0012, ADR-0015), so it never displaces an Explainer draft; it never
+# fills a Gap Day either.
 bulletins=$(release -content content -site site.yaml -bulletin-allowance)
 [[ "$bulletins" =~ ^[0-9]+$ ]] || { echo "make daily: cmd/release -bulletin-allowance printed \"$bulletins\", not a number" >&2; exit 1; }
 gapslots=$(printf '%s\n' "$gaps" | awk 'NF{s+=$2} END{print s+0}')
-room=$(( TOTAL - briefs_reserved - today_explainers - bulletins )); [ "$room" -lt 0 ] && room=0
+room=$(( TOTAL - briefs_reserved - today_explainers )); [ "$room" -lt 0 ] && room=0
 [ "$gapslots" -gt "$room" ] && gapslots=$room
 EXPLAINERS=$(( today_explainers + gapslots ))
 [ "$bulletins" -gt 0 ] && bulletins_said="up to $bulletins" || bulletins_said=0
