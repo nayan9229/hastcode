@@ -155,6 +155,8 @@ sources:
     repository: kubernetes/kubernetes
     vertical: infrastructure-cloud
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24: read through the GitHub REST API under the GitHub Terms of Service (effective 2026-04-27) §H (no abusive or excessive requests, no sharing API tokens to exceed rate limits); release notes are the repository's content, which §D.5 licenses to other users only to 'use, display, perform and reproduce (by forking)' through the Service."
     reason: Minor and patch releases of Kubernetes; alphas and RCs are prereleases and never Leads.
   - name: GitHub Engineering
     site: https://github.blog/engineering/
@@ -234,18 +236,24 @@ sources:
     feed: https://go.dev/blog/feed.atom
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://go.dev/copyright: 'Except as noted, the contents of this site are licensed under the Creative Commons Attribution 4.0 License', and 'code is licensed under a BSD license.'"
     reason: The Go team's release and design posts (CC BY 4.0); Go publishes no GitHub Releases, so this is its release signal (no validators).
   - name: Rust blog
     site: https://blog.rust-lang.org/
     feed: https://blog.rust-lang.org/feed.xml
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://www.rust-lang.org/policies/licenses (the blog footer's Licenses link): Rust's official projects, 'including this website, are generally dual-licensed' under Apache 2.0 and MIT; third-party logos are not."
     reason: The Rust project's release announcements every six weeks plus language-design posts.
   - name: Python Insider
     site: https://blog.python.org/
     feed: https://blog.python.org/feeds/posts/default
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://blog.python.org/ (footer): '© 2026 Python Software Foundation', licensed CC BY-NC-SA 3.0, a non-commercial licence, so no reuse of its text on an ad-funded site beyond a short credited quote."
     reason: The CPython release managers' announcements of every release and security fix.
   - name: Python PEPs
     site: https://peps.python.org/
@@ -264,6 +272,8 @@ sources:
     repository: nodejs/node
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24: read through the GitHub REST API under the GitHub Terms of Service (effective 2026-04-27) §H (no abusive or excessive requests, no sharing API tokens to exceed rate limits); release notes are the repository's content, which §D.5 licenses to other users only to 'use, display, perform and reproduce (by forking)' through the Service."
     reason: Current and LTS Node.js releases, including security releases, from the project itself.
 
   # Incident feeds (research section 2.1): every one kind case-study. Status
