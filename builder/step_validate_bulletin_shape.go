@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -105,8 +104,7 @@ func checkBulletinSource(s *site, b *content.Bulletin) {
 		failBulletin(s, b, ruleBulletinSource, "source_url gives %d URLs; a Bulletin reports exactly one first-party document: keep it and link the others inline", len(b.SourceURLs))
 		return
 	}
-	u, err := url.Parse(b.SourceURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	if !isAbsoluteHTTP(b.SourceURL) {
 		failBulletin(s, b, ruleBulletinSource, "source_url %q must be an absolute http(s) URL", b.SourceURL)
 	}
 }
@@ -153,33 +151,12 @@ func checkBulletinKeys(s *site, b *content.Bulletin) {
 // loaded in Production, so a link to one is broken), and `explainers`
 // lists exactly the linked slugs.
 func checkBulletinExplainerLinks(s *site, b *content.Bulletin) {
-	var linked []string
-	for _, l := range s.explainerLinks(b.Body) {
-		dest := string(l.node.Destination)
-		if l.target == nil {
-			failBulletin(s, b, ruleBrokenLink, "link %s points at no Explainer: there is no Explainer %q", dest, l.slug)
-			continue
+	report := func(rule, format string, args ...any) { failBulletin(s, b, rule, format, args...) }
+	s.checkExplainerListing(b.Body, b.Explainers, ruleBulletinExplainerLink, report, func(l explainerLink) {
+		if dest := string(l.node.Destination); !strings.HasPrefix(dest, "/") {
+			report(ruleBulletinExplainerLink, "link %s names an Explainer by its slug; link it by its path, %s", dest, explainerURL(l.target))
 		}
-		if !strings.HasPrefix(dest, "/") {
-			failBulletin(s, b, ruleBulletinExplainerLink, "link %s names an Explainer by its slug; link it by its path, %s", dest, explainerURL(l.target))
-		}
-		if !slices.Contains(linked, l.slug) {
-			linked = append(linked, l.slug)
-		}
-	}
-	for _, slug := range b.Explainers {
-		switch {
-		case !slices.ContainsFunc(s.explainers, func(e *content.Explainer) bool { return e.Slug == slug }):
-			failBulletin(s, b, ruleBrokenLink, "explainers lists %q, but there is no such Explainer", slug)
-		case !slices.Contains(linked, slug):
-			failBulletin(s, b, ruleBulletinExplainerLink, "explainers lists %q, but the body does not link to it", slug)
-		}
-	}
-	for _, slug := range linked {
-		if !slices.Contains(b.Explainers, slug) {
-			failBulletin(s, b, ruleBulletinExplainerLink, "the body links to Explainer %q; add it to explainers in frontmatter", slug)
-		}
-	}
+	})
 }
 
 // checkBulletinLeadAge: lead_published is set, not after published, and

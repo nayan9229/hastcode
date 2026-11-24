@@ -2,6 +2,7 @@ package builder
 
 import (
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/yuin/goldmark/ast"
@@ -84,4 +85,48 @@ func (l explainerLink) href() string {
 		h += "#" + l.fragment
 	}
 	return h
+}
+
+// checkExplainerListing reconciles the Explainers a body links to with
+// the `explainers` frontmatter listing them, a Brief's or a Bulletin's,
+// reporting each problem through report: a link or a listed slug naming
+// no Explainer under ruleBrokenLink, a listed slug the body does not link
+// or a linked one not listed under rule. each, when set, sees every link
+// that names an Explainer (a Bulletin's must be a path). It returns the
+// linked slugs, in body order.
+func (s *site) checkExplainerListing(body *markdown.Document, listed []string, rule string, report func(rule, format string, args ...any), each func(explainerLink)) []string {
+	var linked []string
+	for _, l := range s.explainerLinks(body) {
+		if l.target == nil {
+			report(ruleBrokenLink, "link %s points at no Explainer: there is no Explainer %q", l.node.Destination, l.slug)
+			continue
+		}
+		if each != nil {
+			each(l)
+		}
+		if !slices.Contains(linked, l.slug) {
+			linked = append(linked, l.slug)
+		}
+	}
+	for _, slug := range listed {
+		switch {
+		case !slices.ContainsFunc(s.explainers, func(e *content.Explainer) bool { return e.Slug == slug }):
+			report(ruleBrokenLink, "explainers lists %q, but there is no such Explainer", slug)
+		case !slices.Contains(linked, slug):
+			report(rule, "explainers lists %q, but the body does not link to it", slug)
+		}
+	}
+	for _, slug := range linked {
+		if !slices.Contains(listed, slug) {
+			report(rule, "the body links to Explainer %q; add it to explainers in frontmatter", slug)
+		}
+	}
+	return linked
+}
+
+// isAbsoluteHTTP reports whether raw is an absolute http(s) URL with a
+// host, the form a Brief's and a Bulletin's source_url take.
+func isAbsoluteHTTP(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
