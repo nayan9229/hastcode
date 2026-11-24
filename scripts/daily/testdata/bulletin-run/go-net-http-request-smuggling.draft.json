@@ -1,0 +1,1 @@
+{"total_cost_usd": 0.35, "structured_output": {"status": "drafted", "title": "Go 1.27.3 fixes request smuggling in net/http", "reason": "", "words": 212, "author_checks": ["Check the fixed versions 1.27.3 and 1.26.9 against the release notes", "Check CVE-2026-41234 is the identifier the advisory gives"], "build": "ok"}}
