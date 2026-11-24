@@ -89,8 +89,11 @@ func TestMinutesArePrintedPerDay(t *testing.T) {
 }
 
 // The last 14 days on 2026-11-30 are 2026-11-17 to 2026-11-30, both kept;
-// 2026-11-16 falls outside. 70 + 70 minutes over 14 days is 10 a day.
-func TestAverageCoversTheLast14Days(t *testing.T) {
+// 2026-11-16 falls outside. The average is over the days that had drafts,
+// not every day of the window (a day without drafts costs no minutes and
+// says nothing of the pace): 70 + 70 minutes over those 2 days is 70 a day,
+// and the total stays beside it.
+func TestAverageCoversTheDaysWithDraftsInTheLast14Days(t *testing.T) {
 	root := t.TempDir()
 	for day, minutes := range map[string][]string{
 		"2026-11-16": {"50", "0"},
@@ -102,7 +105,7 @@ func TestAverageCoversTheLast14Days(t *testing.T) {
 	}
 
 	l := line(t, runMinutes(t, root, "2026-11-30"), "14-day average:")
-	for _, want := range []string{"10 minutes a day", "140 minutes", "2026-11-17 to 2026-11-30"} {
+	for _, want := range []string{"70 minutes a day with drafts", "140 minutes over 2 days with drafts", "2026-11-17 to 2026-11-30"} {
 		if !strings.Contains(l, want) {
 			t.Errorf("want %q in %q", want, l)
 		}
@@ -171,7 +174,7 @@ func TestPhase0StartsAtTheFirstQueueWithTheLine(t *testing.T) {
 		t.Errorf("the queue from before Phase 0 is listed:\n%s", out)
 	}
 	l := line(t, out, "Average over the 4 days so far:")
-	for _, want := range []string{"17.5 minutes a day", "70 minutes", "2026-11-25 to 2026-11-28"} {
+	for _, want := range []string{"70 minutes a day with drafts", "70 minutes over 1 day with drafts", "2026-11-25 to 2026-11-28"} {
 		if !strings.Contains(l, want) {
 			t.Errorf("want %q in %q", want, l)
 		}
@@ -184,8 +187,21 @@ func TestPhase0StartsAtTheFirstQueueWithTheLine(t *testing.T) {
 	}
 	// On the 14th day the window is the full 14 days and Phase 0 has ended.
 	out = runMinutes(t, root, "2026-12-08")
-	line(t, out, "14-day average: 5 minutes a day")
+	line(t, out, "14-day average: 70 minutes a day with drafts")
 	if l := line(t, out, "Phase 0:"); !strings.Contains(l, "ended on 2026-12-08") {
 		t.Errorf("on 2026-12-08 Phase 0's 14 days are over: %q", l)
+	}
+}
+
+// Weeks after the last queue, the window holds no drafts: it says so and
+// never divides by zero.
+func TestAverageWithNoDraftsInTheWindowSaysSo(t *testing.T) {
+	root := t.TempDir()
+	writeQueueIn(t, root, "2026-11-25")
+	fillMinutes(t, root, "2026-11-25", "30", "40")
+
+	l := line(t, runMinutes(t, root, "2027-01-30"), "14-day average:")
+	if !strings.Contains(l, "no drafts") || !strings.Contains(l, "2027-01-17 to 2027-01-30") {
+		t.Errorf("want the window named and no drafts in it, got %q", l)
 	}
 }

@@ -3,8 +3,9 @@
 
 usage: minutes.py [--today yyyy-mm-dd] [--queues dir]
 Reads every <dir>/<yyyy-mm-dd>/review-queue.md (default .scratch/daily,
-written by report.py) and prints the minutes per day and the average over
-the last 14 days. A "Minutes spent:" line left blank, or not a whole number
+written by report.py) and prints the minutes per day and, over the last 14
+days, the average a day with drafts beside the total (a day without
+drafts costs no minutes, so it is left out of the average). A "Minutes spent:" line left blank, or not a whole number
 of minutes, is listed by file and its day marked incomplete: nothing is
 guessed. Read-only. --today defaults to today in India (+05:30).
 """
@@ -75,7 +76,8 @@ if not days:
     print("No review queue has a Minutes spent line yet: Phase 0 starts with the first make daily run that writes one.")
 else:
     # Phase 0 starts on the first queue with the line; the average covers the
-    # last 14 days, or the days since that start while there are fewer.
+    # last 14 days, or the days since that start while there are fewer, and
+    # divides by the days in it that had drafts.
     start = min(days)
     lo = max(start, args.today - dt.timedelta(days=WINDOW - 1))
     span = (args.today - lo).days + 1
@@ -83,9 +85,11 @@ else:
     logged = sum(total(e) for e in inside.values())
     short = [str(d) for d, e in sorted(inside.items()) if missing(e)]
     label = f"{WINDOW}-day average" if span == WINDOW else f"Average over the {plural(span, 'day')} so far"
-    if span > 0:
-        print(f"\n{label}: {num(logged / span)} minutes a day "
-              f"({logged} minutes over {lo} to {args.today})"
+    if span > 0 and not inside:
+        print(f"\n{label}: no drafts from {lo} to {args.today}")
+    elif span > 0:
+        print(f"\n{label}: {num(logged / len(inside))} minutes a day with drafts "
+              f"({logged} minutes over {plural(len(inside), 'day')} with drafts, {lo} to {args.today})"
               + (f"; incomplete, so at least this: {', '.join(short)} not all filled in" if short else ""))
     end = start + dt.timedelta(days=WINDOW - 1)
     if args.today < end:

@@ -147,7 +147,8 @@ release: generate
 
 # `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
 # spent:" lines (the Author fills one per draft) and print the minutes per
-# day, the average over the last 14 days and where Phase 0 stands. A line
+# day, the average a day with drafts over the last 14 days (and the total)
+# and where Phase 0 stands. A line
 # left blank or not a whole number is listed by file and its day marked
 # incomplete; nothing is guessed. Read-only: changes no file.
 minutes:

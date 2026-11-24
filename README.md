@@ -1419,8 +1419,11 @@ commits it with the draft fixes before `make release`. **`make minutes`**
 (`scripts/daily/minutes.py`, read-only; `--today yyyy-mm-dd`, default today
 in India, and `--queues dir`, default `.scratch/daily`) reads every
 `.scratch/daily/<date>/review-queue.md` and prints the minutes per day, the
-average over the last 14 days (every minute in the window divided by 14;
-"Average over the N days so far" while Phase 0 is younger), and Phase 0's
+average over the last 14 days (every minute in the window divided by the
+days in it that had drafts, "minutes a day with drafts", with the total
+beside it; a day without drafts is left out, not counted as 0; "no drafts"
+when the window has none; "Average over the N days so far" while Phase 0
+is younger), and Phase 0's
 day and end date: it starts on the first queue that has the line, so older
 queues are left out, and ends 13 days later. A line still `__`, or not a
 plain whole number, is listed by queue file and draft path, and its day and

@@ -321,7 +321,7 @@ It prints something like this:
 Not filled in (fill each in with whole minutes; nothing is guessed):
 - .scratch/daily/2026-11-26/review-queue.md: content/briefs/acme-queue-outage.md: blank
 
-Average over the 4 days so far: 28.8 minutes a day (115 minutes over 2026-11-25 to 2026-11-28); incomplete, so at least this: 2026-11-26 not all filled in
+Average over the 4 days so far: 57.5 minutes a day with drafts (115 minutes over 2 days with drafts, 2026-11-25 to 2026-11-28); incomplete, so at least this: 2026-11-26 not all filled in
 Phase 0: day 4 of 14, started 2026-11-25 (the first review queue with a Minutes spent line); the 14 days end on 2026-12-08.
 ```
 
@@ -331,10 +331,11 @@ How to read it:
   means a line that day is still `__`, or is not a plain number. Each one
   is listed under "Not filled in" with its file. Fill it in, commit, and
   run `make minutes` again. It never guesses a number for you.
-- **The average**: every minute logged in the last 14 days, divided by 14.
-  A day with no drafts counts as 0 minutes. Before 14 days have passed it
-  says "Average over the N days so far" and divides by those days.
-  "incomplete" means the real average is higher.
+- **The average**: every minute logged in the last 14 days, divided by
+  the days that had drafts, so it is what one morning of checking costs
+  you. A day with no drafts is left out; the total in brackets counts
+  every minute. Before 14 days have passed it says "Average over the N
+  days so far". "incomplete" means the real average is higher.
 - **When the 14 days end**: Phase 0 starts on the first day whose check
   list has a `Minutes spent` line. It ends 13 days later, on the date the
   "Phase 0:" line prints. From that day on it says "the 14 days ended on
@@ -559,7 +560,7 @@ Daily time budget: __ minutes
 
 | Number | Where to read it | Good when (research §3.8) |
 |---|---|---|
-| Minutes a day | `make minutes`, the `14-day average` line | Inside your daily time budget, nothing "incomplete", and this week no Gap Day and no expired Bulletin draft (the two commands below) |
+| Minutes a day | `make minutes`, the `14-day average` line (minutes a day with drafts) | Inside your daily time budget, nothing "incomplete", and this week no Gap Day and no expired Bulletin draft (the two commands below) |
 | Bulletins indexed | Search Console, Indexing, Pages: open "Crawled – currently not indexed" and "Discovered – currently not indexed" and look for `/bulletins/` addresses. Count the Bulletins over 14 days old on https://hastcode.com/bulletins/ | At least 90% of the Bulletins over 14 days old are indexed, and Bulletins are no more often "Crawled – currently not indexed" than Explainers. Google says not to expect every page indexed, so compare the kinds |
 | Top stories, News and Discover impressions | Search Console, Performance: "Search results" with Search type News, then the "Google News" report, then "Discover". In each, a Page filter "URLs containing `/bulletins/`", the last 7 days compared with the 7 before. If Search Console does not show one of these reports yet, write 0 | Above zero and higher than the week before |
 | Ad income per section | AdSense, Reports, the Settings icon, URL channels, "View report" beside each channel, last 7 days. Write earnings and page RPM for each | There is no income target. Good when AdSense's Policy center shows no "low-value" or "replicated content" issue |
