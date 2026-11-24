@@ -77,7 +77,7 @@ HastCode itself, as the organisation accountable for the site. Bulletins are cre
 _Avoid_: News desk, staff, newsroom
 
 **Owner**:
-The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode" (site.yaml `owner_name`, entered only by the Author). Not a byline, and never credited on a Piece.
+The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode". Only the Author supplies the name. Not a byline, and never credited on a Piece.
 _Avoid_: Founder, proprietor, admin
 
 ### Agents
