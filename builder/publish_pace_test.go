@@ -2,6 +2,7 @@ package builder_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -70,7 +71,7 @@ func TestPublishPace_BriefsCountToo(t *testing.T) {
 
 	_, res := buildtest.Build(t, verifiedConfig(), tree)
 
-	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Pieces are published on 2026-10-31")
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-10-31")
 }
 
 // indiaDayConfig is verifiedConfig with the build clock after the
@@ -97,7 +98,7 @@ func TestPublishPace_APlus0530PieceCountsAgainstItsIndiaDay(t *testing.T) {
 
 		_, res := buildtest.Build(t, indiaDayConfig(), tree)
 
-		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Pieces are published on 2026-11-24")
+		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-11-24")
 		buildtest.RequireErrorRule(t, res, "", "publish-pace", "raft-log-compaction-2.md")
 	})
 }
@@ -113,4 +114,86 @@ func TestPublishPace_PreviewOnlyWarns(t *testing.T) {
 		t.Fatalf("preview build errors: %v", res.Errors)
 	}
 	buildtest.RequireWarningRule(t, res, "", "publish-pace", "2026-10-31")
+}
+
+// Bulletins have their own cap (ADR-0015): at most one a Publication Day,
+// on top of the two Explainers and Briefs.
+
+// pacedBulletin is a verified, non-draft Bulletin published at the given
+// time, with a slug and title of its own.
+func pacedBulletin(n int, published string) buildtest.Bulletin {
+	b := buildtest.ValidBulletin()
+	b.Slug = fmt.Sprintf("go-net-http-request-smuggling-%d", n)
+	b.Title = fmt.Sprintf("Go 1.27.%d fixes request smuggling in net/http", n+3)
+	b.Published = published
+	b.Verified = published[:10]
+	b.Draft = false
+	return b
+}
+
+// bulletinPaceConfig is indiaDayConfig with Bulletins switched on, so the
+// pace rule is the only gate a live Bulletin meets.
+func bulletinPaceConfig() builder.Config {
+	cfg := indiaDayConfig()
+	cfg.BulletinsEnabled = true
+	return cfg
+}
+
+func TestPublishPace_ASecondBulletinOnADayFailsProductionNamingBoth(t *testing.T) {
+	tree := buildtest.ValidTree().
+		WithBulletin(pacedBulletin(0, "2026-11-24T09:30:00+05:30")).
+		WithBulletin(pacedBulletin(1, "2026-11-24T18:00:00+05:30"))
+
+	_, res := buildtest.Build(t, bulletinPaceConfig(), tree)
+
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "2 Bulletins are published on 2026-11-24, over the cap of 1 a day")
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "bulletins/go-net-http-request-smuggling-0.md, bulletins/go-net-http-request-smuggling-1.md")
+}
+
+func TestPublishPace_TwoExplainersAndBriefsPlusOneBulletinPass(t *testing.T) {
+	brief := buildtest.ValidBrief()
+	brief.Published = "2026-11-24T12:00:00+05:30"
+	brief.Verified = "2026-11-24"
+	tree := pacedTree("2026-11-24T08:00:00+05:30").
+		WithBrief(brief).
+		WithBulletin(pacedBulletin(0, "2026-11-24T09:30:00+05:30"))
+
+	_, res := buildtest.Build(t, bulletinPaceConfig(), tree)
+
+	if len(res.Errors) != 0 {
+		t.Fatalf("two Explainers and Briefs plus one Bulletin on a day must pass:\n%s", res)
+	}
+	buildtest.RequireNoProblemRule(t, res, "", "publish-pace")
+}
+
+func TestPublishPace_ASecondBulletinOnlyWarnsInPreview(t *testing.T) {
+	cfg := bulletinPaceConfig()
+	cfg.Mode = builder.Preview
+	tree := buildtest.ValidTree().
+		WithBulletin(pacedBulletin(0, "2026-11-24T09:30:00+05:30")).
+		WithBulletin(pacedBulletin(1, "2026-11-24T18:00:00+05:30"))
+
+	_, res := buildtest.Build(t, cfg, tree)
+
+	if len(res.Errors) != 0 {
+		t.Fatalf("preview build errors: %v", res.Errors)
+	}
+	buildtest.RequireWarningRule(t, res, "", "publish-pace", "2 Bulletins are published on 2026-11-24")
+}
+
+// A Bulletin never fills (or frees) an Explainer slot: three Explainers
+// beside a Bulletin are still three over a cap of two, and the Bulletin is
+// not among the files named.
+func TestPublishPace_ABulletinDoesNotCountTowardTheTwo(t *testing.T) {
+	tree := pacedTree("2026-11-24T08:00:00+05:30", "2026-11-24T12:00:00+05:30", "2026-11-24T20:00:00+05:30").
+		WithBulletin(pacedBulletin(0, "2026-11-24T09:30:00+05:30"))
+
+	_, res := buildtest.Build(t, bulletinPaceConfig(), tree)
+
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-11-24, over the cap of 2 a day")
+	for _, p := range res.Errors {
+		if p.Rule == "publish-pace" && strings.Contains(p.Message, "bulletins/") {
+			t.Errorf("a publish-pace error counts the Bulletin: %s", p.Message)
+		}
+	}
 }

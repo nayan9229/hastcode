@@ -18,6 +18,7 @@ trade-offs before showing what could go right.
 **About this byline.** Mira Vance is HastCode's house byline, not a single
 real person. Pieces published under this name are researched, verified and
 edited by the HastCode editorial team, who are accountable for them. Read
-how in the [Editorial Policy](/editorial-policy/).
+how in the [Editorial Policy](/editorial-policy/), and who is behind
+HastCode on the [About page](/about/#who-is-behind-hastcode).
 
 To reach the team, see the [Contact](/contact/) page.

@@ -76,6 +76,10 @@ _Avoid_: Persona, pen name, ghostwriter, fake author
 HastCode itself, as the organisation accountable for the site. Bulletins are credited to it rather than to a byline.
 _Avoid_: News desk, staff, newsroom
 
+**Owner**:
+The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode" (site.yaml `owner_name`, entered only by the Author). Not a byline, and never credited on a Piece.
+_Avoid_: Founder, proprietor, admin
+
 ### Agents
 
 **Agent**:
@@ -93,7 +97,7 @@ The calendar day in a Piece's `published`, in its own offset: the day it counts 
 _Avoid_: Publish date (Publish is the tag), release day, live day
 
 **Gap Day**:
-A Publication Day since 2026-10-30 with fewer than two Pieces, live or drafted for it, that a later daily run may fill with Explainers.
+A Publication Day since 2026-10-30 with fewer than two Explainers and Briefs, live or drafted for it, that a later daily run may fill with Explainers. A Bulletin on that day does not count: it fills no Explainer slot.
 _Avoid_: Missed day, empty day, hole
 
 **Target**:

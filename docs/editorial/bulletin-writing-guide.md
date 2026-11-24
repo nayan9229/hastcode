@@ -51,7 +51,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 4. **Write the check list.** In the ticket or pull request, list every version, identifier, date and action for the Author to check against the document.
 5. **Preview.** `make dev`, then push the branch for a Preview. Check the generated title card reads right.
 6. **The Author verifies** every claim against the document, rewrites what is wrong, and sets `verified:`, inside the 3-day window. Nothing publishes until the Author has done this.
-7. **Publish** only once the Author has turned `bulletins_enabled` on. Until then the Bulletin stays a draft.
+7. **Publish** only once the Author has turned `bulletins_enabled` on. Until then the Bulletin stays a draft: `make release` leaves it as one and refuses it when named in `FILES=`. Once on, `make release` releases at most one Bulletin a Publication Day, on top of the two Explainers and Briefs, and never moves a Bulletin to another day.
 
 ## Ground every claim
 
@@ -91,6 +91,6 @@ Title: `{product} {version or change}: {what changed}`, e.g. "Go 1.27.3 fixes re
 
 ## What the build checks
 
-`bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `author`, `kind`, `vertical` or `reviewed`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
+`bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `author`, `kind`, `vertical` or `reviewed`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), `publish-pace` (more than one non-draft Bulletin on one Publication Day: an error in production, a warning in a Preview; a Bulletin never counts toward the two Explainers and Briefs), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
 
 Not yet checked by the build, so check them by hand: the 250 words, the three sections in order, the one `source_url`, the beat tag and the 3-day window.
