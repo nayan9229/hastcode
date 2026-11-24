@@ -125,7 +125,8 @@ What it does, in order (it prints `1/5` to `5/5`):
 1. Fetches every Source and lists new Leads in `.intake/queue.md`.
 2. A Claude session chooses: up to 2 Briefs, and up to 2 Explainers
    (but 0 Explainers while 4 or more Explainer drafts are waiting, see
-   section 6).
+   section 6). While Bulletins are switched on, it may also choose 1
+   Bulletin (see "When does `make daily` draft a Bulletin?" below).
 3. Starts a skeleton file for each pick.
 4. One Claude session writes each draft, a second one fact-checks it.
 5. Commits the drafts with your check list at
@@ -142,6 +143,26 @@ Older pieces keep the UTC times (ending in `Z`) they were published
 with; nothing live changes date.
 
 Want to see the picks without writing anything? `make daily DRY=1`.
+It still fetches the Sources and asks Claude to choose, then prints what
+it would pick and stops.
+
+**When does `make daily` draft a Bulletin?** Only while Bulletins are
+switched on (`bulletins_enabled: true` in `site.yaml`), at most one a day,
+and never for a past day (a Gap Day). The first line `make daily` prints
+says how many it may draft today:
+
+```text
+Explainer drafts waiting: 2 (Explainers: 2 today plus 0 for Gap Days; Briefs: up to 2; Bulletins: 0)
+```
+
+`Bulletins: 0` means none today: Bulletins are switched off (they are,
+until you turn them on, section 3), or today already has a Bulletin draft
+or a live one. Then a Bulletin the Claude session picks anyway is listed
+with a `✗` and is not drafted. `Bulletins: up to 1` means it may draft
+one. It picks a Bulletin only when the reader must act (patch, upgrade,
+migrate, or meet a deadline). A lesson about how a system is built is a
+Brief instead, and one Lead never becomes two pieces. It never picks
+deals, layoffs, funding, earnings or gadgets.
 
 ### Step 2: verify
 
@@ -152,8 +173,14 @@ Open `.scratch/daily/<today>/review-queue.md`. For each draft it lists:
 - a list "Fact-checker could not confirm" (check these hardest),
 - a tick list "Self-edit before you verify": the
   [self-edit checklist](editorial/self-edit-checklist.md) for that draft
-  (a Brief gets only the lines that fit a Brief),
+  (a Brief or a Bulletin gets only the lines that fit it),
 - a line `Minutes spent: __` for your time (Phase 0, below).
+
+A Bulletin (file under `content/bulletins/`) also shows its Source (the
+one document it reports), its beat, and a deadline like "Publish within 72
+hours of the Lead's date, by 2026-11-26 14:30 IST". Verify and release it
+before that time. If you miss it, delete the draft (`git rm`): a Bulletin
+is never moved to another day.
 
 First, read the draft once and tick the self-edit boxes as you go. They
 check the writing (is the point clear, do the headings tell the story,
@@ -319,6 +346,12 @@ Because **four Explainer drafts were already waiting**. The rule: while
 4 or more Explainer drafts sit unpublished, `make daily` drafts 0 new
 Explainers (Briefs still, because they expire in 72 hours). This stops
 the backlog growing. Clear it by releasing two Explainers a day.
+
+**And why no Bulletin?** Look at the first line it printed. `Bulletins: 0`
+means Bulletins are switched off (until you turn them on), or today
+already has one, drafted or live. `Bulletins: up to 1` with no Bulletin
+picked means no fresh Lead needed the reader to act; the check list's
+"Leads the editor rejected" says why for each one it looked at.
 
 ## 6. How to get the other kinds
 

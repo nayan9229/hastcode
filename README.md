@@ -33,8 +33,9 @@ test ./...`, about a minute; `go test -short ./...` skips the slow
 when Node or the npm packages are missing, so run `npm ci` first or most
 of them will not run. The review-queue tests (`scripts/daily/report_test.go`,
 `scripts/daily/minutes_test.go`) run `scripts/daily/report.py` and
-`scripts/daily/minutes.py` with `python3`, which must be on `PATH`
-(it is on GitHub's runners). `make vet` before committing. CI runs `make test`
+`scripts/daily/minutes.py` with `python3`, and the dry-run tests
+(`scripts/daily/daily_test.go`) run `scripts/daily.sh` with `bash` and
+`python3`, which must be on `PATH` (they are on GitHub's runners). `make vet` before committing. CI runs `make test`
 on every push (to `main`: that is all it runs) and before every Publish.
 
 **Check pages locally.** `make dev` builds in **preview mode** (drafts
@@ -425,7 +426,8 @@ bulletin" and "our bulletins" count as the site's own work), `unverified`,
 `author-placeholder` and the hero rules, and it has its own `publish-pace`
 cap of one a day ("The publish-pace gate") and its own place in `make
 release` (refused while the switch is off, never re-dated to a Gap Day;
-"The daily rhythm"). Not yet: the shape rules
+"The daily rhythm"), and `make daily` drafts at most one a day, only
+while the switch is on ("When Bulletins are drafted"). Not yet: the shape rules
 (length, sections, one source, Lead age, beat),
 the Bulletins index, menu link, feed and sitemaps (later tickets in
 `.scratch/hastcode-bulletins/`). Writing one: `make lead ID=…
@@ -446,7 +448,8 @@ render draft Bulletins either way and only warn (`bulletins-off`) on a
 non-draft one. `make release` reads the same switch (`release.ReadSwitch`,
 through `builder.LoadConfig`): while false it releases no Bulletin, and
 today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
-daily`) is 0. While true, a verified non-draft Bulletin publishes. No
+daily`) is 0, so `make daily` drafts none. While true, `make daily` drafts
+at most one a day and a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`, with the template and guide).
 
@@ -719,16 +722,27 @@ run with bash against a local stand-in hub, plus `publish.yml`'s step
 order and the wizard's `WEBSUB_ENABLED`, package `websub`, helpers
 `standInHub`, `runPing`, `notice`, `readWorkflow` in `ping_test.go`,
 and the Daily review-queue seam: `scripts/daily/report.py` run with
-python3 on the fixture run directory `scripts/daily/testdata/sample-run`
+python3 on the fixture run directories `scripts/daily/testdata/sample-run`
+and `scripts/daily/testdata/bulletin-run` (a Bulletin beside a Brief)
 from a scratch repo root, asserting on the review queue it writes (the
-self-edit boxes, never ticked, and one blank `Minutes spent: __` line per
-draft) and on `draft.md` naming the checklist, then `scripts/daily/minutes.py`
+self-edit boxes, never ticked, one blank `Minutes spent: __` line per
+draft, and a Bulletin's Source, beat and 72-hour deadline) and on `draft.md`
+naming the checklist; `scripts/daily.sh` itself run with bash from a
+scratch repo root (`daily_test.go`: `scratchRoot`, `runDaily`, `prompt`,
+`dryRun`, `releaseCommand`), with Claude Code (`CLAUDE=`, a stand-in that
+keeps each prompt and gives a canned answer) and `make -s intake` stood
+in for and the real `cmd/release` built once and passed as `RELEASE=`,
+asserting on what `DRY=1` prints (the Bulletin allowance, the plan, a
+Bulletin never on a Gap Day), on the chooser's inputs and prompt, and on
+the prompts `__piece` gives a Bulletin's drafting and fact-checking
+sessions (no Claude session, no network); then `scripts/daily/minutes.py`
 (`make minutes`) run with python3 and a fixed `--today` from the same root
 over queues report.py wrote for several days and the test filled in as the
 Author would, asserting on what it prints (minutes per day, the 14-day
 average, Phase 0's end, lines not filled in by file),
 package `daily`, helpers `writeQueue`, `writeQueueIn` (several days' queues
-in one root) and `entry` in `report_test.go`, `fillMinutes`, `runMinutes`
+in one root), `writeRunQueue` (any fixture run), `writeBulletinQueue` and
+`entry` in `report_test.go`, `fillMinutes`, `runMinutes`
 and `line` in `minutes_test.go`): the Build seam, the Subscribe HTTP seam, the Fetch seam
 (`internal/factpack` against an in-process GitHub), the Intake seam
 (`internal/intake`'s `Run`/`Dismiss`/`Pick` against `httptest` publishers,
@@ -1174,10 +1188,15 @@ Pieces keep their UTC timestamps and nothing already published moves.
 **The daily rhythm** (ADR-0009): run `make daily` each morning. It runs
 Intake, then a headless Claude Code session (`claude -p`, on the Author's
 login) chooses up to `BRIEFS` (default 2) fresh Leads that can carry a Brief with
-a live Explainer teaching its lesson and up to `EXPLAINERS` (default 2, or 0
+a live Explainer teaching its lesson, up to today's Bulletin allowance (see
+**When Bulletins are drafted**, below) and up to `EXPLAINERS` (default 2, or 0
 while `BACKLOG`, default 4, Explainer drafts wait) Leads that can carry a
-Case Study, Concept or Comparison, explaining each rejection. Each pick
-goes through `make lead` one at a time and is renamed to its chosen slug;
+Case Study, Concept or Comparison, explaining each rejection. The plan
+(`scripts/daily/plan.py`) then refuses, by name, a Brief that does not link
+only live Explainers and any Bulletin past the allowance, whatever the
+session chose. Each pick goes through `make lead` one at a time and is
+renamed to its chosen slug, unless a Piece of any kind (an Explainer, Brief
+or Bulletin) already uses it;
 then `PARALLEL` (default 4) pairs of sessions draft each Piece by its kind's
 writing guide, self-edit it with the
 [self-edit checklist](docs/editorial/self-edit-checklist.md), and fact-check
@@ -1191,7 +1210,9 @@ branch; nothing is pushed or tagged, and every draft keeps `draft: true` and
 no `verified:`. The check list now carries self-edit boxes for each drafted
 Piece, beside "Drafter asks you to check" and "Fact-checker could not
 confirm": the [self-edit checklist](docs/editorial/self-edit-checklist.md)'s
-lines, unticked, with a Brief getting only the lines that fit a Brief
+lines, unticked, with a Brief getting only the lines that fit a Brief and a
+Bulletin the same short list with its own two lines ("Nothing comes before
+"What changed"", the 250-word Bulletin)
 (none for a Lead that was not drafted). The Author ticks them while reading
 the draft, before verifying it against its Sources; they check the writing,
 not the facts, never replace verification, and no agent ticks them
@@ -1210,13 +1231,35 @@ day and end date: it starts on the first queue that has the line, so older
 queues are left out, and ends 13 days later. A line still `__`, or not a
 plain whole number, is listed by queue file and draft path, and its day and
 the average say "incomplete"; nothing is guessed
-(`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only; `BRIEFS=all` takes every
+(`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only: it runs
+Intake and the choosing session and prints the plan (each pick's `make lead`
+arguments, the Gap Day it fills, and every pick refused), and picks, drafts
+and commits nothing; `BRIEFS=all` takes every
 qualifying Brief. Run logs, each session's JSON and the run's Claude cost are
-under `.intake/daily/<run>/`. **Gap Days (ADR-0012):** a Publication Day in
+under `.intake/daily/<run>/`. **When Bulletins are drafted (ADR-0015, spec
+"Daily allowance"):** only while `bulletins_enabled` is true, at most one a
+day, and never for a Gap Day. Before choosing, `make daily` asks
+`cmd/release -bulletin-allowance` (below) and prints it in its first line
+(`Bulletins: 0`, or `Bulletins: up to 1`); while the switch is off, or once
+today has a Bulletin, live or drafted, it is 0, the session is told to pick
+none, and the plan refuses any it picks anyway. The session is told the
+Bulletin-or-Brief rule (the Reader must act: a Bulletin; an architecture
+lesson a live Explainer teaches: a Brief; one Lead becomes at most one
+Piece) and that deals, layoffs, funding, earnings and gadgets are neither;
+it sees each Lead's `beat` and `bulletin_ok` (dated by the document itself
+and at most 72 hours old) in `leads.json`, and every Bulletin's slug in
+`explainers.json`. A Bulletin pick runs `make lead ID=… KIND=bulletin
+BEAT=…`, is drafted and fact-checked by
+[the Bulletin guide](docs/editorial/bulletin-writing-guide.md) and its
+template, and is listed in the check list like a Brief: its Source, its
+beat, the time 72 hours after the Lead's date (India time) by which it is
+published or deleted, the drafter's checks and the `Minutes spent: __`
+line. `TOTAL` counts the Bulletin among today's picks. **Gap Days (ADR-0012):** a Publication Day in
 the last `LOOKBACK` (3) days with fewer than two Explainers and Briefs,
 live or drafted (Bulletins are not counted: a day with one is still a Gap
 Day), is filled with Explainers (never Briefs or Bulletins), oldest day first, two a day,
-within `TOTAL` (6) drafts a run; such a draft's `published` is that day at
+within `TOTAL` (6) drafts a run, after today's Briefs, Explainers and
+Bulletin; such a draft's `published` is that day at
 the pick's clock time (`cmd/release -gaps`, `internal/release.GapDays`;
 `cmd/release -redate` refuses a Brief or a Bulletin)
 and the check list says which day it fills. **Today's Bulletin
