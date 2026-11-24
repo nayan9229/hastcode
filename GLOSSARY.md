@@ -7,7 +7,7 @@ Ad-monetised publication at hastcode.com: evergreen software-architecture explai
 ### Content
 
 **Explainer**:
-An evergreen, long-form article that teaches one architectural idea or examines one real system. The spine of the site; everything else exists to feed it. Comes in four kinds: Case Study, Concept, Comparison, Repo Profile.
+An evergreen, long-form article that teaches one architectural idea or examines one real system. The spine of the site; Briefs exist to feed it. Comes in four kinds: Case Study, Concept, Comparison, Repo Profile.
 _Avoid_: Post, blog, tutorial, deep dive
 
 **Case Study**:
@@ -42,8 +42,12 @@ _Avoid_: News, article, update, digest
 A scheduled re-read of a published Explainer by its Author, every 90 days, that either changes it (and moves its last-reviewed date) or confirms it is still right (and does not). A Refresh is not a Review: it changes facts, not prose.
 _Avoid_: Refresh (that is the Fact Pack re-fetch), update, audit
 
+**Bulletin**:
+A short, dated report of one first-party document (a release, security advisory, changelog, filing or regulator's decision): what changed, who is affected and what to do. Chosen over a Brief when the Reader must act; one Lead never becomes both. Never original reporting; linking an Explainer is optional. Credited to the Publisher, not a byline.
+_Avoid_: News, news item, story, alert, update
+
 **Piece**:
-Any published Explainer or Brief. Used when something applies to both.
+Any published Explainer, Brief or Bulletin. Used when something applies to all of them.
 _Avoid_: Post, article, content item, entry
 
 **Tag**:
@@ -68,6 +72,10 @@ _Avoid_: Writer, contributor, editor
 A disclosed editorial voice the team publishes under, with its own name and author page, never presented as a real individual. HastCode's is Mira Vance.
 _Avoid_: Persona, pen name, ghostwriter, fake author
 
+**Publisher**:
+HastCode itself, as the organisation accountable for the site. Bulletins are credited to it rather than to a byline.
+_Avoid_: News desk, staff, newsroom
+
 ### Agents
 
 **Agent**:
@@ -81,7 +89,7 @@ _Avoid_: AI files, llms files, discovery layer
 ### Publishing
 
 **Publication Day**:
-The calendar day in a Piece's `published`, in its own offset: the day it counts against the two-a-day cap and shows as its date. It may precede the day the Piece went live (a backfilled Gap Day).
+The calendar day in a Piece's `published`, in its own offset: the day it counts against the daily caps (two Explainers and Briefs, one Bulletin) and shows as its date. It may precede the day the Piece went live (a backfilled Gap Day).
 _Avoid_: Publish date (Publish is the tag), release day, live day
 
 **Gap Day**:
