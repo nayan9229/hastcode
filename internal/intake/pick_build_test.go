@@ -3,6 +3,7 @@ package intake_test
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -102,6 +103,38 @@ func TestPick_BulletinSkeletonWithItsHintsLeftFailsProductionOnceNotADraft(t *te
 	_, res := buildtest.Build(t, cfg, buildtest.NewTree().With(s.Path, []byte(live)))
 
 	buildtest.RequireErrorRule(t, res, s.Path, "author-placeholder", "TODO(author)")
+}
+
+// Filled the way the guide says (description and free tag written, each
+// hint turned into its prose, draft: true dropped), a Bulletin skeleton
+// passes every Bulletin shape rule: the beat stays its first tag, its
+// lead_published is the Lead's date within 72 hours of published, and the
+// three sections stand.
+func TestPick_BulletinSkeletonFilledPassesTheBulletinShapeRules(t *testing.T) {
+	in := newPickIntake(t)
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+	data, err := os.ReadFile(filepath.Join(in.ContentDir, filepath.FromSlash(s.Path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	filled := strings.NewReplacer(
+		`"TODO(author): one to three lower-case tags after the beat"`, `"http"`,
+		"\ndraft: true\n", "\n",
+		"TODO(author): ", "",
+	).Replace(string(data))
+	filled = regexp.MustCompile(`(?m)^description: .*$`).ReplaceAllString(filled,
+		`description: "Example Runtime 4.2.1 fixes a flaw in how its HTTP server parses headers. Upgrade every service that runs 4.2.0."`)
+	cfg := buildtest.Config()
+	cfg.BulletinsEnabled = true
+
+	_, res := buildtest.Build(t, cfg, buildtest.NewTree().With(s.Path, []byte(filled)))
+
+	for _, rule := range []string{"bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age", "bulletin-beat", "bulletin-keys", "bulletin-explainer-link", "author-placeholder", "frontmatter"} {
+		buildtest.RequireNoProblemRule(t, res, s.Path, rule)
+	}
+	if len(res.Errors) != 0 {
+		t.Fatalf("a filled Bulletin skeleton must build clean:\n%s", res)
+	}
 }
 
 // A skeleton writes no prose: every body line is a line of its kind's

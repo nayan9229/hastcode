@@ -9,7 +9,7 @@ func init() {
 // already failed the Brief (validateBriefLinks).
 func rewriteBriefExplainerLinks(s *site) error {
 	for _, b := range s.publishedBriefs() {
-		for _, l := range s.explainerLinks(b) {
+		for _, l := range s.explainerLinks(b.Body) {
 			if l.target != nil {
 				l.node.Destination = []byte(l.href())
 			}

@@ -168,9 +168,10 @@ stay as written). A twin follows its page: written only when the page was
 twin), right after the link gate, which lets a page link its own twin
 through `<link rel="alternate" type="text/markdown">`
 (`step_render_twins.go`). `/llms.txt` orients an Agent (llmstxt.org
-shape, never lists Pieces; `step_write_llms_txt.go`) and `/sitemap.md`
-lists every live Piece's twin by Vertical then Briefs, newest first
-(`step_write_markdown_sitemap.go`). Both are linked from the footer's
+shape, never lists Pieces; names the Bulletins section and feed only
+while that section is live; `step_write_llms_txt.go`) and `/sitemap.md`
+lists every live Piece's twin by Vertical, then Briefs, then live
+Bulletins, newest first (`step_write_markdown_sitemap.go`). Both are linked from the footer's
 "Agents" row with the feeds. Twins
 stay out of search: not in the XML sitemaps or IndexNow (the page index
 reads only HTML), and `X-Robots-Tag: noindex` on `/*.md` and `/llms.txt`
@@ -273,7 +274,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_validate_repo_profile_skeleton.go` | The Repo Profile skeleton: the one place the nine written headings are spelled (`repoProfileHeadings`) and where the fact sections are placed (`repoProfileFactSections`: Signals after Architecture, Changelog after Alternatives). Rules `repo-profile-sections` (a missing, extra or reordered H2, naming the heading and its position), `repo-profile-fact-section` (a hand-written Signals or Changelog) and `repo-profile-faq` (five to eight `###` questions). See "Repo Profiles" under Conventions. Tests: `builder/repo_profile_skeleton_test.go`. |
 | `internal/factpack/`, `cmd/fetch/` | The fetch command (ADR-0005): `Fetcher{GitHub, CacheDir, Now, Log}` with `Fetch(ctx, repo, markdownFile)` (ten REST calls at most, `assemble.go`; file flags from the trees, `files.go`; the Fact Pack written beside the Markdown in a stable layout, `write.go`) and `Refresh(ctx, contentDir)` (`refresh.go`; what changed, fetched-at aside, `diff.go`), whose `RefreshReport.ExitStatus()` is the command's exit status (`ExitChanged` 3 when a Fact Pack was rewritten, `ExitNothingChanged` 0). `cmd/fetch` is flags and exit codes only. Tests: `internal/factpack/*_test.go` against the in-process GitHub of `fake_test.go`. See "Repo Profiles: fetching a Fact Pack". |
 | `internal/github/` | The GitHub REST client two commands share: the fetch command (Fact Packs) and Intake (repository Sources' releases). `NewClient(getenv)` (token from `GITHUB_TOKEN`, refused when unset; `Client.UserAgent` defaults to the fetch command's `UserAgent`, Intake sets its own), `Get(ctx, path, v)` (Bearer token, the client's User-Agent, `Retry-After` and primary rate-limit headers honoured with a bounded backoff, 202 and 5xx retried a bounded number of times, `RateLimitError` when the wait exceeds the bound), `GetIfNoneMatch(ctx, path, etag, v)` (`Get` as a conditional request: a 304 returns `notModified`; Intake's releases request), `LastPage(header)`. |
-| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation, the kinds (`Kinds`, `bulletin` among them), `Beats` and the discovery-only hosts (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers, Beat}`, `BriefMaxAge`, `BulletinMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
+| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation, the kinds (`Kinds`, `bulletin` among them), `Beats` (`content.BulletinBeats`, the build's list) and the discovery-only hosts (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers, Beat}`, `BriefMaxAge`, `BulletinMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
 | `internal/markdown/` | goldmark `Parse` -> `*Document` (AST + source) and `Render(doc)`. Steps inspect/rewrite the AST between the two. `doc.Diagrams()` finds ```` ```mermaid ```` fences (title from a leading `%% title:` line); `doc.ReplaceDiagram(d, html)` swaps one for builder HTML; `doc.InsertHTMLAfterSection(heading, html)` places builder HTML at the end of an H2 section (a Repo Profile's fact sections). |
 | `internal/mermaid/` | Mermaid -> SVG: one batch Node process (`render.mjs`, embedded) per build, type/syntax checks, post-processing, on-disk cache by source hash, `PrefixIDs`. |
 | `internal/views/` | templ components + view-model structs (`models.go`). |
@@ -289,7 +290,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `internal/views/analytics.go`, `layout_analytics.templ` | Google Analytics 4 (ADR-0008): the inline snippet (`analyticsSnippet`: regional `analytics_storage` consent defaults, the host guard with Google's `ga-disable-<id>` opt-out, the config) and the deferred gtag.js. Validated by `builder/step_validate_analytics_config.go` (rule `analytics-config`). Tests: `builder/ads_analytics_test.go`. |
 | `internal/views/site.css`, `stylesheet.go`, `theme.js` | The one stylesheet (inlined in every page's `<head>`, ADR-0006) and the inline theme-toggle script. |
 | `builder/step_render_authors.go`, `step_{validate,transform,render}_author_photos.go` | Author pages (`/authors/<slug>/`: h-card, photo, profiles, latest pieces via `s.authorPieces`, top-level `Person` or `Organization` by the Author's `kind`) and the square photo (validate, encode, write). |
-| `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go` | Bulletins (ADR-0015): the label and section headings the steps share, loading `content/bulletins/`, the switch (rule `bulletins-off`), and the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`). See "Bulletins" under Conventions. Tests: `builder/bulletin_test.go`. |
+| `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletin_shape.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go`, `step_render_bulletins_index.go` | Bulletins (ADR-0015): the labels and section headings the steps share, `s.liveBulletins()`/`s.isLive(b)`/`s.bulletinsLive()` (the switch is on and the Bulletin is no draft; every listing, link, feed, sitemap and search step reads these), loading `content/bulletins/`, the shape (rules `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link`; Explainer links through `brief_links.go`'s `s.explainerLinks(body)`), the switch (rule `bulletins-off`), the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`) and, while the section is live, the index `/bulletins/` (`views.BulletinsIndex`, `listing_bulletins.templ`). See "Bulletins" and "The Bulletins section" under Conventions. Tests: `builder/bulletin_test.go`, `builder/bulletin_gates_test.go` (the shape), `builder/bulletins_section_test.go`. |
 | `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, Bulletin, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
 | `builder/step_{load_static_pages,validate_static_page_paths,render_static_pages}.go`, `step_render_not_found.go` | Static pages from `content/pages/` (slug may not take a Vertical or reserved path, rule `page-path`) and the noindex `/404.html`. |
 | `builder/step_validate_owner_name.go`, `step_transform_owner_section.go`, `internal/views/partial_owner.templ` | Owner on About (ADR-0015): rule `owner-name` on site.yaml's `owner_name`, and the "Who is behind HastCode" section (`views.OwnerSection`, anchor `views.OwnerSectionID`) inserted after About's intro. See "Owner on About" under Conventions. Tests: `builder/owner_test.go`. |
@@ -310,7 +311,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
 | `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`), `ReadSwitch` (site.yaml's `bulletins_enabled`, as `Bulletins`), `NewPlan`/`Apply` (two caps, `MaxPerDay` and `MaxBulletinsPerDay`; `Plan.Held` lists the Bulletins left as drafts while the switch is off; edits frontmatter lines in place through `content.SplitFrontmatter`; cap constants mirror the builder's). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-site`); the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
-| `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical then Briefs). |
+| `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical, then Briefs, then live Bulletins). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
 | `internal/deploy/`, `cmd/adapt/` | The deploy-adapter rule: `Apply(out, target)` (remove the other Target's files in place, write the Target's overlays); `make adapt TARGET=cloudflare\|vercel` runs it. Also the one map of Target spellings: `ParseTarget` reads a name (`cloudflare`), short code (`cf`) or Publish tag (`PUBCF-…`); `Target.Code()`, `Target.TagPrefix()`. |
 | `cmd/target/` | `go run ./cmd/target <name\|code\|tag>` prints `target=`, `code=`, `tag_prefix=`: how `scripts/publish.sh` and `scripts/publish-gate.sh` spell a Target. |
@@ -340,7 +341,7 @@ load bulletins 26, exclude drafts (production only; Explainers, Briefs
 and Bulletins) 30, draw hero cards 35 (every Explainer, Brief and Bulletin without
 `hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, owner name 8 (`owner-name`), references 10, Brief references 12,
 no AI note 13 (`ai-note`), Fact Packs 15, unique slugs 20, static page paths 25, Explainer skeleton 30, Repo Profile
-skeleton 32, Brief skeleton 35, section-length warning 40, prose warnings 41
+skeleton 32, Brief skeleton 35, Bulletin shape 36 (`bulletin-*`), section-length warning 40, prose warnings 41
 (`sentence-length`, `banned-word`, `question-heading`), Bulletins switch 44 (`bulletins-off`), verified gate 45, Review-overdue warning 50, validate heroes 50
 (Explainers, Briefs and Bulletins), author photos 55; transform render diagrams 10,
 rewrite Brief Explainer links 20, merge Explainer frontmatter sources 30
@@ -348,7 +349,7 @@ rewrite Brief Explainer links 20, merge Explainer frontmatter sources 30
 insert the About owner section 40, encode heroes 50, encode author photos 55;
 render reset 0, write site assets 10 (`/mark.svg`, `/apple-touch-icon.png`, and the OG badge), write hero assets 15,
 write author photos 16, upload images 17 (r2 mode), render explainers 20, render briefs 30, render bulletins 35, render author pages 40,
-render briefs index 40, render static pages 45, render vertical hubs 50,
+render briefs index 40, render bulletins index 41 (only while the section is live), render static pages 45, render vertical hubs 50,
 render kind pages 52, render home 54, render subscribed page 60,
 render search page 62, render 404 page 65, check internal links 1000
 (it reads every written page; only write Markdown twins 1010 comes after
@@ -365,7 +366,8 @@ query and fragment ignored). It must name a written file or a directory
 index (`/a/` -> `/a/index.html`; `/a` without the slash is broken), or a
 path the build does not write itself (`linkTargetsNotWritten`:
 `/api/subscribe`, `/feed.xml`, `/{vertical}/feed.xml`,
-`/briefs/feed.xml`, `/sitemap.xml`, `/news-sitemap.xml`, `/llms.txt`,
+`/briefs/feed.xml`, `/bulletins/feed.xml` (only while the Bulletins
+section is live), `/sitemap.xml`, `/news-sitemap.xml`, `/llms.txt`,
 `/sitemap.md`; feeds, sitemaps and the Agent Surface files are written in
 the write phase, after the gate, so their entries stay), or the page's own
 Markdown twin (written right after the gate). Otherwise it is a `broken-link`
@@ -381,7 +383,8 @@ source, under the same rule.
 480 px hero thumbnail (AVIF/JPEG, lazy, size reserved), kind badge
 (Explainers), title, description, date, as h-entry. Listings use
 `s.publishedExplainers()`/`s.publishedBriefs()`, so drafts never appear in
-production. Verticals come only from `site.yaml` (`slug`, `name`,
+production; the Bulletins index uses `s.liveBulletins()`, so it never
+lists a draft, in a Preview either. Verticals come only from `site.yaml` (`slug`, `name`,
 `description`, `order`): a new entry gets a hub, a header nav link and a
 home entry.
 
@@ -399,16 +402,33 @@ ad slot follows "What happened".
 **Bulletins** (ADR-0015, GLOSSARY "Bulletin"). A short, dated report of
 one first-party document, credited to the Publisher, HastCode.
 `content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
-(`content.ParseBulletin`): `title`, `description`, `tags` (one names its
-beat: `security`, `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
-`ai-platforms` or `standards-and-regulation`), `published` (RFC 3339 with
-offset, India time `+05:30` for new ones), optional `lead_published` (the
-Lead's date, RFC 3339 with offset: when the document was published;
-`make lead KIND=bulletin` writes it, and the Lead-age rule reads it),
-`source_url` (the one
-first-party document), optional `explainers`, `draft`, `verified`,
-optional `hero`/`hero_alt`. No `author`, `vertical`, `kind`, `reviewed`,
-`related` or `sources`: any other key fails with `frontmatter`. The page
+(`content.ParseBulletin`): `title`, `description`, `tags` (the first names
+its beat, one of `content.BulletinBeats`: `security`,
+`cloud-and-developer-tools`, `os-browsers-and-runtimes`, `ai-platforms` or
+`standards-and-regulation`), `published` (RFC 3339 with offset, India time
+`+05:30` for new ones), `lead_published` (the date of the document it
+reports, the Lead's, RFC 3339 with offset; `make lead KIND=bulletin` writes
+it; optional to parse, required by `bulletin-lead-age`), `source_url` (the
+one first-party document; a list parses, into `SourceURLs`, so
+`bulletin-source` can name the count),
+optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`.
+`author`, `vertical` and `kind` parse (`ForeignKeys`) only to fail
+`bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
+with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
+36, errors in production and preview, every message ending "see
+docs/editorial/bulletin-writing-guide.md"): ≤ 250 words incl. headings
+(`bulletin-length`); H2s exactly "What changed", "Who is affected and what
+to do", "Why it matters", in that order, with nothing before the first
+(`bulletin-sections`); exactly one absolute http(s) `source_url`
+(`bulletin-source`; that it is first-party is the Author's check);
+`lead_published` present, not after `published` and at most 72 hours
+before it, each in its own offset (`bulletin-lead-age`); the first tag a
+beat and no second beat (`bulletin-beat`); no `author`, `vertical` or
+`kind` (`bulletin-keys`); an Explainer link is optional, but each names a
+live Explainer by its path `/{vertical}/{slug}/` (an unknown or draft one
+is `broken-link`, a bare slug is `bulletin-explainer-link`) and
+`explainers` lists exactly the linked slugs (`bulletin-explainer-link`).
+The prose warnings run on Bulletins too. The page
 (`step_render_bulletins.go`, `article_bulletin.templ`) has the label
 "Bulletin", the title, the three H2 sections "What changed", "Who is
 affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
@@ -418,17 +438,16 @@ frontmatter's offset), "By HastCode" linking `/about/` in place of a byline
 (`partial_credit.templ`, `.credit a.p-author`), the source's host, a
 NewsArticle whose author is the HastCode Organization with the About page
 as its url (`s.publisherCredit()`) and whose publisher is `s.organization()`,
-the breadcrumb Home > the Bulletin, the title card when it names no `hero`
-(eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a Piece for the
-site-wide rules: `duplicate-slug`, `broken-link`, `ai-note` ("this
-bulletin" and "our bulletins" count as the site's own work), `unverified`,
-`author-placeholder` and the hero rules, and it has its own `publish-pace`
-cap of one a day ("The publish-pace gate") and its own place in `make
-release` (refused while the switch is off, never re-dated to a Gap Day;
-"The daily rhythm"). Not yet: the shape rules
-(length, sections, one source, Lead age, beat),
-the Bulletins index, menu link, feed and sitemaps (later tickets in
-`.scratch/hastcode-bulletins/`). Writing one: `make lead ID=…
+the breadcrumb Home > Bulletins > the Bulletin (Home > the Bulletin while
+the section is not live: a draft in a Preview), the title card when it
+names no `hero` (eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a
+Piece for the site-wide rules: `duplicate-slug`, `broken-link`, `ai-note`
+("this bulletin" and "our bulletins" count as the site's own work),
+`unverified`, `author-placeholder` and the hero rules, and it has its own
+`publish-pace` cap of one a day ("The publish-pace gate") and its own
+place in `make release` (refused while the switch is off, never re-dated
+to a Gap Day; "The daily rhythm"). Its index, menu link, feed, sitemaps
+and search are "The Bulletins section" below. Writing one: `make lead ID=…
 KIND=bulletin` (README "Intake") writes the skeleton from a Lead, or copy
 `docs/editorial/bulletin-template.md`; follow
 `bulletin-writing-guide.md`. The template is built by
@@ -448,7 +467,34 @@ through `builder.LoadConfig`): while false it releases no Bulletin, and
 today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
 daily`) is 0. While true, a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
-`builder/bulletin_test.go`, with the template and guide).
+`builder/bulletin_test.go`, with the template and guide, and for the
+feeds, `llms.txt` and `sitemap.md` in `builder/bulletins_section_test.go`).
+
+**The Bulletins section.** A Bulletin is *live* when the switch is on and
+it is not a draft (`s.isLive(b)`; `s.liveBulletins()` are the live ones
+that passed every gate). The section exists only while at least one is
+live (`s.bulletinsLive()`), in Production and Previews alike; then the
+build writes the index `/bulletins/` (newest first, 20 a page,
+`/bulletins/page/{n}/`, breadcrumb Home > Bulletins,
+`step_render_bulletins_index.go`), a "Bulletins" link between Briefs and
+Search in every page's header (`views.Chrome.Bulletins`, zero = no link),
+the Home > Bulletins > Bulletin breadcrumb, a "Bulletins" browse link on
+`/search/`, `/bulletins/feed.xml` (advertised in the index's head), and
+it lists live Bulletins in `/feed.xml`, `/news-sitemap.xml`,
+`/sitemap.xml`, `/sitemap.md`, `/llms.txt`, the IndexNow and WebSub
+artefacts and the search index (see "Feeds, sitemaps, robots and
+IndexNow" and "Search"). Otherwise none of these exist and no page links
+`/bulletins/`. A draft a Preview renders for review is never listed: it
+is left out of the page index (so of `sitemap.xml` and IndexNow,
+`s.unlistedPages()`) and its article carries no `data-pagefind-body`.
+The footer's feed row does not list the Bulletins feed: the header link
+already costs every page 36 bytes against the 52 KB size gate (largest
+page 2026-11-24: 349 bytes under with the link, 385 without;
+`TestBulletinsMenu_CostsAPageAtMost40Bytes`). On a phone narrower than
+about 380 px the header's links and toggle wrap onto two rows
+(`.site-nav` wraps once `.brand` is down to the unbroken wordmark; with
+the switch off the header looks as before from 320 px up). Tests:
+`builder/bulletins_section_test.go`.
 
 **Owner on About** (ADR-0015; settles writing-craft ticket 06(b)).
 `site.yaml` `owner_name` is the owner's name, the AdSense account holder,
@@ -504,7 +550,8 @@ production and preview builds both print them, so `make release`, `make
 dev` and `make daily`'s page check show them. `section-length`
 (`step_validate_section_length.go`, Explainers only): an H2 section over
 250 words of prose, code excluded. The prose warnings
-(`step_validate_prose.go`, every Explainer kind and every Brief) turn
+(`step_validate_prose.go`, every Explainer kind, every Brief and every
+Bulletin) turn
 voice rule 5 in `docs/editorial/house-byline-voice.md` into numbers:
 `sentence-length` is a sentence over 30 words (the message names its H2,
 or "the opening" before the first one, its first six words and its word
@@ -766,8 +813,9 @@ parsed output. Helpers in `internal/buildtest`:
   the parser, and `e.FactPack = nil` leaves the JSON out), `ValidBrief()` +
   `Tree.WithBrief(b)` (meets the Brief skeleton; links `ValidExplainer()` by
   slug, so use it with `ValidTree()`), `ValidBulletin()` +
-  `Tree.WithBulletin(b)` (a draft Bulletin with the three sections, a beat
-  tag, `published` in India time and no `hero`; set `Draft = false`,
+  `Tree.WithBulletin(b)` (a draft Bulletin that meets the Bulletin shape:
+  the three sections, the beat tag first, one `source_url`, `published` in
+  India time with `lead_published` 11 hours before it, and no `hero`; set `Draft = false`,
   `Verified`, a pinned `cfg.Now` and `cfg.BulletinsEnabled` for a live
   one), `RoundupProfiles()` +
   `RoundupBrief()` (the Friday roundup: five Profiles with Fact Packs and
@@ -1488,8 +1536,12 @@ All written in the write phase, after the link gate, from what the build
 actually wrote (a page the gate removed is in no feed or sitemap).
 
 - **Feeds** (RSS 2.0, full text in `content:encoded`, root-relative links
-  made absolute): `/feed.xml` (Explainers and Briefs), `/{vertical}/feed.xml`,
-  `/briefs/feed.xml`; newest 50 each, channel description = tagline.
+  made absolute): `/feed.xml` (Explainers, Briefs and live Bulletins),
+  `/{vertical}/feed.xml`, `/briefs/feed.xml` and, only while the
+  Bulletins section is live (see "The Bulletins section" under
+  Conventions), `/bulletins/feed.xml`, titled "HastCode: Bulletins", its
+  items credited `dc:creator` HastCode in category "Bulletins"; newest 50
+  each, channel description = tagline.
   Feed readers load no site CSS, so diagrams in feeds have their CSS
   variables resolved to the light palette (`views.FeedSafeDiagrams`);
   pages keep the themable variables. Each feed's channel carries
@@ -1503,22 +1555,26 @@ actually wrote (a page the gate removed is in no feed or sitemap).
   `/{vertical}/page/{n}/`) also carries that Vertical's feed, titled
   "HastCode: <Vertical name>", and each page of the Briefs listing
   (`/briefs/`, `/briefs/page/{n}/`) carries `/briefs/feed.xml`, titled
-  "HastCode: Briefs"; on those pages the site feed comes first. The title
-  is the feed's own channel title. The footer feed links stay. A browser
-  does not fetch these links while loading the page; they count toward
-  the 52 KB HTML size gate like the rest of the head.
+  "HastCode: Briefs", and each page of the Bulletins index carries
+  `/bulletins/feed.xml`, titled "HastCode: Bulletins"; on those pages the
+  site feed comes first. The title is the feed's own channel title. The
+  footer feed links stay (all and Briefs; not Bulletins, to spare every
+  page the bytes). A browser does not fetch these links while loading the
+  page; they count toward the 52 KB HTML size gate like the rest of the
+  head.
 - **`/sitemap.xml`**: the canonical URL of every written page that is not
-  noindex, once. `lastmod`: an Explainer's Review date (or publication, if
-  later), a Brief's publication, else the newest `<time datetime>` on the
-  page (listings, Author pages), else when the page's `<main>` last changed
-  between builds (static pages).
-- **`/news-sitemap.xml`**: Briefs published in the 48 h up to the build
-  clock (`Config.Now`), newest first, at most 1,000, with `news:name`
-  "HastCode", `news:language` `en`, `news:publication_date` (RFC 3339) and
-  `news:title` (Google's news sitemap doc, last updated 2025-12-10).
-  Explainers never appear. The file only changes when a Production Publish
-  rebuilds the site, so a Brief drops out at the first Publish after it is
-  48 h old, not on the dot.
+  noindex, once, except a Bulletin that is not live (a draft a Preview
+  renders). `lastmod`: an Explainer's Review date (or publication, if
+  later), a Brief's or Bulletin's publication, else the newest `<time
+  datetime>` on the page (listings, Author pages), else when the page's
+  `<main>` last changed between builds (static pages).
+- **`/news-sitemap.xml`**: Briefs and live Bulletins published in the 48 h
+  up to the build clock (`Config.Now`), newest first, at most 1,000, with
+  `news:name` "HastCode", `news:language` `en`, `news:publication_date`
+  (RFC 3339) and `news:title` (Google's news sitemap doc, last updated
+  2025-12-10). Explainers never appear. The file only changes when a
+  Production Publish rebuilds the site, so a Brief or Bulletin drops out
+  at the first Publish after it is 48 h old, not on the dot.
 - **`/robots.txt`**: allow all, explicit allow groups for `Googlebot`,
   `Bingbot`, `OAI-SearchBot`, `PerplexityBot`, both sitemap lines. Training
   crawlers (`GPTBot`, `Google-Extended`) fall under `*` (allowed). That is
@@ -1532,6 +1588,7 @@ actually wrote (a page the gate removed is in no feed or sitemap).
   `make crawl-check` checks the live file and the edge ("Crawl check").
 - **IndexNow**: `indexnow_key` in `site.yaml` (public by design; keep it
   stable) is served as `/<key>.txt`. The build diffs every indexable page's
+  (the sitemap's pages: a Bulletin and `/bulletins/` only while live)
   `<main>` hash against the previous successful build's manifest
   (`<cache>/pages/<mode>.json`, default `node_modules/.cache/hastcode/`,
   which CI persists; never in `static/`) and, when anything is new,
@@ -1614,7 +1671,8 @@ since the last successful build of the same mode, the build writes
 No feed changed means no file. A feed's bytes change only when one of its
 own newest 50 Pieces does (`lastBuildDate` is the newest item's date, not
 the build clock), so: a new or changed Brief lists `/feed.xml` and
-`/briefs/feed.xml`; a new or changed Explainer lists `/feed.xml` and its
+`/briefs/feed.xml`; a new live Bulletin lists `/feed.xml` and
+`/bulletins/feed.xml`; a new or changed Explainer lists `/feed.xml` and its
 Vertical's feed; an Explainer older than every feed's newest 50 lists
 nothing. The first Production build with this change lists every feed
 once, because the previous manifest records no feed hashes yet. The build makes no
@@ -1766,7 +1824,7 @@ the first Preview, the workers.dev URL and hastcode.com (stages 12, 13, 15). Not
 
 ## Search
 
-`/search/` (noindex) searches Explainers and Briefs in the browser with
+`/search/` (noindex) searches Explainers, Briefs and live Bulletins in the browser with
 [Pagefind](https://pagefind.app) `1.5.2` (pinned exactly in `package.json`;
 `npm ci` installs the platform binary as an optional dependency). There is
 no backend.
@@ -1780,18 +1838,21 @@ no backend.
   `SkipSearchIndex`) skips the run: an error in production, a warning in
   preview. A build that already failed is not indexed.
 - **What is indexed.** Explainer and Brief templates put
-  `data-pagefind-body` on `<article class="h-entry">`; once any page has it,
+  `data-pagefind-body` on `<article class="h-entry">`, and so does the
+  Bulletin template for a live Bulletin only (`BulletinPage.Searchable`;
+  a draft a Preview renders stays out); once any page has it,
   pages without it (listings, static pages, `/search/`, 404) are not
   indexed. Inside the article, ad slots, the newsletter box and the reading
   lists carry `data-pagefind-ignore="all"`; diagram figures, the Explainer's
-  Sources section (`div.sources`) and the Brief's source line carry
-  `data-pagefind-ignore`. Header, footer and breadcrumbs are outside the
-  article. (A tree with no published Explainer or Brief has no
+  Sources section (`div.sources`) and the Brief's and Bulletin's source
+  lines carry `data-pagefind-ignore`. Header, footer and breadcrumbs are
+  outside the article. (A tree with no published Explainer or Brief has no
   `data-pagefind-body` at all, so Pagefind falls back to indexing every
   page's `<body>`; this ends with the first Explainer.)
 - **Search page.** Plain HTML first: a `role=search` form with a labelled
   `input type=search`, a `<noscript>` note that search needs JavaScript,
-  and links to every Vertical hub and the Briefs. The inline loader fetches
+  and links to every Vertical hub and the Briefs (and the Bulletins while
+  that section is live). The inline loader fetches
   `/pagefind/pagefind-modular-ui.js` on the first focus of the input, a
   submit, or a `?q=` in the URL; the modular UI then loads `pagefind.js` and
   the index chunks on demand. Results are styled in `site.css` with the

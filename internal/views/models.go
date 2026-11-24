@@ -112,6 +112,9 @@ type Chrome struct {
 	// Verticals are the Vertical hubs, in configured order.
 	Verticals []Link
 	Briefs    Link
+	// Bulletins is the Bulletins section's menu link; zero (no link) unless
+	// the section is live (switch on, at least one live Bulletin).
+	Bulletins Link
 	Search    Link
 	// Pages are the transparency pages (About, Contact, Editorial Policy).
 	Pages []Link
@@ -278,10 +281,22 @@ type BulletinPage struct {
 	Source Link
 	// Newsletter is the subscribe form that ends the Bulletin.
 	Newsletter Newsletter
+	// Searchable marks the article for the search index: only a live
+	// Bulletin (switch on, not a draft) is; a draft a Preview renders for
+	// review is not.
+	Searchable bool
 }
 
 // BriefsIndexPage is one page of the Briefs index (newest first).
 type BriefsIndexPage struct {
+	Page       Page
+	Heading    string
+	Items      []ListingItem
+	Pagination Pagination
+}
+
+// BulletinsIndexPage is one page of the Bulletins index (newest first).
+type BulletinsIndexPage struct {
 	Page       Page
 	Heading    string
 	Items      []ListingItem

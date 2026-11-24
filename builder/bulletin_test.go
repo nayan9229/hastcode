@@ -266,6 +266,7 @@ func TestBulletin_ABrokenInternalLinkFailsIt(t *testing.T) {
 
 	b.Body = strings.Replace(buildtest.ValidBulletinBody, "inside the first.",
 		"inside the first. See [how Raft elects a leader](/distributed-systems/raft-leader-election/).", 1)
+	b.Explainers = []string{"raft-leader-election"}
 	out = buildtest.MustBuild(t, previewConfig(), buildtest.ValidTree().WithBulletin(b))
 	if got := buildtest.Page(t, out, bulletinURL).Find(`.e-content a[href="/distributed-systems/raft-leader-election/"]`).Length(); got != 1 {
 		t.Errorf("found %d links to the live Explainer, want 1", got)

@@ -15,7 +15,7 @@ func init() {
 // The Agent Surface (ADR-0011): sitemap.md lists every live Piece whose
 // page this build wrote as a link to its Markdown twin with its kind and
 // published day, Explainers grouped by Vertical in configured order, newest
-// first, then Briefs.
+// first, then Briefs, then live Bulletins (none while the switch is off).
 func writeMarkdownSitemap(s *site) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s: every live Piece\n\n", views.PublicationName)
@@ -44,6 +44,17 @@ func writeMarkdownSitemap(s *site) error {
 	}
 	if len(briefs) > 0 {
 		fmt.Fprintf(&b, "\n## Briefs\n\n%s", strings.Join(briefs, ""))
+	}
+	var bulletins []string
+	for _, bu := range newestBulletins(s.liveBulletins()) {
+		if !s.isWritten(bulletinURL(bu)) {
+			continue
+		}
+		bulletins = append(bulletins, fmt.Sprintf("- [%s](%s) · %s · %s\n",
+			bu.Title, s.absURL(twinURL(bulletinURL(bu))), bulletinLabel, bu.Published.Format(time.DateOnly)))
+	}
+	if len(bulletins) > 0 {
+		fmt.Fprintf(&b, "\n## %s\n\n%s", bulletinsLabel, strings.Join(bulletins, ""))
 	}
 	return s.out.WriteStatic(markdownSitemapURL, []byte(b.String()))
 }

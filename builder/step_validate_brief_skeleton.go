@@ -47,7 +47,7 @@ func validateBriefSkeleton(s *site) error {
 // one, and the `explainers` frontmatter lists exactly the linked slugs.
 func checkBriefExplainerLinks(s *site, b *content.Brief) {
 	var linked []string
-	for _, l := range s.explainerLinks(b) {
+	for _, l := range s.explainerLinks(b.Body) {
 		if l.target == nil {
 			s.fail(b.File, ruleBrokenLink, "link %s points at no Explainer: there is no Explainer %q", l.node.Destination, l.slug)
 			continue

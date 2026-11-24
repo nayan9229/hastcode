@@ -57,6 +57,7 @@ const (
 	privacyURL         = "/privacy/"
 	siteFeedURL        = "/feed.xml"
 	briefsFeedURL      = "/briefs/feed.xml"
+	bulletinsFeedURL   = "/bulletins/feed.xml" // only while the section is live
 	sitemapURL         = "/sitemap.xml"
 	newsSitemapURL     = "/news-sitemap.xml"
 	// The Agent Surface (ADR-0011): orientation for Agents, and every live
