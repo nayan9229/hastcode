@@ -22,14 +22,8 @@ func validateUniqueSlugs(s *site) error {
 		}
 		files[slug] = append(files[slug], file)
 	}
-	for _, e := range s.explainers {
-		add(e.Slug, e.File)
-	}
-	for _, b := range s.briefs {
-		add(b.Slug, b.File)
-	}
-	for _, b := range s.bulletins {
-		add(b.Slug, b.File)
+	for _, p := range s.allPieces() {
+		add(p.slug, p.file)
 	}
 	for _, slug := range order {
 		group := files[slug]

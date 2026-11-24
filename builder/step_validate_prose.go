@@ -121,14 +121,8 @@ func warnProse(s *site) error {
 			}
 		}
 	}
-	for _, e := range s.explainers {
-		check(e.File, e.Body)
-	}
-	for _, b := range s.briefs {
-		check(b.File, b.Body)
-	}
-	for _, b := range s.bulletins {
-		check(b.File, b.Body)
+	for _, p := range s.allPieces() {
+		check(p.file, p.body)
 	}
 	return nil
 }

@@ -161,14 +161,8 @@ func (s *site) linkTargetsNotWritten() map[string]bool {
 // file, so a broken link is reported against the file to fix.
 func (s *site) pageSources() map[string]string {
 	sources := map[string]string{}
-	for _, e := range s.explainers {
-		sources[explainerURL(e)] = e.File
-	}
-	for _, b := range s.briefs {
-		sources[briefURL(b)] = b.File
-	}
-	for _, b := range s.bulletins {
-		sources[bulletinURL(b)] = b.File
+	for _, p := range s.allPieces() {
+		sources[p.url] = p.file
 	}
 	for _, p := range s.pages {
 		sources[staticPageURL(p)] = p.File

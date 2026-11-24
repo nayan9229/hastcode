@@ -6,7 +6,6 @@ import (
 	"path"
 	"path/filepath"
 
-	"hastcode.com/site/internal/content"
 	"hastcode.com/site/internal/images"
 	"hastcode.com/site/internal/views"
 )
@@ -69,17 +68,11 @@ type heroRef struct {
 	card            bool
 }
 
-// heroRefsOf lists the given Explainers, Briefs and Bulletins as heroRefs.
-func heroRefsOf(es []*content.Explainer, bs []*content.Brief, us []*content.Bulletin) []heroRef {
-	var refs []heroRef
-	for _, e := range es {
-		refs = append(refs, heroRef{file: e.File, hero: e.Hero, alt: e.HeroAlt, card: e.Hero == ""})
-	}
-	for _, b := range bs {
-		refs = append(refs, heroRef{file: b.File, hero: b.Hero, alt: b.HeroAlt, card: b.Hero == ""})
-	}
-	for _, u := range us {
-		refs = append(refs, heroRef{file: u.File, hero: u.Hero, alt: u.HeroAlt, card: u.Hero == ""})
+// heroRefsOf lists the given Pieces as heroRefs.
+func heroRefsOf(pieces []pieceView) []heroRef {
+	refs := make([]heroRef, len(pieces))
+	for i, p := range pieces {
+		refs[i] = heroRef{file: p.file, hero: p.hero, alt: p.heroAlt, card: p.hero == ""}
 	}
 	return refs
 }
@@ -87,7 +80,7 @@ func heroRefsOf(es []*content.Explainer, bs []*content.Brief, us []*content.Bull
 // publishedHeroRefs are the heroRefs of the pieces that passed every gate
 // so far.
 func (s *site) publishedHeroRefs() []heroRef {
-	return heroRefsOf(s.publishedExplainers(), s.publishedBriefs(), s.publishedBulletins())
+	return heroRefsOf(s.publishedPieces())
 }
 
 // heroView is the encoded hero of a published piece's content file (every
@@ -106,7 +99,7 @@ func (s *site) heroView(file string) views.Hero {
 // already (or, for a Repo Profile, its Fact Pack failed and so did the
 // Profile).
 func validateHeroes(s *site) error {
-	for _, ref := range heroRefsOf(s.explainers, s.briefs, s.bulletins) {
+	for _, ref := range heroRefsOf(s.allPieces()) {
 		if ref.card {
 			continue
 		}
