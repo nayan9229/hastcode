@@ -380,3 +380,10 @@ sources:
     beat: security
     terms: "Read 2026-11-24 at https://github.com/github/advisory-database: 'This project is licensed under the terms of the CC-BY 4.0 open source license', so a Bulletin credits GitHub; the REST API is used under the GitHub Terms of Service (effective 2026-04-27) §H: no abusive or excessive requests, no sharing API tokens to exceed rate limits."
     reason: Advisories reviewed by GitHub's curators, high or critical, for Go, npm, Python, Maven and Rust packages, the languages the site covers (the Author may change the ecosystems); needs GITHUB_TOKEN.
+  - name: Chrome Releases
+    site: https://chromereleases.googleblog.com/
+    feed: https://chromereleases.googleblog.com/feeds/posts/default?redirect=false
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24: the blog's footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here disallows only /search and /share-widget) and keep Google's content and branding Google's: no reuse licence, no logos."
+    reason: Google's own Chrome release notes for every channel; each Stable update lists the security fixes and CVEs a Reader patches (25 posts in 9 days). redirect=false keeps the feed on this HTTPS host instead of a plain-HTTP FeedBurner redirect.
