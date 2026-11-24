@@ -172,8 +172,9 @@ func TestRun_LoadsABulletinSourceAndListsItsLeadsWithTheirBeat(t *testing.T) {
 			bulletins = append(bulletins, l)
 		}
 	}
-	if len(bulletins) != 2 {
-		t.Fatalf("queue lists %d Leads from the Bulletin Source, want both of its items:\n%+v", len(bulletins), bulletins)
+	// Its undated item is never a Bulletin Lead (json_test.go).
+	if len(bulletins) != 1 || bulletins[0].Title != "Example Runtime 4.2.1 fixes a header parsing flaw" {
+		t.Fatalf("queue lists %d Leads from the Bulletin Source, want its one dated item:\n%+v", len(bulletins), bulletins)
 	}
 	state := readState(t, in)
 	for _, l := range bulletins {

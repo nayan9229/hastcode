@@ -108,6 +108,10 @@ type Report struct {
 	Silent []SilentSource
 	// Expired is how many open Leads this run expired (ExpireAfter).
 	Expired int
+	// Undated are the items of bulletin Sources this run saw for the
+	// first time with no date: recorded as Undated, never listed (a
+	// Bulletin Lead needs its document's date), reported once.
+	Undated []Lead
 	// NewByVertical counts New per Vertical, every Vertical in display
 	// order, zeros included, so a starving Vertical shows.
 	NewByVertical []Count
@@ -123,8 +127,8 @@ type Count struct {
 
 // Run validates the Watchlist, fetches every Source in Watchlist order,
 // records each entry not seen before as an open Lead (an entry published
-// before the age cutoff as TooOld: seen, not listed), saves the state and
-// rewrites the queue. A Watchlist error stops the run before any request.
+// before the age cutoff as TooOld, an undated one from a bulletin Source
+// as Undated: seen, not listed), saves the state and rewrites the queue. A Watchlist error stops the run before any request.
 // Requests go one at a time; a Source that fails (network, timeout, a
 // status other than 200 or 304, unparseable) is reported in Report.Failed
 // and the run goes on.
@@ -161,10 +165,18 @@ func (in *Intake) Run(ctx context.Context) (*Report, error) {
 		for _, entry := range fetched.Entries {
 			lead := newLead(src, entry, now)
 			old := !entry.Published.IsZero() && entry.Published.Before(cutoff)
-			if prev, seen := st.Leads[lead.ID]; seen && (prev.Decision != TooOld || old) {
-				continue // listed before, or still too old
+			undated := entry.Published.IsZero() && src.Kind == bulletinKind
+			if prev, seen := st.Leads[lead.ID]; seen &&
+				!(prev.Decision == TooOld && !old) && !(prev.Decision == Undated && !undated) {
+				continue // listed before, or still too old or undated
 			}
-			if old {
+			switch {
+			case undated: // never a Bulletin Lead; reported once
+				lead.Decision = Undated
+				st.Leads[lead.ID] = lead
+				report.Undated = append(report.Undated, lead)
+				continue
+			case old:
 				lead.Decision = TooOld // seen, never listed
 				st.Leads[lead.ID] = lead
 				continue

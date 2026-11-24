@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -135,6 +136,84 @@ func TestRun_ListsEveryKEVEntryAsABulletinLead(t *testing.T) {
 	}
 	if ua := reqs[0].UserAgent(); ua != intake.UserAgent {
 		t.Errorf("KEV request User-Agent = %q, want Intake's %q", ua, intake.UserAgent)
+	}
+}
+
+// The 72-hour rule needs the document's date (spec story 44): an undated
+// item of a bulletin Source is never a Lead, and the run that first sees
+// it says so once.
+func TestRun_NeverOffersAnUndatedItemAsABulletinLeadAndReportsItOnce(t *testing.T) {
+	feeds := newFeedServer(t)
+	feeds.handle("/kev.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"title": "CISA Catalog of Known Exploited Vulnerabilities", "catalogVersion": "2026.10.25",
+  "dateReleased": "2026-10-25T18:02:11.0420Z", "count": 2, "vulnerabilities": [
+    {"cveID": "CVE-2026-41234", "vendorProject": "Example Networks", "product": "EdgeGate",
+     "vulnerabilityName": "Example Networks EdgeGate Authentication Bypass Vulnerability", "dateAdded": "2026-10-25",
+     "shortDescription": "…", "requiredAction": "…", "dueDate": "2026-11-15"},
+    {"cveID": "CVE-2026-41300", "vendorProject": "Example Networks", "product": "EdgeGate",
+     "vulnerabilityName": "Example Networks EdgeGate Command Injection Vulnerability", "dateAdded": "",
+     "shortDescription": "…", "requiredAction": "…", "dueDate": "2026-11-15"}]}`))
+	})
+	in, gh := newIntakeWithGitHub(t, writeWatchlist(t, feeds, "sources:\n"+kevSource+advisorySource))
+	gh.setAdvisories([]byte(`[
+  {"ghsa_id": "GHSA-q9m2-5cxw-7hrv", "html_url": "https://github.com/advisories/GHSA-q9m2-5cxw-7hrv",
+   "summary": "example-session fixation after login", "type": "reviewed", "severity": "high",
+   "published_at": null, "withdrawn_at": null,
+   "vulnerabilities": [{"package": {"ecosystem": "npm", "name": "example-session"}}]}
+]`))
+	offline(t, in, feeds.srv, gh.srv)
+
+	first := mustRun(t, in)
+
+	if got := titles(readQueue(t, in)); len(got) != 1 || got[0] != "Example Networks EdgeGate Authentication Bypass Vulnerability (CVE-2026-41234)" {
+		t.Errorf("queue lists %q, want only the dated KEV entry", got)
+	}
+	if len(first.New) != 1 {
+		t.Errorf("first run: %d new Leads, want 1 (undated items are not Leads)", len(first.New))
+	}
+	var summary strings.Builder
+	first.WriteSummary(&summary)
+	for _, want := range []string{
+		`undated CISA KEV: "Example Networks EdgeGate Command Injection Vulnerability (CVE-2026-41300)" (https://www.cve.org/CVERecord?id=CVE-2026-41300)`,
+		`undated GitHub Advisory Database: "example-session fixation after login" (https://github.com/advisories/GHSA-q9m2-5cxw-7hrv)`,
+	} {
+		if !strings.Contains(summary.String(), want+" not listed: a Bulletin Lead needs its document's date\n") {
+			t.Errorf("first run's summary does not report %s:\n%s", want, summary.String())
+		}
+	}
+
+	second := mustRun(t, in)
+
+	summary.Reset()
+	second.WriteSummary(&summary)
+	if strings.Contains(summary.String(), "undated") {
+		t.Errorf("second run reports the undated items again:\n%s", summary.String())
+	}
+	if len(second.New) != 0 {
+		t.Errorf("second run lists %+v, want nothing", second.New)
+	}
+}
+
+// A publisher that adds the missing date gets its item listed then.
+func TestRun_ListsAnUndatedItemOnceItIsDated(t *testing.T) {
+	feeds := newFeedServer(t)
+	kev := func(dateAdded string) []byte {
+		return []byte(`{"title": "CISA Catalog of Known Exploited Vulnerabilities", "vulnerabilities": [
+  {"cveID": "CVE-2026-41300", "vendorProject": "Example Networks", "product": "EdgeGate",
+   "vulnerabilityName": "Example Networks EdgeGate Command Injection Vulnerability", "dateAdded": "` + dateAdded + `"}]}`)
+	}
+	feeds.setBody("/kev.json", kev(""))
+	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+kevSource))
+	offline(t, in, feeds.srv)
+	if r := mustRun(t, in); len(r.New) != 0 || len(r.Undated) != 1 {
+		t.Fatalf("first run: %d new, %d undated; want the undated entry reported, not listed", len(r.New), len(r.Undated))
+	}
+	feeds.setBody("/kev.json", kev("2026-10-26"))
+
+	report := mustRun(t, in)
+
+	if len(report.New) != 1 || report.New[0].Title != "Example Networks EdgeGate Command Injection Vulnerability (CVE-2026-41300)" {
+		t.Errorf("run after the date was added lists %+v, want the now dated entry", report.New)
 	}
 }
 
