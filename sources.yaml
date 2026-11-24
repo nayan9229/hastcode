@@ -379,7 +379,7 @@ sources:
     format: cisa-kev
     kind: bulletin
     beat: security
-    terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: 'The KEV database is distributed under the Creative Commons 0 1.0 License', 'You may use this data in any legal manner'; it does not authorize use of the CISA Logo or DHS Seal or imply endorsement, and linked pages keep their own terms."
+    terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: 'The KEV database is distributed under the Creative Commons 0 1.0 License', 'You may use this data in any legal manner'; it does not authorize use of the CISA Logo or DHS Seal or imply endorsement, and linked pages keep their own terms. Each Lead links its CVE record on cve.org: read 2026-11-24, cve.org's Terms of Use (https://www.cve.org/Legal/TermsOfUse; the page is a JavaScript app, so read from its source, src/views/Legal/TermsOfUse.vue in github.com/CVEProject/cve-website, main and dev branches, undated) grant 'a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute' CVE, provided 'you reproduce MITRE's copyright designation and this license in any such copy', and restrict nothing else, linking included: the link stays; a Bulletin restates a record in our own words, and quoting one carries MITRE's copyright designation."
     reason: Vulnerabilities CISA has seen exploited, each with a required action and a due date; every entry is listed (34 added in 30 days).
   - name: GitHub Advisory Database
     site: https://github.com/advisories

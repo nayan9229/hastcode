@@ -1250,7 +1250,9 @@ see "The starting Bulletin Sources" above.)
   filter; the age cutoff alone decides what is listed), keyed on its
   `cveID`, titled `<vulnerabilityName> (<cveID>)`, linked to its CVE
   record `https://www.cve.org/CVERecord?id=<cveID>` (the catalogue has no
-  page per entry; its own page links each entry there), dated by
+  page per entry; its own page links each entry there; cve.org's Terms of
+  Use allow it, and quoting a record carries MITRE's copyright
+  designation: the Source's `terms` note), dated by
   `dateAdded` read as 00:00 UTC (a date with no time; never later than
   CISA's US day, so the 72-hour rule can only err towards refusing). A
   body that is not JSON or has no `vulnerabilities` array fails the Source.
