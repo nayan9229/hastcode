@@ -93,7 +93,7 @@ The calendar day in a Piece's `published`, in its own offset: the day it counts 
 _Avoid_: Publish date (Publish is the tag), release day, live day
 
 **Gap Day**:
-A Publication Day since 2026-10-30 with fewer than two Pieces, live or drafted for it, that a later daily run may fill with Explainers.
+A Publication Day since 2026-10-30 with fewer than two Explainers and Briefs, live or drafted for it, that a later daily run may fill with Explainers. A Bulletin on that day does not count: it fills no Explainer slot.
 _Avoid_: Missed day, empty day, hole
 
 **Target**:

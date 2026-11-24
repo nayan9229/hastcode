@@ -191,8 +191,15 @@ you run it; an agent never does.
 `make release DRY=1` shows what it would do.
 
 It refuses, before changing anything, when a day would end up with more
-than two pieces live. Then release fewer with `FILES=`, or delete a stale
-draft (`git rm`).
+than two Explainers and Briefs live, or more than one Bulletin. The
+message names the day and the files. Then release fewer with `FILES=`, or
+delete a stale draft (`git rm`). A Bulletin has its own slot: it never
+takes the place of an Explainer or Brief.
+
+While Bulletins are switched off (`bulletins_enabled: false` in
+`site.yaml`), `make release` never releases a Bulletin. It leaves every
+Bulletin draft as a draft, says so, and releases the rest. If you name a
+Bulletin in `FILES=`, it refuses; take it out of `FILES=`.
 
 `scripts/publish.sh vl` first sends the same commit to the QA copy
 (https://qa.hastcode.com/) if you want to look before going live.
@@ -206,7 +213,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | Error says | Meaning | Fix |
 |---|---|---|
 | `unverified` | A non-draft piece has no `verified:` line, or the date is before `published`, or in the future | Add or fix `verified:` |
-| `publish-pace` | More than 2 pieces share one `published` day | Put `draft: true` back on the extras, or give them another day |
+| `publish-pace` | More than 2 Explainers and Briefs, or more than 1 Bulletin, share one `published` day | Put `draft: true` back on the extras, or give an Explainer another day |
 | `html-size` | Page too big (limit about 51 KB) | Cut words or a diagram |
 | `broken-link` | A link in the piece is dead | Fix or remove it |
 | `brief-length` | Brief over 250 words | Cut words |
@@ -239,12 +246,14 @@ Code, tables, quotes in `>` boxes and link addresses are never checked.
 ### Missed a day? `make daily` fills it
 
 If you skip a morning, the next `make daily` looks back up to 3 days
-(counted from today in India) for days with fewer than two pieces (a
-**Gap Day**) and drafts Explainers for them, oldest day first, two per
+(counted from today in India) for days with fewer than two Explainers and
+Briefs (a **Gap Day**; a Bulletin on that day does not count) and drafts
+Explainers for them, oldest day first, two per
 day, up to 6 drafts in one run. Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
-get Briefs: a Brief is news and goes stale. (ADR-0012)
+get Briefs or Bulletins: they go stale, so they are never moved to a past
+day. (ADR-0012, ADR-0015)
 
 ### Phase 0: log your minutes for 14 days
 
@@ -348,9 +357,11 @@ not run them).
 
 ## 7. Rules to remember
 
-- Two pieces a day, counted by `published` day. The build enforces it.
-  The day is read in the piece's own time: a draft ending in `+05:30`
-  counts for its India day. Drafts are dated in India time.
+- Two pieces a day (Explainers and Briefs), counted by `published` day,
+  plus at most one Bulletin once Bulletins are on. The build and
+  `make release` enforce both. The day is read in the piece's own time:
+  a draft ending in `+05:30` counts for its India day. Drafts are dated
+  in India time.
 - `verified` is yours alone (`make release` writes it when you run it).
   Same day as `published` or later, never before, never in the future.
 - A Brief must be published within 72 hours of its Lead's date. A Brief

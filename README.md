@@ -138,14 +138,16 @@ Repo Profiles that predate the rule), are outside it. A value that is not
 a `YYYY-MM-DD` date fails with rule `frontmatter`
 (`step_validate_verified.go`).
 
-**The publish-pace gate (ADR-0010).** At most two non-draft Pieces,
-Explainers and Briefs together, may share a `published` day (read in its
-own offset: a draft dated `2026-11-24T00:24:04+05:30` counts against 24
-November, though it is still 23 November in UTC). Bulletins are not counted
-(ADR-0015 gives them their own cap of one a day, not yet enforced by this
-gate). A production build fails (rule `publish-pace`, one site-wide
-error per day over the cap, naming the day and every file) on any such day
-from 2026-10-30; a Preview warns. Days before 2026-10-30 are exempt. The
+**The publish-pace gate (ADR-0010, ADR-0015).** Each Publication Day
+(`published`'s calendar day, read in its own offset: a draft dated
+`2026-11-24T00:24:04+05:30` counts against 24 November, though it is still
+23 November in UTC) has two caps, counted apart: at most two non-draft
+Explainers and Briefs together, and at most one non-draft Bulletin on top
+of them. A Bulletin never fills or frees an Explainer's slot. A production
+build fails (rule `publish-pace`, one site-wide error per day and cap,
+"3 Explainers and Briefs are published on …" or "2 Bulletins are
+published on …", naming the day and every file) on any such day from
+2026-10-30; a Preview warns. Days before 2026-10-30 are exempt. The
 build has no scheduling, so a backlog waits as drafts: the Author verifies
 and runs `make release`, which keeps each draft's Publication Day (a Gap
 Day `make daily` assigned, ADR-0012) and sets `verified` to the real day
@@ -305,7 +307,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `api/subscribe.go` | Vercel Go function entry (package `handler`, `func Handler`). Wiring only. No other `.go` files here: each becomes a function. |
 | `cmd/subscribe/` | Local run of the subscribe function plus the built site, behind the built `config.json` routes. |
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
-| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012): `GapDays`, `Redate`, `NewPlan`/`Apply` (edits frontmatter lines in place through `content.SplitFrontmatter`; cap constants mirror the builder's). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`); the script runs it, then the production build, then commits. See "Intake". |
+| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`), `ReadSwitch` (site.yaml's `bulletins_enabled`, as `Bulletins`), `NewPlan`/`Apply` (two caps, `MaxPerDay` and `MaxBulletinsPerDay`; `Plan.Held` lists the Bulletins left as drafts while the switch is off; edits frontmatter lines in place through `content.SplitFrontmatter`; cap constants mirror the builder's). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-site`); the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
 | `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical then Briefs). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
@@ -416,8 +418,11 @@ the breadcrumb Home > the Bulletin, the title card when it names no `hero`
 (eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a Piece for the
 site-wide rules: `duplicate-slug`, `broken-link`, `ai-note` ("this
 bulletin" and "our bulletins" count as the site's own work), `unverified`,
-`author-placeholder` and the hero rules. Not yet: the shape rules
-(length, sections, one source, Lead age, beat), the Bulletin pace bucket,
+`author-placeholder` and the hero rules, and it has its own `publish-pace`
+cap of one a day ("The publish-pace gate") and its own place in `make
+release` (refused while the switch is off, never re-dated to a Gap Day;
+"The daily rhythm"). Not yet: the shape rules
+(length, sections, one source, Lead age, beat),
 the Bulletins index, menu link, feed, sitemaps and `make lead
 KIND=bulletin` (later tickets in `.scratch/hastcode-bulletins/`). Writing
 one: `docs/editorial/bulletin-template.md` and
@@ -432,7 +437,10 @@ lawyer's written answer and Phase 0, ADR-0015). While false, a
 cannot bypass the switch, and production drops draft Bulletins like any
 draft, so nothing links to Bulletins and no menu shows them. Previews
 render draft Bulletins either way and only warn (`bulletins-off`) on a
-non-draft one. While true, a verified non-draft Bulletin publishes. No
+non-draft one. `make release` reads the same switch (`release.ReadSwitch`,
+through `builder.LoadConfig`): while false it releases no Bulletin, and
+today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
+daily`) is 0. While true, a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`, with the template and guide).
 
@@ -671,8 +679,10 @@ Everything must work without JS.
 
 **Tests.** These seams are tested, and only these (spec "Testing
 Decisions", plus the Release seam of ADR-0012: `internal/release`'s
-`GapDays`, `Redate`, `NewPlan` and `Apply` on a temp content tree,
-package `release_test`, helpers `piece` and `clock`, and the Crawl-check
+`GapDays`, `Redate`, `BulletinAllowance`, `ReadSwitch`, `NewPlan` and
+`Apply` on a temp content tree, package `release_test`, helpers `piece`
+(Explainer, Brief or Bulletin by path), `clock` and `snapshot` (every file
+with its contents and modification time, to show a query wrote nothing), and the Crawl-check
 seam: `internal/crawlcheck`'s `Checker.Run` against local stand-ins of
 the three addresses, package `crawlcheck_test`, helpers `newStandIn`,
 `run`, `requireFailed` in `helpers_test.go` and `recordingTransport` in
@@ -1123,14 +1133,27 @@ the average say "incomplete"; nothing is guessed
 (`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only; `BRIEFS=all` takes every
 qualifying Brief. Run logs, each session's JSON and the run's Claude cost are
 under `.intake/daily/<run>/`. **Gap Days (ADR-0012):** a Publication Day in
-the last `LOOKBACK` (3) days with fewer than two Pieces, live or drafted,
-is filled with Explainers (never Briefs), oldest day first, two a day,
+the last `LOOKBACK` (3) days with fewer than two Explainers and Briefs,
+live or drafted (Bulletins are not counted: a day with one is still a Gap
+Day), is filled with Explainers (never Briefs or Bulletins), oldest day first, two a day,
 within `TOTAL` (6) drafts a run; such a draft's `published` is that day at
-the pick's clock time (`cmd/release -gaps`, `internal/release.GapDays`)
-and the check list says which day it fills. The Author then verifies and
+the pick's clock time (`cmd/release -gaps`, `internal/release.GapDays`;
+`cmd/release -redate` refuses a Brief or a Bulletin)
+and the check list says which day it fills. **Today's Bulletin
+allowance** (spec "Daily allowance", read-only, for `make daily`):
+`go run ./cmd/release -content content -site site.yaml -bulletin-allowance`
+(optional `-now` RFC 3339, read in India time) prints one line, `0` or
+`1`: 0 while `bulletins_enabled` is false or when today (the India day)
+already has a Bulletin, live or drafted, else 1
+(`internal/release.BulletinAllowance`); when 0 it says why on stderr. It
+never writes. The Author then verifies and
 runs **`make release`** (`scripts/release.sh`, `cmd/release`,
-`internal/release`): every draft, or `FILES="…"`; it refuses when a
-Publication Day would exceed two Pieces live plus released, else per Piece
+`internal/release`): every draft, or `FILES="…"`; it refuses, naming the
+files, when a Publication Day would exceed two Explainers and Briefs, or
+one Bulletin, live plus released (ADR-0010, ADR-0015); while
+`bulletins_enabled` is false it releases no Bulletin (a release of every
+draft leaves them as drafts and says so; one named in `FILES=` is
+refused); else per Piece
 removes `draft: true`, sets `verified` to today in the Piece's own offset,
 sets `reviewed` to now in that offset on an Explainer (so a `+05:30`
 draft gets the India day and a `+05:30` `reviewed`, an older `Z` one the
@@ -1140,7 +1163,8 @@ production build and commits "Release <day>: …, verified by the Author"
 `DRY=1` prints the plan. Then `git push origin main` and
 `scripts/publish.sh cf`. An agent never runs `make release` (CLAUDE.md). A
 production build fails (rule `publish-pace`) on any day from 2026-10-30
-with more than two non-draft Pieces (ADR-0010). By hand, the same steps are `make intake`,
+with more than two non-draft Explainers and Briefs, or more than one
+non-draft Bulletin (ADR-0010, ADR-0015). By hand, the same steps are `make intake`,
 `make lead` and `make lead-dismiss`; what is left open expires after 7 days. **The
 planned pace** is 5 Explainers a week (2 Case Studies, 2 Concepts, 1
 Comparison) and 5 Briefs a week, with every Vertical getting a new
