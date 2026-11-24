@@ -473,12 +473,13 @@ each morning, leave Bulletins off and write that in ticket 13.
    owner's name on the About page"). With Bulletins on, `make build`
    stops while it is blank.
 2. Open `site.yaml` and change `bulletins_enabled: false` to
-   `bulletins_enabled: true`. Save.
-3. One test still expects the switch off, so `make test` (and the test
-   run on GitHub) would fail. Open Claude Code in the repo and say: "I turned Bulletins
-   on in site.yaml (ticket 13). Change the test that expects
-   `bulletins_enabled: false`, run `make test`, and commit both files."
-4. Check that `make daily` may now draft one (read-only). The last line
+   `bulletins_enabled: true`. Save, and commit it:
+
+   ```sh
+   git commit -m "Turn Bulletins on (ticket 13)" site.yaml
+   ```
+
+3. Check that `make daily` may now draft one (read-only). The last line
    should be `1`:
 
    ```sh
@@ -487,8 +488,8 @@ each morning, leave Bulletins off and write that in ticket 13.
 
    `0` with `bulletins_enabled is false` under it: step 2 did not save.
    `0` with `already has one`: today has a Bulletin already; that is fine.
-5. Push: `git push origin main`.
-6. For the weekly check, add three URL channels in AdSense (Reports, the
+4. Push: `git push origin main`.
+5. For the weekly check, add three URL channels in AdSense (Reports, the
    Settings icon, URL channels, Add channel; one address per line):
    "Bulletins" with `hastcode.com/bulletins`, "Briefs" with
    `hastcode.com/briefs`, and "Explainers" with the six Verticals

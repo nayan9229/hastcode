@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -123,31 +122,10 @@ func TestOwner_TheSitesOwnPagesLinkTheSectionAndDescribeBulletins(t *testing.T) 
 	}
 }
 
-// Only the Author knows the owner's name: site.yaml carries the key, with
-// a comment saying what to enter. The name itself is never asserted, so
-// filling it in keeps the tests passing.
-func TestOwner_SiteYAMLAsksTheAuthorForTheAdSenseAccountHoldersName(t *testing.T) {
-	path := filepath.Join(buildtest.RepoRoot(), "site.yaml")
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	lines := strings.Split(string(data), "\n")
-	key := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "owner_name:") })
-	if key < 0 {
-		t.Fatal("site.yaml has no owner_name line")
-	}
-	var comment []string
-	for i := key - 1; i >= 0 && strings.HasPrefix(lines[i], "#"); i-- {
-		comment = append([]string{strings.TrimSpace(strings.TrimPrefix(lines[i], "#"))}, comment...)
-	}
-	if got := strings.Join(comment, " "); !strings.Contains(got, "AdSense account holder") {
-		t.Errorf("the comment above owner_name = %q, want it to tell the Author to enter the AdSense account holder's name", got)
-	}
-	if _, err := builder.LoadConfig(path); err != nil {
-		t.Errorf("site.yaml does not load: %v", err)
-	}
-
+// owner_name parses from site.yaml. What the repository's site.yaml says
+// about it (the comment asking for the AdSense account holder's name) is
+// scripts/daily/docs_test.go's; the name itself is never asserted.
+func TestOwner_OwnerNameLoadsFromSiteYAML(t *testing.T) {
 	tmp := filepath.Join(t.TempDir(), "site.yaml")
 	if err := os.WriteFile(tmp, []byte("site_url: https://hastcode.test\nverticals: [{slug: a, name: A, order: 1}]\nowner_name: Kim Fixture\n"), 0o644); err != nil {
 		t.Fatal(err)

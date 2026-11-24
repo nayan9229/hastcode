@@ -475,7 +475,8 @@ today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
 daily`) is 0, so `make daily` drafts none. While true, `make daily` drafts
 at most one a day and a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
-`builder/bulletin_test.go`, with the template and guide, and for the
+`builder/bulletin_test.go`; the template and guide in
+`scripts/daily/docs_test.go`; and for the
 feeds, `llms.txt` and `sitemap.md` in `builder/bulletins_section_test.go`).
 The Author's steps (the lawyer's written answer, the end of Phase 0,
 `owner_name`, turning the switch on, a Bulletin day, why `make release`
@@ -804,7 +805,12 @@ runbook's commands (`runbook_test.go`: every `make` target, `go run
 ./cmd/…` flag and `scripts/` file `docs/author-runbook.md` names exists as
 written, checked with `make -n`, which prints a recipe and runs nothing,
 the command's `-h` and the file on disk; its Bulletins section gives its
-commands, and README links that section),
+commands, and README links that section), and the Bulletins docs
+(`docs_test.go`: the Bulletin guide and README list every `bulletin-*`
+rule, the template and guide never say "News", site.yaml carries the
+`bulletins_enabled` key, whatever its value, and asks for the AdSense
+account holder's name above `owner_name`; tests that read docs rather
+than build output live here, not in the Build seam),
 package `daily`, helpers `writeQueue`, `writeQueueIn` (several days' queues
 in one root), `writeRunQueue` (any fixture run), `writeBulletinQueue` and
 `entry` in `report_test.go`, `fillMinutes`, `runMinutes`

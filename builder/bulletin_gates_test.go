@@ -1,8 +1,6 @@
 package builder_test
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -53,38 +51,6 @@ func requireBulletinPasses(t *testing.T, b buildtest.Bulletin, rule string) {
 	if len(res.Errors) != 0 || !buildtest.Exists(out, bulletinURL) {
 		t.Fatalf("page %s was not written:\n%s", bulletinURL, res)
 	}
-}
-
-// bulletinRules are the Bulletin's shape rules, as the build reports them.
-var bulletinRules = []string{
-	"bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age",
-	"bulletin-beat", "bulletin-keys", "bulletin-explainer-link",
-}
-
-func TestBulletinGate_TheGuideAndTheREADMEListEveryRule(t *testing.T) {
-	guide := readRepoFile(t, bulletinGuide)
-	_, checks, ok := strings.Cut(guide, "## What the build checks")
-	if !ok {
-		t.Fatalf("%s has no \"What the build checks\" section", bulletinGuide)
-	}
-	readme := readRepoFile(t, "README.md")
-	for _, rule := range bulletinRules {
-		if !strings.Contains(checks, "`"+rule+"`") {
-			t.Errorf("%s \"What the build checks\" does not list `%s`", bulletinGuide, rule)
-		}
-		if !strings.Contains(readme, "`"+rule+"`") {
-			t.Errorf("README.md does not list `%s`", rule)
-		}
-	}
-}
-
-func readRepoFile(t *testing.T, rel string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join(buildtest.RepoRoot(), filepath.FromSlash(rel)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
 }
 
 // validBulletinWords is the word count of ValidBulletinBody, headings
