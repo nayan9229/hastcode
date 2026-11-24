@@ -394,3 +394,19 @@ sources:
     beat: cloud-and-developer-tools
     terms: "Read 2026-11-24: the page's footer ('© 2026 GitHub, Inc.') links the GitHub Terms of Service (effective 2026-04-27), whose Acceptable Use Policies §7 allow scraping ('extracting information from our Service via an automated process, such as a bot or webcrawler') only for research or archives; the page itself offers this RSS feed ('Copy RSS feed URL'), the only thing Intake reads, and robots.txt disallows nothing. No reuse licence."
     reason: GitHub's own record of product changes, deprecations and security features developers act on, several a day.
+  # The one AI-platform changelog, chosen from research §2.2's AI rows:
+  # the Google DeepMind blog announces Gemini models and APIs as they
+  # become available (14 posts in 30 days, all dated, ETag) under terms
+  # that bar only robots.txt-violating automation. Not OpenAI News (about
+  # 100 posts a month, mostly company news; its Terms of Use, effective
+  # 2026-01-01 and covering its websites, forbid "Automatically or
+  # programmatically extract data"), Anthropic (no feed), the Hugging
+  # Face blog (mostly community and library tutorials) or the NVIDIA
+  # Newsroom (corporate press releases, out of ADR-0015's scope).
+  - name: Google DeepMind blog
+    site: https://deepmind.google/blog/
+    feed: https://deepmind.google/blog/rss.xml
+    kind: bulletin
+    beat: ai-platforms
+    terms: "Read 2026-11-24: the footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here: Allow /) and keep Google's content and branding Google's: no reuse licence, no logos."
+    reason: Google's first-party announcements of Gemini models and APIs a Reader can adopt or must migrate to, about three a week; its research posts are dismissed.
