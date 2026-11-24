@@ -182,12 +182,10 @@ func checkBulletinExplainerLinks(s *site, b *content.Bulletin) {
 	}
 }
 
-// maxLeadAge is how long before `published` a Bulletin's Lead may be
-// dated: a Bulletin expires, it is never backfilled (ADR-0015).
-const maxLeadAge = 72 * time.Hour
-
 // checkBulletinLeadAge: lead_published is set, not after published, and
-// at most maxLeadAge before it, each read in its own offset.
+// at most content.MaxLeadAge before it, each read in its own offset: a
+// Bulletin expires, it is never backfilled (ADR-0015). make release checks
+// the same age against its own clock.
 func checkBulletinLeadAge(s *site, b *content.Bulletin) {
 	if b.LeadPublished.IsZero() {
 		failBulletin(s, b, ruleBulletinLeadAge, "missing lead_published: the date of the document the Bulletin reports, RFC 3339 with an offset")
@@ -197,8 +195,8 @@ func checkBulletinLeadAge(s *site, b *content.Bulletin) {
 	switch {
 	case age < 0:
 		failBulletin(s, b, ruleBulletinLeadAge, "lead_published %s is after published %s; a Bulletin is published after the document it reports", b.LeadPublished.Format(time.RFC3339), b.Published.Format(time.RFC3339))
-	case age > maxLeadAge:
-		failBulletin(s, b, ruleBulletinLeadAge, "lead_published is %s before published; a Bulletin is published at most %d hours after its Lead, or not at all", hoursText(age), int(maxLeadAge.Hours()))
+	case age > content.MaxLeadAge:
+		failBulletin(s, b, ruleBulletinLeadAge, "lead_published is %s before published; a Bulletin is published at most %d hours after its Lead, or not at all", hoursText(age), int(content.MaxLeadAge.Hours()))
 	}
 }
 

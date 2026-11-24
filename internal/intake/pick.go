@@ -21,14 +21,15 @@ const DefaultTemplates = "docs/editorial"
 
 // BriefMaxAge is how old a Lead may be, by its date (published, else first
 // seen) against the pick clock, and still be picked as a Brief: 3 days
-// (docs/editorial/brief-writing-guide.md, "A fresh Lead").
-const BriefMaxAge = 72 * time.Hour
+// (docs/editorial/brief-writing-guide.md, "A fresh Lead"), content.MaxLeadAge.
+const BriefMaxAge = content.MaxLeadAge
 
 // BulletinMaxAge is how old a Lead may be, by its publication date against
 // the pick clock, and still be picked as a Bulletin: 3 days, the window
 // between the document and the Bulletin's `published` (ADR-0015,
-// docs/editorial/bulletin-writing-guide.md, "A fresh Lead").
-const BulletinMaxAge = 72 * time.Hour
+// docs/editorial/bulletin-writing-guide.md, "A fresh Lead"),
+// content.MaxLeadAge, the age the build and make release check again.
+const BulletinMaxAge = content.MaxLeadAge
 
 // PickOptions override what a pick copies from the Lead's Source.
 type PickOptions struct {

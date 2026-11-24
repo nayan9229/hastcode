@@ -72,6 +72,9 @@ sys.exit(0 if isinstance(d.get("structured_output"),dict) else 1)' "$1"
 
 DRAFT_SCHEMA='{"type":"object","properties":{"status":{"type":"string","enum":["drafted","not-viable"]},"title":{"type":"string"},"reason":{"type":"string"},"words":{"type":"number"},"page_bytes":{"type":"number"},"author_checks":{"type":"array","items":{"type":"string"}},"build":{"type":"string"}},"required":["status","title","reason","build"]}'
 CHECK_SCHEMA='{"type":"object","properties":{"claims_checked":{"type":"number"},"fixed":{"type":"array","items":{"type":"string"}},"removed":{"type":"array","items":{"type":"string"}},"unconfirmed":{"type":"array","items":{"type":"string"}},"page_bytes":{"type":"number"},"build":{"type":"string"}},"required":["claims_checked","fixed","removed","unconfirmed","build"]}'
+# The beat enum is a copy of content.BulletinBeats (internal/content/bulletin.go),
+# the Go source of truth the build checks a Bulletin's beat tag against:
+# change them together.
 SELECT_SCHEMA='{"type":"object","properties":{"picks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"kind":{"type":"string","enum":["brief","bulletin","case-study","concept","comparison"]},"vertical":{"type":"string"},"beat":{"type":"string","enum":["security","cloud-and-developer-tools","os-browsers-and-runtimes","ai-platforms","standards-and-regulation"]},"slug":{"type":"string"},"explainers":{"type":"array","items":{"type":"string"}},"angle":{"type":"string"}},"required":["id","kind","slug","angle"]}},"skipped":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"reason":{"type":"string"}},"required":["id","reason"]}}},"required":["picks","skipped"]}'
 
 # __piece <run dir> <n>: draft then fact-check pick n (called in parallel).
@@ -85,7 +88,8 @@ print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/pic
     brief) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md"
            limits="BRIEF LIMITS: 250 words at most; sections exactly What happened and Why it matters; link every Explainer in explainers: ($explainers) in Why it matters, and no other Explainer." ;;
     # No Bulletin is published yet: the Briefs show the length and tone,
-    # the Bulletin template the structure (ADR-0015).
+    # the Bulletin template the structure (ADR-0015). The 72 hours below
+    # copy content.MaxLeadAge (internal/content/pace.go): change them together.
     bulletin) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md (Briefs: match their length and tone; take the structure from docs/editorial/bulletin-template.md)"
            limits="BULLETIN LIMITS: 250 words at most, headings included; exactly three sections, in order: What changed, Who is affected and what to do, Why it matters, with nothing before What changed; one source_url, one absolute http(s) URL: the Lead's first-party document, kept as given; the beat tag stays first in tags, then one to three lower-case tags, none of them another beat; keep published and lead_published as given (the document is at most 72 hours old when published); no author, vertical, kind or reviewed; link an Explainer only by its path (/<vertical>/<slug>/) and list its slug in explainers:; Why it matters is our own analysis, never the document restated." ;;
     case-study) examples="content/explainers/infrastructure-cloud/netflix-single-tenant-titus.md and content/explainers/ai-ml-systems/meta-thin-orchestrator.md"; limits="$SIZE_LIMIT" ;;
@@ -118,6 +122,9 @@ BRIEFS="${BRIEFS:-2}"; PARALLEL="${PARALLEL:-4}"; DRY="${DRY:-}"; LOOKBACK="${LO
 # backlog rule holds or EXPLAINERS is forced.
 # today_explainers is today's own quota; briefs_reserved what TOTAL keeps
 # for Briefs before Gap Days get the rest.
+# Both 2s are a copy of content.MaxExplainersAndBriefsPerDay
+# (internal/content/pace.go), the Go source of truth for the cap the build
+# and make release enforce: change them together.
 gaps=""; today_explainers=2; briefs_reserved=2
 [ "$BRIEFS" = all ] || [ "$BRIEFS" -ge "$briefs_reserved" ] || briefs_reserved=$BRIEFS
 if [ -z "${EXPLAINERS:-}" ]; then

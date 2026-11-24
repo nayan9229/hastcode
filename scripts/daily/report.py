@@ -75,6 +75,9 @@ try:
 except Exception:
     LEADS = {}
 INDIA = datetime.timezone(datetime.timedelta(hours=5, minutes=30), "IST")
+# A copy of content.MaxLeadAge (internal/content/pace.go), the Go source of
+# truth make release refuses an expired Bulletin by: change them together.
+MAX_LEAD_AGE_HOURS = 72
 
 def bulletin(p):
     """A Bulletin's deadline, Source and beat (ADR-0015): it is Published
@@ -83,7 +86,7 @@ def bulletin(p):
     when = "72 hours after its `lead_published`"
     if lead.get("date"):
         date = datetime.datetime.fromisoformat(lead["date"].replace("Z", "+00:00"))
-        when = "by " + (date + datetime.timedelta(hours=72)).astimezone(INDIA).strftime("%Y-%m-%d %H:%M IST")
+        when = "by " + (date + datetime.timedelta(hours=MAX_LEAD_AGE_HOURS)).astimezone(INDIA).strftime("%Y-%m-%d %H:%M IST")
     return [f"**Publish within 72 hours of the Lead's date**, {when} (`lead_published` plus 72 hours). "
             "A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.", "",
             f"Source: {lead.get('link') or 'its `source_url`'} · beat `{p.get('beat') or lead.get('beat') or '?'}`", ""]

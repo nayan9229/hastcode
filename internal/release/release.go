@@ -23,20 +23,6 @@ import (
 	"hastcode.com/site/internal/content"
 )
 
-// MaxPerDay is the Publish cap (ADR-0010), Explainers and Briefs together.
-// The build enforces the same number as builder.maxPublishedPerDay
-// (step_validate_publish_pace.go); change both together.
-const MaxPerDay = 2
-
-// MaxBulletinsPerDay is the cap on Bulletins (ADR-0015), counted apart from
-// and on top of MaxPerDay: a Bulletin never fills an Explainer's slot. The
-// build's builder.maxBulletinsPerDay; change both together.
-const MaxBulletinsPerDay = 1
-
-// CapStart is the first Publication Day the cap applies to (ADR-0010), the
-// build's builder.paceStart; change both together.
-var CapStart = time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC)
-
 // Piece is one content file's release-relevant frontmatter.
 type Piece struct {
 	Path      string // relative to the content directory, slash-separated
@@ -59,8 +45,8 @@ type bucket struct {
 }
 
 var (
-	explainersAndBriefs = bucket{"Explainers and Briefs", MaxPerDay, "ADR-0010"}
-	bulletins           = bucket{"Bulletins", MaxBulletinsPerDay, "ADR-0015"}
+	explainersAndBriefs = bucket{"Explainers and Briefs", content.MaxExplainersAndBriefsPerDay, "ADR-0010"}
+	bulletins           = bucket{"Bulletins", content.MaxBulletinsPerDay, "ADR-0015"}
 )
 
 // bucket is the daily cap the Piece counts against.
@@ -78,7 +64,7 @@ type Gap struct {
 }
 
 // GapDays lists the Gap Days inside the look-back: the lookBack days before
-// now's own calendar day (never today, never before CapStart), oldest
+// now's own calendar day (never today, never before content.CapStart), oldest
 // first, each with the Explainers and Briefs, live or draft, that already
 // carry it counted against the cap (a Bulletin fills no Explainer slot,
 // ADR-0015, so it is not counted). now's day is read in now's own location;
@@ -100,11 +86,11 @@ func GapDays(contentDir string, now time.Time, lookBack int) ([]Gap, error) {
 	var gaps []Gap
 	for i := lookBack; i >= 1; i-- {
 		day := today.AddDate(0, 0, -i)
-		if day.Before(CapStart) {
+		if day.Before(content.CapStart) {
 			continue
 		}
 		key := day.Format(time.DateOnly)
-		if slots := MaxPerDay - count[key]; slots > 0 {
+		if slots := content.MaxExplainersAndBriefsPerDay - count[key]; slots > 0 {
 			gaps = append(gaps, Gap{Day: key, Slots: slots})
 		}
 	}
@@ -113,7 +99,7 @@ func GapDays(contentDir string, now time.Time, lookBack int) ([]Gap, error) {
 
 // BulletinAllowance is how many Bulletins make daily may draft today
 // (spec "Daily allowance"): 0 while bulletinsSwitch is off, else
-// MaxBulletinsPerDay less the Bulletins, live or drafted, that already
+// content.MaxBulletinsPerDay less the Bulletins, live or drafted, that already
 // carry today, never below 0. Today is now's calendar day in now's own
 // location (cmd/release passes the India clock). A Bulletin is never
 // drafted for a Gap Day, so only today counts. It reads and never writes.
@@ -126,7 +112,7 @@ func BulletinAllowance(contentDir string, now time.Time, bulletinsSwitch Bulleti
 		return 0, err
 	}
 	today := now.Format(time.DateOnly)
-	allowance := MaxBulletinsPerDay
+	allowance := content.MaxBulletinsPerDay
 	for _, p := range pieces {
 		if p.Bulletin && p.Day() == today {
 			allowance--
@@ -301,8 +287,9 @@ func ReadSwitch(siteConfig string) (Bulletins, error) {
 // off it releases no Bulletin: a release of every draft holds them back
 // (Plan.Held) and releases the rest, and a Bulletin named in files is
 // refused. It refuses, naming the files, when a Publication Day since
-// CapStart would hold more than MaxPerDay Explainers and Briefs, or more
-// than MaxBulletinsPerDay Bulletins, live plus released.
+// content.CapStart would hold more Explainers and Briefs, or more
+// Bulletins, live plus released, than its cap (content's
+// MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay).
 func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch Bulletins) (*Plan, error) {
 	pieces, err := load(contentDir)
 	if err != nil {
@@ -365,7 +352,7 @@ func paths(pieces []Piece) string {
 	return strings.Join(s, ", ")
 }
 
-// overCap names each Publication Day since CapStart that releases would
+// overCap names each Publication Day since content.CapStart that releases would
 // take over a cap, per bucket, with the files releasing and already live,
 // sorted by day.
 func overCap(pieces, releases []Piece) []string {
@@ -387,7 +374,7 @@ func overCap(pieces, releases []Piece) []string {
 	var over []string
 	for k, files := range releasing {
 		n := len(live[k]) + len(files)
-		if n <= k.b.cap || dayBefore(k.day, CapStart) {
+		if n <= k.b.cap || dayBefore(k.day, content.CapStart) {
 			continue
 		}
 		s := fmt.Sprintf("%s would hold %d %s, over the cap of %d a day (%s): releasing %s", k.day, n, k.b.noun, k.b.cap, k.b.adr, strings.Join(files, ", "))

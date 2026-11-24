@@ -4,6 +4,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"hastcode.com/site/internal/content"
 )
 
 func init() {
@@ -11,25 +13,14 @@ func init() {
 }
 
 // rulePublishPace: a Publication Day holds more non-draft Pieces than its
-// cap: more than maxPublishedPerDay Explainers and Briefs together
-// (ADR-0010), or more than maxBulletinsPerDay Bulletins (ADR-0015). The two
+// cap: more than content.MaxExplainersAndBriefsPerDay Explainers and Briefs
+// together (ADR-0010), or more than content.MaxBulletinsPerDay Bulletins
+// (ADR-0015), from content.CapStart on. The two
 // buckets are counted apart, so a Bulletin never fills an Explainer's
 // slot. Google's scaled-content policy applies from the first page, so the
 // site grows at a steady pace, never in bursts. An error in production, a
 // warning in preview (a Preview may show a whole backlog of drafts).
 const rulePublishPace = "publish-pace"
-
-// maxPublishedPerDay is the daily Publish cap, Explainers and Briefs
-// together. internal/release.MaxPerDay mirrors it; change both together.
-const maxPublishedPerDay = 2
-
-// maxBulletinsPerDay is the daily cap on Bulletins, on top of the two
-// (ADR-0015). internal/release.MaxBulletinsPerDay mirrors it.
-const maxBulletinsPerDay = 1
-
-// paceStart is the first publication day the cap applies to: the 32
-// Explainers published on 28 and 29 October 2026, before ADR-0010, stay.
-var paceStart = time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC)
 
 // paceBucket is one daily cap: which Pieces it counts and how many a
 // Publication Day may hold.
@@ -46,7 +37,7 @@ func (b *paceBucket) add(draft bool, published time.Time, file string) {
 	if draft || published.IsZero() {
 		return
 	}
-	if day := calendarDayUTC(published); !day.Before(paceStart) {
+	if day := calendarDayUTC(published); !day.Before(content.CapStart) {
 		b.days[day] = append(b.days[day], file)
 	}
 }
@@ -59,8 +50,8 @@ func checkPublishPace(s *site) error {
 	if s.cfg.Mode == Preview {
 		report = s.warn
 	}
-	pieces := &paceBucket{noun: "Explainers and Briefs", cap: maxPublishedPerDay, adr: "ADR-0010", days: map[time.Time][]string{}}
-	bulletins := &paceBucket{noun: "Bulletins", cap: maxBulletinsPerDay, adr: "ADR-0015", days: map[time.Time][]string{}}
+	pieces := &paceBucket{noun: "Explainers and Briefs", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010", days: map[time.Time][]string{}}
+	bulletins := &paceBucket{noun: "Bulletins", cap: content.MaxBulletinsPerDay, adr: "ADR-0015", days: map[time.Time][]string{}}
 	for _, e := range s.explainers {
 		pieces.add(e.Draft, e.Published, e.File)
 	}

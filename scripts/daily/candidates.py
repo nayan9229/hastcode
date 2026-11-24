@@ -14,6 +14,10 @@ Explainer, and no new Piece may reuse a slug).
 """
 import datetime, json, pathlib, re, sys
 
+# A copy of content.MaxLeadAge (internal/content/pace.go), the Go source
+# of truth the build, make release and make lead read: change them together.
+MAX_LEAD_AGE_HOURS = 72
+
 state, queue, content, now, out = sys.argv[1:6]
 now = datetime.datetime.fromisoformat(now.replace("Z", "+00:00"))
 out = pathlib.Path(out)
@@ -27,8 +31,8 @@ for lead in json.load(open(state))["leads"].values():
     date = lead.get("published") or lead.get("first_seen")
     age = (now - datetime.datetime.fromisoformat(date.replace("Z", "+00:00"))).total_seconds() / 3600
     leads.append({k: lead.get(k) for k in ("id", "title", "link", "source", "kind", "vertical", "beat")}
-                 | {"date": date, "age_hours": round(age, 1), "brief_ok": age <= 72,
-                    "bulletin_ok": bool(lead.get("published")) and age <= 72})
+                 | {"date": date, "age_hours": round(age, 1), "brief_ok": age <= MAX_LEAD_AGE_HOURS,
+                    "bulletin_ok": bool(lead.get("published")) and age <= MAX_LEAD_AGE_HOURS})
 leads.sort(key=lambda l: l["age_hours"])
 json.dump(leads, open(out / "leads.json", "w"), indent=1)
 
