@@ -148,6 +148,14 @@ func TestPublishPace_ASecondBulletinOnADayFailsProductionNamingBoth(t *testing.T
 
 	buildtest.RequireErrorRule(t, res, "", "publish-pace", "2 Bulletins are published on 2026-11-24, over the cap of 1 a day")
 	buildtest.RequireErrorRule(t, res, "", "publish-pace", "bulletins/go-net-http-request-smuggling-0.md, bulletins/go-net-http-request-smuggling-1.md")
+	// A Bulletin is never re-dated (ADR-0015), so the advice is to release
+	// one and keep the rest as drafts, never to move them to later days.
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "release one and keep the rest as drafts")
+	for _, p := range res.Errors {
+		if p.Rule == "publish-pace" && strings.Contains(p.Message, "later") {
+			t.Errorf("the Bulletin publish-pace error suggests moving Bulletins to later days: %s", p.Message)
+		}
+	}
 }
 
 func TestPublishPace_TwoExplainersAndBriefsPlusOneBulletinPass(t *testing.T) {

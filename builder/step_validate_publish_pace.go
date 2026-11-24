@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -28,7 +29,10 @@ type paceBucket struct {
 	noun string // plural, as the message names the Pieces
 	cap  int
 	adr  string
-	days map[time.Time][]string
+	// advice is what the message tells the Author to do about a day over
+	// the cap.
+	advice string
+	days   map[time.Time][]string
 }
 
 // add counts a non-draft Piece against its Publication Day, the calendar
@@ -50,8 +54,14 @@ func checkPublishPace(s *site) error {
 	if s.cfg.Mode == Preview {
 		report = s.warn
 	}
-	pieces := &paceBucket{noun: "Explainers and Briefs", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010", days: map[time.Time][]string{}}
-	bulletins := &paceBucket{noun: "Bulletins", cap: content.MaxBulletinsPerDay, adr: "ADR-0015", days: map[time.Time][]string{}}
+	pieces := &paceBucket{noun: "Explainers and Briefs", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010",
+		advice: fmt.Sprintf("keep draft: true on all but %d and give the rest later published days", content.MaxExplainersAndBriefsPerDay),
+		days:   map[time.Time][]string{}}
+	// A Bulletin is never re-dated (ADR-0015): one is released, the rest
+	// stay drafts until they expire or are deleted.
+	bulletins := &paceBucket{noun: "Bulletins", cap: content.MaxBulletinsPerDay, adr: "ADR-0015",
+		advice: "release one and keep the rest as drafts (a Bulletin is never re-dated: one that misses its day expires)",
+		days:   map[time.Time][]string{}}
 	for _, e := range s.explainers {
 		pieces.add(e.Draft, e.Published, e.File)
 	}
@@ -73,8 +83,8 @@ func checkPublishPace(s *site) error {
 				continue
 			}
 			sort.Strings(files)
-			report("", rulePublishPace, "%d %s are published on %s, over the cap of %d a day (%s): keep draft: true on all but %d and give the rest later published days: %s",
-				len(files), bucket.noun, d.Format(time.DateOnly), bucket.cap, bucket.adr, bucket.cap, strings.Join(files, ", "))
+			report("", rulePublishPace, "%d %s are published on %s, over the cap of %d a day (%s): %s: %s",
+				len(files), bucket.noun, d.Format(time.DateOnly), bucket.cap, bucket.adr, bucket.advice, strings.Join(files, ", "))
 		}
 	}
 	return nil

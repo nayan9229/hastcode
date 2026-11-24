@@ -255,7 +255,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | Error says | Meaning | Fix |
 |---|---|---|
 | `unverified` | A non-draft piece has no `verified:` line, or the date is before `published`, or in the future | Add or fix `verified:` |
-| `publish-pace` | More than 2 Explainers and Briefs, or more than 1 Bulletin, share one `published` day | Put `draft: true` back on the extras, or give an Explainer another day |
+| `publish-pace` | More than 2 Explainers and Briefs, or more than 1 Bulletin, share one `published` day | Put `draft: true` back on the extras, or give an Explainer another day. For Bulletins, keep one and put `draft: true` back on the rest; never change a Bulletin's day |
 | `html-size` | Page too big (limit about 51 KB) | Cut words or a diagram |
 | `broken-link` | A link in the piece is dead | Fix or remove it |
 | `brief-length` | Brief over 250 words | Cut words |

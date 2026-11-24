@@ -147,8 +147,11 @@ Explainers and Briefs together, and at most one non-draft Bulletin on top
 of them. A Bulletin never fills or frees an Explainer's slot. A production
 build fails (rule `publish-pace`, one site-wide error per day and cap,
 "3 Explainers and Briefs are published on …" or "2 Bulletins are
-published on …", naming the day and every file) on any such day from
-2026-10-30; a Preview warns. Days before 2026-10-30 are exempt. The
+published on …", naming the day and every file, and what to do: for
+Explainers and Briefs, keep all but two as drafts and give the rest later
+days; for Bulletins, release one and keep the rest as drafts, since a
+Bulletin is never re-dated) on any such day from 2026-10-30; a Preview
+warns. Days before 2026-10-30 are exempt. The
 build has no scheduling, so a backlog waits as drafts: the Author verifies
 and runs `make release`, which keeps each draft's Publication Day (a Gap
 Day `make daily` assigned, ADR-0012) and sets `verified` to the real day
