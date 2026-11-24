@@ -473,6 +473,11 @@ at most one a day and a verified non-draft Bulletin publishes. No
 page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`, with the template and guide, and for the
 feeds, `llms.txt` and `sitemap.md` in `builder/bulletins_section_test.go`).
+The Author's steps (the lawyer's written answer, the end of Phase 0,
+`owner_name`, turning the switch on, a Bulletin day, why `make release`
+may refuse one, and the weekly check with the trigger for two a day) are
+in `docs/author-runbook.md`, section "7. Bulletins: turning them on and
+running them".
 
 **The Bulletins section.** A Bulletin is *live* when the switch is on and
 it is not a draft (`s.isLive(b)`; `s.liveBulletins()` are the live ones
@@ -787,11 +792,17 @@ sessions (no Claude session, no network); then `scripts/daily/minutes.py`
 (`make minutes`) run with python3 and a fixed `--today` from the same root
 over queues report.py wrote for several days and the test filled in as the
 Author would, asserting on what it prints (minutes per day, the 14-day
-average, Phase 0's end, lines not filled in by file),
+average, Phase 0's end, lines not filled in by file); then the
+runbook's commands (`runbook_test.go`: every `make` target, `go run
+./cmd/…` flag and `scripts/` file `docs/author-runbook.md` names exists as
+written, checked with `make -n`, which prints a recipe and runs nothing,
+the command's `-h` and the file on disk; its Bulletins section gives its
+commands, and README links that section),
 package `daily`, helpers `writeQueue`, `writeQueueIn` (several days' queues
 in one root), `writeRunQueue` (any fixture run), `writeBulletinQueue` and
 `entry` in `report_test.go`, `fillMinutes`, `runMinutes`
-and `line` in `minutes_test.go`): the Build seam, the Subscribe HTTP seam, the Fetch seam
+and `line` in `minutes_test.go`, `runbookCommands` and `section` in
+`runbook_test.go`): the Build seam, the Subscribe HTTP seam, the Fetch seam
 (`internal/factpack` against an in-process GitHub), the Intake seam
 (`internal/intake`'s `Run`/`Dismiss`/`Pick` against `httptest` publishers,
 a temp state directory and a fixed clock, asserting on the queue file,

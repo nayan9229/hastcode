@@ -22,7 +22,8 @@ goes live without your check. That is the entire system.
 | Repo Profile | A GitHub project, with a fetched Fact Pack | | `content/explainers/<vertical>/` | Facts come from `make fetch`, never typed by hand. |
 
 Case Study, Concept, Comparison and Repo Profile together are called
-**Explainers**. A Brief is not an Explainer.
+**Explainers**. A Brief is not an Explainer. A sixth kind, the
+**Bulletin**, is built but switched off: section 7.
 
 The six **Verticals** (sections) are: `distributed-systems`,
 `databases-storage`, `apis-networking`, `infrastructure-cloud`,
@@ -156,7 +157,7 @@ Explainer drafts waiting: 2 (Explainers: 2 today plus 0 for Gap Days; Briefs: up
 ```
 
 `Bulletins: 0` means none today: Bulletins are switched off (they are,
-until you turn them on, section 3), or today already has a Bulletin draft
+until you turn them on, section 7), or today already has a Bulletin draft
 or a live one. Then a Bulletin the Claude session picks anyway is listed
 with a `✗` and is not drafted. `Bulletins: up to 1` means it may draft
 one. It picks a Bulletin only when the reader must act (patch, upgrade,
@@ -298,8 +299,8 @@ day. (ADR-0012, ADR-0015)
 
 ### Phase 0: log your minutes for 14 days
 
-Before any Bulletin (a new short kind of piece, still switched off) goes
-live, you log how long your checking takes, for 14 days (ADR-0015). That shows whether you have time for one more piece a
+Before any Bulletin (a new short kind of piece, still switched off,
+section 7) goes live, you log how long your checking takes, for 14 days (ADR-0015). That shows whether you have time for one more piece a
 day. Each morning, fill every draft's `Minutes spent: __` line and commit
 it (Step 2). Then, any time, see your totals. It only reads; it changes
 nothing:
@@ -409,7 +410,173 @@ ran the quickstart on 2026-11-17 on macOS 26, at v0.5.0: it worked as
 written" (leave the commands as they are, and skip the line if you did
 not run them).
 
-## 7. Rules to remember
+## 7. Bulletins: turning them on and running them
+
+A **Bulletin** is a short report (250 words at most) of one first-party
+document, such as a release, a security advisory or a regulator's
+decision: what changed, who is affected and what to do. It is credited to
+HastCode, not to a byline, and at most one goes live a day, on top of the
+two Explainers and Briefs (ADR-0015).
+
+Everything for Bulletins is built and switched off. Until you turn them
+on, `make daily` drafts none, `make release` releases none, and the live
+site has no Bulletins section. Turn them on only after both gates below.
+
+### Gate 1: a lawyer's written answer
+
+India's IT Rules 2021, Part III, set duties for publishers of "news and
+current affairs content". Whether they reach HastCode is a legal
+question. This runbook does not answer it, and neither can Claude: ask
+a lawyer, and get the answer in writing. Ask:
+
+1. Does Part III of the IT Rules 2021 apply to HastCode's Briefs (live
+   now) and to its Bulletins (as described above)?
+2. If it does, what must HastCode do, and by when: before the first
+   Bulletin goes live, and for the Briefs already live?
+
+Send section 4.7 of `docs/research/tech-news-section.md` with the
+question as background. It quotes the rules and court orders we read,
+and it says it is not legal advice.
+
+When the answer comes, record it in ticket 13
+(`.scratch/hastcode-bulletins/issues/13-turn-bulletins-on.md`): at the
+bottom, under `## Comments`, write the date of the answer and, in one or
+two lines, what it says. Keep the letter itself with your own papers. If
+it says Part III applies, do each duty it lists, or give each one its own
+ticket, before you go on.
+
+### Gate 2: Phase 0 has ended
+
+Phase 0 is your 14 days of `Minutes spent` lines (section 4, "Phase 0:
+log your minutes for 14 days"). See where it stands (read-only):
+
+```sh
+make minutes
+```
+
+The gate is passed when its last line says `the 14 days ended on
+<date>` and nothing is listed under "Not filled in". Copy its `14-day
+average` line into ticket 13, under `## Comments`.
+
+Then look at what one Brief costs you (its `Minutes spent` lines in the
+check lists): a Bulletin is the same size, one Source and 250 words at
+most. If your average plus one more Brief does not fit the time you have
+each morning, leave Bulletins off and write that in ticket 13.
+
+### Turn them on
+
+1. Fill in `owner_name`, if you have not yet (section 3, "Put the
+   owner's name on the About page"). With Bulletins on, `make build`
+   stops while it is blank.
+2. Open `site.yaml` and change `bulletins_enabled: false` to
+   `bulletins_enabled: true`. Save.
+3. One test still expects the switch off, so `make test` (and the test
+   run on GitHub) would fail. Open Claude Code in the repo and say: "I turned Bulletins
+   on in site.yaml (ticket 13). Change the test that expects
+   `bulletins_enabled: false`, run `make test`, and commit both files."
+4. Check that `make daily` may now draft one (read-only). The last line
+   should be `1`:
+
+   ```sh
+   make -s generate && go run ./cmd/release -bulletin-allowance
+   ```
+
+   `0` with `bulletins_enabled is false` under it: step 2 did not save.
+   `0` with `already has one`: today has a Bulletin already; that is fine.
+5. Push: `git push origin main`.
+6. For the weekly check, add three URL channels in AdSense (Reports, the
+   Settings icon, URL channels, Add channel; one address per line):
+   "Bulletins" with `hastcode.com/bulletins`, "Briefs" with
+   `hastcode.com/briefs`, and "Explainers" with the six Verticals
+   (`hastcode.com/distributed-systems` and the other five, section 2).
+
+Nothing changes on the live site yet. The Bulletins section, its menu
+link and its feed appear with the first Bulletin you release and
+Publish. Write that Publish date in ticket 13: the 90 days below count
+from it.
+
+### A Bulletin day
+
+A Bulletin goes through the normal morning (section 4). Only this
+differs:
+
+- **Drafted.** `make daily` drafts at most one, only for today, and only
+  when the reader must act (section 4, "When does `make daily` draft a
+  Bulletin?"). To start one from a Lead yourself:
+  `make lead ID=<id> KIND=bulletin` (section 6, Option B). The rules are
+  in `docs/editorial/bulletin-writing-guide.md`.
+- **Verified.** Like a Brief, against its one Source (section 4,
+  Step 2). The check list gives its deadline: 72 hours after the Lead's
+  date. Missed it? Delete the draft (`git rm`); a Bulletin is never moved
+  to another day.
+- **Released.** `make release` takes it with the other drafts (section
+  4, Step 3). See first what it would do:
+
+  ```sh
+  make release DRY=1
+  ```
+
+### Why `make release` may refuse a Bulletin
+
+- **Bulletins are switched off.** It leaves every Bulletin as a draft and
+  says so, and refuses one named in `FILES=` (section 4, Step 3).
+- **The day already has a Bulletin**, live or another draft. It says
+  `would hold 2 Bulletins, over the cap of 1 a day` and names the files.
+  Release one with `FILES=` and delete the other (`git rm`).
+- **The build after it fails** with a `bulletin-...` or `owner-name`
+  error: see "If `make build` fails" in section 4.
+
+### The weekly check
+
+Once Bulletins are live, once a week. Keep the numbers
+in `.scratch/hastcode-bulletins/weekly-checks.md`, one row a week, and
+commit it. The first week, start the file with this (put your own daily
+time budget in), and tick ticket 13's last box:
+
+```text
+Daily time budget: __ minutes
+
+| Week ending | Minutes a day | Bulletins indexed | Top stories, News, Discover | Ad income: Bulletins / Briefs / Explainers | Rest of the site | Corrections | Good week? |
+|---|---|---|---|---|---|---|---|
+```
+
+| Number | Where to read it | Good when (research §3.8) |
+|---|---|---|
+| Minutes a day | `make minutes`, the `14-day average` line | Inside your daily time budget, nothing "incomplete", and this week no Gap Day and no expired Bulletin draft (the two commands below) |
+| Bulletins indexed | Search Console, Indexing, Pages: open "Crawled – currently not indexed" and "Discovered – currently not indexed" and look for `/bulletins/` addresses. Count the Bulletins over 14 days old on https://hastcode.com/bulletins/ | At least 90% of the Bulletins over 14 days old are indexed, and Bulletins are no more often "Crawled – currently not indexed" than Explainers. Google says not to expect every page indexed, so compare the kinds |
+| Top stories, News and Discover impressions | Search Console, Performance: "Search results" with Search type News, then the "Google News" report, then "Discover". In each, a Page filter "URLs containing `/bulletins/`", the last 7 days compared with the 7 before. If Search Console does not show one of these reports yet, write 0 | Above zero and higher than the week before |
+| Ad income per section | AdSense, Reports, the Settings icon, URL channels, "View report" beside each channel, last 7 days. Write earnings and page RPM for each | There is no income target. Good when AdSense's Policy center shows no "low-value" or "replicated content" issue |
+| The rest of the site | Search Console, Performance, "Search results" with a Page filter "URLs not containing `/bulletins/`", compared with the week before; and Security & Manual Actions, Manual actions | Clicks and impressions not falling since Bulletins began, and Manual actions shows no issue |
+| Corrections | Your fixes to live Bulletins: `git log --since='7 days ago' --oneline -- content/bulletins/` lists every commit that touched one | At most 1 correction that changes a fact per 20 Bulletins |
+
+The two commands for the first row (both read-only):
+
+```sh
+make -s generate && go run ./cmd/release -gaps -lookback 7
+git log --since='7 days ago' --diff-filter=D --name-only --format= -- content/bulletins/
+```
+
+The first prints one line per Gap Day in the last 7 days; nothing means
+none. The second lists the Bulletin drafts deleted this week; each one
+you deleted because its 72 hours ran out is an expired draft.
+
+A week is good when every row meets its "Good when". Write "yes" or
+"no" in the last column. A manual action, an expired Bulletin draft or a falling share
+indexed is worse than a bad week: research §3.8 says to step back at
+once, to Bulletins inside the two a day. That change is yours to make,
+by a new ADR.
+
+### When to ask for two a day
+
+When Bulletins have been live for 90 days (from the first Publish date
+in ticket 13) and your last four rows in a row say "yes", you may ask for
+two Bulletins a day. It is not a setting: the cap of one is ADR-0015's,
+so it takes a new ADR. Open Claude Code and say: "Draft an ADR for two
+Bulletins a day from `.scratch/hastcode-bulletins/weekly-checks.md`
+(ADR-0015, research §3.8)." More than two a day needs new evidence as
+well (research §3.8).
+
+## 8. Rules to remember
 
 - Two pieces a day (Explainers and Briefs), counted by `published` day,
   plus at most one Bulletin once Bulletins are on. The build and
@@ -429,22 +596,24 @@ not run them).
 - Nothing from GitHub Actions ever fetches or drafts. It only tests,
   builds previews and deploys a tag.
 
-## 8. Folders you will touch
+## 9. Folders you will touch
 
 | Path | What is in it |
 |---|---|
-| `content/briefs/`, `content/explainers/<vertical>/` | The pieces |
+| `content/briefs/`, `content/bulletins/`, `content/explainers/<vertical>/` | The pieces |
 | `.scratch/daily/<date>/review-queue.md` | Your check list for that day's drafts, with a `Minutes spent` line per draft |
+| `.scratch/hastcode-bulletins/weekly-checks.md` | Your weekly Bulletins numbers, once they are live (section 7) |
 | `.intake/queue.md` | Current Leads with IDs (local, not committed) |
 | `.intake/daily/<run>/` | Logs and cost of each `make daily` run |
 | `docs/editorial/` | Templates and writing guides per kind, and the self-edit checklist |
 | `sources.yaml` | The watched websites; add one with a reason in the commit |
 
-## 9. Words
+## 10. Words
 
 - **Lead**: a new article or incident found by Intake, not yet a piece.
 - **Piece**: one page on the site, any kind.
 - **Explainer**: Case Study, Concept, Comparison or Repo Profile.
+- **Bulletin**: a short report of one first-party document, credited to HastCode; switched off until you turn it on (section 7).
 - **Vertical**: one of the six sections.
 - **Source**: the first-party page a claim comes from.
 - **Fact Pack**: the fetched JSON beside a Repo Profile.
