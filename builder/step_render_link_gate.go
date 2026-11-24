@@ -164,6 +164,9 @@ func (s *site) pageSources() map[string]string {
 	for _, b := range s.briefs {
 		sources[briefURL(b)] = b.File
 	}
+	for _, b := range s.bulletins {
+		sources[bulletinURL(b)] = b.File
+	}
 	for _, p := range s.pages {
 		sources[staticPageURL(p)] = p.File
 	}

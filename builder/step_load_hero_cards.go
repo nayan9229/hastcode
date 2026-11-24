@@ -17,8 +17,8 @@ import (
 // Generated heroes (spec "Page composition and gates": generated hero).
 // A Piece that names no `hero` gets one drawn by the build: a
 // Repo Profile the hero card, from its Fact Pack (views.HeroCardPNG); a
-// Case Study, Concept, Comparison or Brief the title card, from its title,
-// kind and Vertical (views.TitleCardPNG). The card is drawn, cached under
+// Case Study, Concept, Comparison, Brief or Bulletin the title card, from
+// its title, kind and Vertical (views.TitleCardPNG). The card is drawn, cached under
 // the build cache and registered as the Piece's hero source in the load
 // phase, after the Fact Packs (22) and the draft exclusion (30) and so
 // before every validate step, so validate heroes, encode and write treat
@@ -34,10 +34,11 @@ func init() {
 
 // heroCardCacheDir is the directory under Config.CacheDir the drawn cards
 // are written to, mirroring the content path
-// (hero-cards/explainers/<vertical>/<slug>.png, hero-cards/briefs/<slug>.png).
+// (hero-cards/explainers/<vertical>/<slug>.png, hero-cards/briefs/<slug>.png,
+// hero-cards/bulletins/<slug>.png).
 const heroCardCacheDir = "hero-cards"
 
-// drawHeroCards draws the card of every Explainer and Brief without a
+// drawHeroCards draws the card of every Explainer, Brief and Bulletin without a
 // `hero` (a Repo Profile's only when its Fact Pack loaded) and registers
 // it in s.heroes.
 func drawHeroCards(s *site) error {
@@ -66,6 +67,15 @@ func drawHeroCards(s *site) error {
 			continue
 		}
 		c := views.TitleCard{Title: b.Title, Kind: briefLabel}
+		if err := s.registerHeroCard(b.File, b.Slug, views.TitleCardPNG(c), c.Alt()); err != nil {
+			return err
+		}
+	}
+	for _, b := range s.bulletins {
+		if b.Hero != "" || s.failed[b.File] {
+			continue
+		}
+		c := views.TitleCard{Title: b.Title, Kind: bulletinLabel}
 		if err := s.registerHeroCard(b.File, b.Slug, views.TitleCardPNG(c), c.Alt()); err != nil {
 			return err
 		}

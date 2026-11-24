@@ -27,7 +27,7 @@ func (s *site) absURL(path string) string {
 
 // articleHead is what an article page's head is built from.
 type articleHead struct {
-	Type        schema.ArticleType // TypeArticle (Explainer), TypeNewsArticle (Brief)
+	Type        schema.ArticleType // TypeArticle (Explainer), TypeNewsArticle (Brief, Bulletin)
 	URL         string             // site-relative
 	Headline    string
 	Description string
@@ -35,9 +35,11 @@ type articleHead struct {
 	// Published and Modified keep the frontmatter's offset; they are
 	// written as RFC 3339 so they match the visible <time> values.
 	Published, Modified time.Time
-	Author              *content.Author
-	Section             string   // articleSection: the Vertical name for Explainers
-	Keywords            []string // tags
+	// Author is s.author(byline) for an Explainer or a Brief, and
+	// s.publisherCredit() for a Bulletin.
+	Author   schema.Author
+	Section  string   // articleSection: the Vertical name for Explainers
+	Keywords []string // tags
 	// Breadcrumbs is the trail from Home to this page (site-relative).
 	Breadcrumbs []views.Link
 }
@@ -69,7 +71,7 @@ func (s *site) articlePage(a articleHead) views.Page {
 			Image:            []string{s.absURL(hero.Crop16x9.URL), s.absURL(hero.Crop4x3.URL), s.absURL(hero.Crop1x1.URL)},
 			DatePublished:    a.Published.Format(time.RFC3339),
 			DateModified:     a.Modified.Format(time.RFC3339),
-			Author:           s.author(a.Author),
+			Author:           a.Author,
 			Publisher:        s.organization(),
 			MainEntityOfPage: schema.Page(p.Canonical),
 			ArticleSection:   a.Section,
@@ -95,6 +97,14 @@ func (s *site) author(a *content.Author) schema.Author {
 		URL:    s.absURL(authorURL(a.Slug)),
 		SameAs: a.SameAs,
 	}
+}
+
+// publisherCredit is the Publisher, HastCode, as a Bulletin's author
+// (ADR-0015): the Organization, with the About page (which says who is
+// behind the site) as its url. The article's publisher stays
+// s.organization().
+func (s *site) publisherCredit() schema.Author {
+	return schema.Author{Type: "Organization", Name: views.PublicationName, URL: s.absURL(aboutURL)}
 }
 
 // organization is the publisher, HastCode. Set Context (and add

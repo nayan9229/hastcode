@@ -259,6 +259,27 @@ type BriefPage struct {
 	Newsletter Newsletter
 }
 
+// BulletinPage is the view model for a Bulletin article page (ADR-0015).
+type BulletinPage struct {
+	Page        Page
+	Title       string
+	Description string
+	// Credit is the Publisher the Bulletin is credited to, in place of a
+	// byline: HastCode, linking the About page.
+	Credit    Link
+	Published time.Time
+	Hero      Hero
+	// LeadHTML is the rendered body through "What changed", before the
+	// first ad slot; BodyHTML is the rest (both trusted: built from content).
+	LeadHTML string
+	BodyHTML string
+	// Source is the one first-party document the Bulletin reports
+	// (absolute URL, shown as its host).
+	Source Link
+	// Newsletter is the subscribe form that ends the Bulletin.
+	Newsletter Newsletter
+}
+
 // BriefsIndexPage is one page of the Briefs index (newest first).
 type BriefsIndexPage struct {
 	Page       Page

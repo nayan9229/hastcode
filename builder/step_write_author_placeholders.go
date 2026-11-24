@@ -80,7 +80,7 @@ func checkAuthorPlaceholders(s *site) error {
 // Author files first, then the rest, each group in path order.
 func (s *site) markedContentFiles() ([]string, error) {
 	var marked []string
-	for _, sub := range []string{"authors", "explainers", "briefs", "pages"} {
+	for _, sub := range []string{"authors", "explainers", "briefs", "bulletins", "pages"} {
 		err := s.eachMarkdown(sub, func(rel string, data []byte) {
 			if bytes.Contains(data, []byte(authorPlaceholder)) {
 				marked = append(marked, rel)

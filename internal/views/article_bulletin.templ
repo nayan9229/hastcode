@@ -1,0 +1,35 @@
+package views
+
+import "time"
+
+// BulletinArticle is the Bulletin page (ADR-0015): what changed, who is
+// affected and what to do, why it matters, and the one first-party
+// document it reports. It is credited to the Publisher, not a byline, and
+// its date and time read in India time. Markup follows microformats2
+// h-entry like BriefArticle; tests select on those classes, so keep them.
+templ BulletinArticle(b BulletinPage) {
+	@Layout(b.Page) {
+		<article class="h-entry" data-pagefind-body>
+			<header>
+				<p class="article-label">Bulletin</p>
+				<h1 class="p-name">{ b.Title }</h1>
+				<p class="p-summary">{ b.Description }</p>
+				@PublisherCredit(b.Credit)
+				<p class="dates">
+					Published <time class="dt-published" datetime={ b.Published.Format(time.RFC3339) }>{ indiaDateTime(b.Published) }</time>
+				</p>
+			</header>
+			@HeroPicture(b.Hero)
+			<div class="e-content">
+				@templ.Raw(b.LeadHTML)
+				@AdSlot(b.Page.Ads, AdAfterWhatHappened)
+				@templ.Raw(b.BodyHTML)
+				<p class="bulletin-source" data-pagefind-ignore>
+					Source: <a href={ templ.SafeURL(b.Source.URL) }>{ b.Source.Name }</a>
+				</p>
+			</div>
+			@AdSlot(b.Page.Ads, AdAfterBody)
+			@NewsletterForm(b.Newsletter)
+		</article>
+	}
+}

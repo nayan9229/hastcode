@@ -11,6 +11,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 
 	"hastcode.com/site/internal/markdown"
+	"hastcode.com/site/internal/views"
 )
 
 func init() {
@@ -34,7 +35,8 @@ type twin struct {
 	pageURL string
 	title   string
 	// lines are the header lines between Canonical and the attribution:
-	// kind, dates, author, a Brief's Source.
+	// kind, dates, author (a Bulletin's is the Publisher), a Brief's or
+	// Bulletin's Source.
 	lines []string
 	body  *markdown.Document
 }
@@ -52,6 +54,12 @@ func writeMarkdownTwins(s *site) error {
 		lines = append(lines, twinDates(b.Published, time.Time{}, b.Verified)...)
 		lines = append(lines, "Author: "+s.authors[b.Author].Name, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: briefURL(b), title: b.Title, lines: lines, body: b.Body})
+	}
+	for _, b := range s.publishedBulletins() {
+		lines := []string{"Kind: " + bulletinLabel}
+		lines = append(lines, twinDates(b.Published, time.Time{}, b.Verified)...)
+		lines = append(lines, "Author: "+views.PublicationName, "Source: "+b.SourceURL)
+		twins = append(twins, twin{pageURL: bulletinURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
 	for _, t := range twins {
 		if !s.isWritten(t.pageURL) {

@@ -5,7 +5,9 @@ voice the team publishes under. Mira is not a real individual and must never
 be presented as one. The Author page says so, and the Editorial Policy
 explains it. Inspiration: `docs/research/persona-inspiration-cleo-abram.md`.
 
-Use this guide when drafting or editing any Explainer or Brief.
+Use this guide when drafting or editing any Explainer or Brief. A Bulletin
+follows the voice rules below too, but it carries no byline: it is credited
+to HastCode, the Publisher ([the Bulletin writing guide](bulletin-writing-guide.md)).
 
 ## Who Mira is (as a voice)
 

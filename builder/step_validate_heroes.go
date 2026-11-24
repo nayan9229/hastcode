@@ -59,7 +59,8 @@ type hero struct {
 	files map[string]string // site path -> cached file
 }
 
-// heroRef is a piece that must carry a hero (an Explainer or a Brief):
+// heroRef is a piece that must carry a hero (an Explainer, a Brief or a
+// Bulletin):
 // its content file and its `hero` / `hero_alt` frontmatter. card marks a
 // piece without `hero`, whose hero is drawn by the build
 // (step_load_hero_cards.go) rather than sourced.
@@ -68,8 +69,8 @@ type heroRef struct {
 	card            bool
 }
 
-// heroRefsOf lists the given Explainers and Briefs as heroRefs.
-func heroRefsOf(es []*content.Explainer, bs []*content.Brief) []heroRef {
+// heroRefsOf lists the given Explainers, Briefs and Bulletins as heroRefs.
+func heroRefsOf(es []*content.Explainer, bs []*content.Brief, us []*content.Bulletin) []heroRef {
 	var refs []heroRef
 	for _, e := range es {
 		refs = append(refs, heroRef{file: e.File, hero: e.Hero, alt: e.HeroAlt, card: e.Hero == ""})
@@ -77,18 +78,21 @@ func heroRefsOf(es []*content.Explainer, bs []*content.Brief) []heroRef {
 	for _, b := range bs {
 		refs = append(refs, heroRef{file: b.File, hero: b.Hero, alt: b.HeroAlt, card: b.Hero == ""})
 	}
+	for _, u := range us {
+		refs = append(refs, heroRef{file: u.File, hero: u.Hero, alt: u.HeroAlt, card: u.Hero == ""})
+	}
 	return refs
 }
 
 // publishedHeroRefs are the heroRefs of the pieces that passed every gate
 // so far.
 func (s *site) publishedHeroRefs() []heroRef {
-	return heroRefsOf(s.publishedExplainers(), s.publishedBriefs())
+	return heroRefsOf(s.publishedExplainers(), s.publishedBriefs(), s.publishedBulletins())
 }
 
 // heroView is the encoded hero of a published piece's content file (every
-// published Explainer and Brief has one, see validateHeroes), or the zero
-// Hero.
+// published Explainer, Brief and Bulletin has one, see validateHeroes), or
+// the zero Hero.
 func (s *site) heroView(file string) views.Hero {
 	if hr := s.heroes[file]; hr != nil {
 		return hr.view
@@ -96,13 +100,13 @@ func (s *site) heroView(file string) views.Hero {
 	return views.Hero{}
 }
 
-// validateHeroes checks that the hero every Explainer and Brief names
+// validateHeroes checks that the hero every Explainer, Brief and Bulletin names
 // exists beside its Markdown, decodes, and is at least heroMinWidth wide.
 // A piece without `hero` is skipped: its card was drawn and registered
 // already (or, for a Repo Profile, its Fact Pack failed and so did the
 // Profile).
 func validateHeroes(s *site) error {
-	for _, ref := range heroRefsOf(s.explainers, s.briefs) {
+	for _, ref := range heroRefsOf(s.explainers, s.briefs, s.bulletins) {
 		if ref.card {
 			continue
 		}
