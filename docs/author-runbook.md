@@ -405,7 +405,7 @@ not run them).
 | `.intake/queue.md` | Current Leads with IDs (local, not committed) |
 | `.intake/daily/<run>/` | Logs and cost of each `make daily` run |
 | `docs/editorial/` | Templates and writing guides per kind, and the self-edit checklist |
-| `sources.yaml` | The watched websites; add one with a reason in the commit |
+| `sources.yaml` | The watched websites; add one with a reason in the commit. The Bulletin ones are at the end, each with a `terms` note saying what its website allows |
 
 ## 9. Words
 
