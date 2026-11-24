@@ -36,10 +36,7 @@ func checkAuthorPlaceholders(s *site) error {
 	if err != nil {
 		return err
 	}
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
+	report := s.errorInProduction()
 	sources := s.pageSources()
 	root := filepath.Join(s.out.Dir, "static")
 	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {

@@ -17,10 +17,7 @@ func checkBulletinsSwitch(s *site) error {
 	if s.cfg.BulletinsEnabled {
 		return nil
 	}
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
+	report := s.errorInProduction()
 	for _, b := range s.bulletins {
 		if !b.Draft {
 			report(b.File, ruleBulletinsOff, "this Bulletin is not a draft, but bulletins_enabled is false in site.yaml: keep draft: true until the Author turns Bulletins on (ADR-0015)")

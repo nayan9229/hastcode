@@ -22,10 +22,7 @@ var verifiedCutoff = time.Date(2026, 10, 26, 0, 0, 0, 0, time.UTC)
 // checkVerified applies the verified gate to every Explainer, Brief and
 // Bulletin.
 func checkVerified(s *site) error {
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
+	report := s.errorInProduction()
 	for _, e := range s.explainers {
 		if e.Draft {
 			continue

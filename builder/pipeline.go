@@ -125,6 +125,16 @@ func (s *site) warn(file, rule, format string, args ...any) {
 	s.result.Warnings = append(s.result.Warnings, Problem{File: file, Rule: rule, Message: fmt.Sprintf(format, args...)})
 }
 
+// errorInProduction is how a rule that blocks a Publish but not a review
+// reports: s.fail in Production, s.warn in a Preview (which may show a
+// whole backlog of drafts).
+func (s *site) errorInProduction() func(file, rule, format string, args ...any) {
+	if s.cfg.Mode == Preview {
+		return s.warn
+	}
+	return s.fail
+}
+
 // passed returns the items whose content file (file(item)) has produced
 // no error so far, in their original order: the one "skip failed files"
 // filter behind publishedExplainers, publishedBriefs, publishedBulletins

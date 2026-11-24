@@ -50,10 +50,7 @@ func (b *paceBucket) add(draft bool, published time.Time, file string) {
 // published's own offset, in two buckets, and reports each day over a cap
 // with its files.
 func checkPublishPace(s *site) error {
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
+	report := s.errorInProduction()
 	pieces := &paceBucket{noun: "Explainers and Briefs", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010",
 		advice: fmt.Sprintf("keep draft: true on all but %d and give the rest later published days", content.MaxExplainersAndBriefsPerDay),
 		days:   map[time.Time][]string{}}
