@@ -11,3 +11,12 @@
 - [ ] `owner_name` filled in `site.yaml`
 - [ ] `bulletins_enabled` turned on; first Bulletin drafted by `make daily`, verified, released and Published; the date recorded here
 - [ ] First weekly check done and recorded
+
+## Comments
+
+**2026-11-24, what the build needs from the Author.** Tickets 01 to 12 are resolved on `integration/bulletins` (checked at `66f6118`); Bulletins are built and switched off. The steps are in runbook §7, "Bulletins: turning them on and running them". Besides the two gates above:
+
+1. **Fill `owner_name`** in `site.yaml` with the AdSense account holder's name (runbook §3, "Put the owner's name on the About page"). While it is blank every build warns `owner-name` and About has no "Who is behind HastCode" section; once `bulletins_enabled` is true, a Production build fails on it.
+2. **Turn `bulletins_enabled` on** after both gates: change it to `true` and commit `site.yaml` alone (runbook §7, "Turn them on"). No test needs changing. `go run ./cmd/release -bulletin-allowance` should then print `1`.
+3. **Run the first real `make intake` with `GITHUB_TOKEN` set.** No run has had the token yet: the 2026-11-24 live run (ticket 09) had none, so the GitHub Advisory Database, Node.js releases and Kubernetes releases were never read. Check that the Advisory Database lists reviewed high or critical Leads, then add the per-beat counts to ticket 09's Comments and tick its live-run box.
+4. **Decide two Source questions from ticket 09's Comments.** (a) AWS Security Bulletins was left out because the AWS Site Terms grant only personal, non-commercial use and bar robots; the same terms govern AWS Architecture Blog, AWS Database Blog and AWS Health Dashboard, already in the Watchlist. Keep them or remove them; to add AWS Security Bulletins, the entry is ready to paste in ticket 09. (b) GitHub Changelog was kept on the reading that reading the RSS feed GitHub offers is subscribing, not scraping under GitHub's Acceptable Use Policies §7. Confirm that reading, or remove the entry and choose another cloud and developer tools Source from research §2.2.

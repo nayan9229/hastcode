@@ -4,11 +4,15 @@
 
 **Blocked by:** 07 (`make lead KIND=bulletin` and the Source Watchlist)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Intake-seam tests against in-process stand-ins of both APIs (fixtures shaped like their documented JSON): items become Leads with title, URL, date and Source; the GHSA filter keeps only reviewed high/critical advisories in configured ecosystems; KEV keeps all
-- [ ] Test: an undated item is not offered as a Lead; it is reported once in the run summary
-- [ ] Test: a second run with validators sends a conditional request and lists nothing new on 304
-- [ ] Test: a malformed JSON response is reported for that Source and the run continues
-- [ ] Each API's documented rate limits and terms are cited in README, with the date read
-- [ ] `make test` passes; no live request in tests
+- [x] Intake-seam tests against in-process stand-ins of both APIs (fixtures shaped like their documented JSON): items become Leads with title, URL, date and Source; the GHSA filter keeps only reviewed high/critical advisories in configured ecosystems; KEV keeps all
+- [x] Test: an undated item is not offered as a Lead; it is reported once in the run summary
+- [x] Test: a second run with validators sends a conditional request and lists nothing new on 304
+- [x] Test: a malformed JSON response is reported for that Source and the run continues
+- [x] Each API's documented rate limits and terms are cited in README, with the date read
+- [x] `make test` passes; no live request in tests
+
+## Comments
+
+**2026-11-24, resolved.** Merged as `d0d0a2d` ("Merge 08: Intake reads CISA KEV and GitHub Advisories (JSON)"); the work is `fd9dd86`, `709ffac`, `869902d`, `2910e7b`, `aa49665`, `133a9ab` and `9386ac8`. Review fix: `c412e6c` (README's KEV paragraph records cve.org's Terms of Use, since KEV Leads link CVE records there). Checked at `66f6118`: the seven `json_test.go` tests pass against `httptest` stand-ins, with any other request failing the test (`offline`): KEV lists every entry; GitHub Advisories keeps only reviewed high or critical advisories in the listed ecosystems; an undated item is never a Bulletin Lead and is reported once; a second run sends conditional requests and lists nothing on 304; a malformed body fails only its Source and the run goes on. README's "The two APIs' rate limits and terms (read 2026-11-24)" cites both; `make test` passes. Left over: the GitHub Advisory Database has not been read live. It needs `GITHUB_TOKEN`, and the 2026-11-24 live run (ticket 09) had none. The Author's first `make intake` with the token exercises it (ticket 13).

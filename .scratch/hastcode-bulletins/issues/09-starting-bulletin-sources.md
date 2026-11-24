@@ -4,13 +4,13 @@
 
 **Blocked by:** 07 (`make lead KIND=bulletin` and the Source Watchlist), 08 (Intake reads CISA KEV and GitHub Advisories)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each starting Source is in the Source Watchlist as kind `bulletin` with its beat and a dated `terms` note quoting or citing its own terms page; reused runtime feeds gain a beat without changing how they feed Briefs
-- [ ] The AI-platform changelog is named, with why it was chosen and its terms
-- [ ] Any Source left out is listed in a Comments note with the reason
+- [x] Each starting Source is in the Source Watchlist as kind `bulletin` with its beat and a dated `terms` note quoting or citing its own terms page; reused runtime feeds gain a beat without changing how they feed Briefs
+- [x] The AI-platform changelog is named, with why it was chosen and its terms
+- [x] Any Source left out is listed in a Comments note with the reason
 - [ ] One live, read-only `make intake` run lists at least one Bulletin Lead per beat that had new items; the counts are recorded in a Comments note (no Piece is drafted)
-- [ ] The watchlist check passes; `make test` passes
+- [x] The watchlist check passes; `make test` passes
 
 ## Comments
 
@@ -52,3 +52,5 @@ Open Leads per beat in that run. "≤ 72 h" counts Leads dated at most 72 hours 
 | standards-and-regulation | 14 | 2 | IETF Last Call 11, EU Digital Strategy 3 |
 
 Every beat had new items, and every beat listed at least one Lead. The four os-browsers-and-runtimes Leads are `kind: brief` Leads carrying the beat, so they need `KIND=bulletin` at the pick; none was within 72 hours on this run. Chrome Releases is the loudest Source (25 Leads, every channel and platform). Its Dev, Beta and iOS posts rarely carry a Reader action, and unpicked Leads expire after 7 days.
+
+**2026-11-24, resolved; the live-run box is left for the Author.** Merged as `b20f2fa` ("Merge 09: Starting Bulletin Sources"); the work is one commit per Source (`8b70ec4`, `86c2db8`, `84861a6`, `43328cc`, `e1a0c3b`, `c1ea385`, `b2450ff`, `adfc87c`) and `8e4edea` (docs). Review fix: `c412e6c` (the KEV `terms` note adds cve.org's Terms of Use, read 2026-11-24). Checked at `66f6118`: `sources.yaml` holds the seven Bulletin Sources as `kind: bulletin`, each with a beat and a dated `terms` note; the five reused runtime feeds keep `kind: brief` and their Vertical and gain `beat: os-browsers-and-runtimes`; `TestLoadWatchlist_TheCommittedWatchlistPasses` and `TestLoadWatchlist_TheCommittedWatchlistHasASourceOnEveryBeat` pass; `make test` passes. The live-run box stays unticked: the 2026-11-24 run listed Leads on all five beats, but it had no `GITHUB_TOKEN`, so the GitHub Advisory Database, Node.js releases and Kubernetes releases were never read. Only the Author can run `make intake` with the token (ticket 13); add its per-beat counts here and tick the box then. Two questions above stay open for the Author: AWS Security Bulletins, left out under the AWS Site Terms (which also govern the three AWS Sources already watched), and the reading that lets GitHub Changelog's RSS feed in.

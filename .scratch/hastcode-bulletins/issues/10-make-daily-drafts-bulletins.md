@@ -4,11 +4,15 @@
 
 **Blocked by:** 02 (Phase 0 minutes log), 05 (Separate daily count and release), 07 (`make lead KIND=bulletin` and the Source Watchlist)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Daily review-queue seam test: a fixture run with a Bulletin lists it with Source, beat, the 72-hour deadline, the drafter's checks and the "Minutes spent" line
-- [ ] Release-seam test (or the allowance query's test from 05) covers the value `make daily` reads; a dry run of `make daily` with the switch off prints "Bulletins: 0" and picks none
-- [ ] The chooser and drafter prompts carry the Bulletin-or-Brief rule and the exclusions; a Bulletin is never assigned to a Gap Day
-- [ ] `make daily` is never run for real by an agent; any check uses its dry-run mode
-- [ ] README (daily) and runbook (§4, §5) say when Bulletins are drafted
-- [ ] `make test` passes
+- [x] Daily review-queue seam test: a fixture run with a Bulletin lists it with Source, beat, the 72-hour deadline, the drafter's checks and the "Minutes spent" line
+- [x] Release-seam test (or the allowance query's test from 05) covers the value `make daily` reads; a dry run of `make daily` with the switch off prints "Bulletins: 0" and picks none
+- [x] The chooser and drafter prompts carry the Bulletin-or-Brief rule and the exclusions; a Bulletin is never assigned to a Gap Day
+- [x] `make daily` is never run for real by an agent; any check uses its dry-run mode
+- [x] README (daily) and runbook (§4, §5) say when Bulletins are drafted
+- [x] `make test` passes
+
+## Comments
+
+**2026-11-24, resolved.** Merged as `817f4da` ("Merge 10: make daily drafts Bulletins"); the work is `f41a61e`. Review fixes: `f924da4` (the Bulletin sits outside `make daily`'s six-draft budget, so it never costs a Gap Day its Explainer; ADR-0015 gained the Consequences line), `3edce18` (the caps, beat list and 72 hours copied in `daily.sh` and `report.py` carry comments pointing at `internal/content/pace.go`). Checked at `66f6118`: `TestBulletinEntryListsSourceBeatDeadlineChecksAndMinutes`, `TestBulletinEntryCarriesTheBriefsShortListWithItsOwnLines`, `TestDryRun_SwitchOffPrintsBulletinsZeroAndPicksNone`, `TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay`, `TestDryRun_TheChooserSeesEachLeadsBeatAndBulletinWindowAndEveryBulletin` and `TestPiece_ABulletinIsDraftedAndFactCheckedByTheBulletinGuide` pass, with `TestBulletinAllowance` for the value `make daily` reads; `select.md` and `draft.md` carry the Bulletin-or-Brief rule and the exclusions, and `plan.py` never gives a Bulletin a Gap Day; no `make daily` ran on this branch (no `.scratch/daily/` change since it left `main`); README's daily rhythm and runbook §4 and §5 say when Bulletins are drafted; `make test` passes. Left over: nothing.

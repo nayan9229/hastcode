@@ -4,11 +4,15 @@
 
 **Blocked by:** 03 (Tracer: one draft Bulletin, end to end)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Build-seam tests: with a name set, About shows the section with the name and the verification sentence, and Mira's page and the Editorial Policy link to it; blank name + switch off → warning and no section; blank name + switch on → Production build fails with a plain rule
-- [ ] The Editorial Policy's Bulletins paragraph is present; the AI-note rule passes on every changed page; no page says "News"
-- [ ] `site.yaml` carries `owner_name` blank with a comment telling the Author what to put there
-- [ ] Writing-craft ticket 06 gets a Comments note pointing here for part (b)
-- [ ] README (`site.yaml` row) and the runbook mention `owner_name`
-- [ ] `make test` passes
+- [x] Build-seam tests: with a name set, About shows the section with the name and the verification sentence, and Mira's page and the Editorial Policy link to it; blank name + switch off → warning and no section; blank name + switch on → Production build fails with a plain rule
+- [x] The Editorial Policy's Bulletins paragraph is present; the AI-note rule passes on every changed page; no page says "News"
+- [x] `site.yaml` carries `owner_name` blank with a comment telling the Author what to put there
+- [x] Writing-craft ticket 06 gets a Comments note pointing here for part (b)
+- [x] README (`site.yaml` row) and the runbook mention `owner_name`
+- [x] `make test` passes
+
+## Comments
+
+**2026-11-24, resolved.** Merged as `796df97` ("Merge 11: Owner on About; policy pages"); the work is `56b73fd`. Review fixes: `970af81` (while `owner_name` is blank, Mira Vance's page and the Editorial Policy drop the sentence that links `/about/#who-is-behind-hastcode`, so nothing points at a missing section), `f23c657` (GLOSSARY "Owner" no longer names the site.yaml key), `90c5110` (the `owner_name` comment check moved to `scripts/daily/docs_test.go`). Checked at `66f6118`: the seven `TestOwner_*` builder tests and `TestSiteYAMLAsksTheAuthorForTheAdSenseAccountHoldersName` pass; the Editorial Policy has its "Bulletins" section; a production build over today's `content/` passes the AI-note rule and only warns `owner-name`; none of the three changed pages says "News"; `site.yaml` carries `owner_name: ""` with its comment; writing-craft ticket 06 has the (b) note; README's `site.yaml` row and runbook §3 and §7 name `owner_name`; `make test` passes. Left over, the Author's: fill `owner_name` (ticket 13). About's "What we publish" does not list Bulletins yet; add them once the section is live.
