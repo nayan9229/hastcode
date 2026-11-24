@@ -1,4 +1,7 @@
 ---
+# The paragraph that links /about/#who-is-behind-hastcode stays a paragraph
+# of its own: the build leaves it out while site.yaml's owner_name is blank,
+# because About then has no "Who is behind HastCode" section.
 title: "Editorial Policy"
 description: "How HastCode sources, verifies, reviews and corrects its Explainers, Briefs and Bulletins."
 ---
@@ -15,10 +18,11 @@ Every Explainer and Brief is published under our house byline,
 HastCode editorial team publishes under. Mira Vance is a disclosed house name, not
 a real individual, and its Author page says so. Bulletins are credited to
 HastCode itself. The HastCode editorial team is accountable for every
-piece. Who owns HastCode, and who verifies every claim, is set out on the
-About page under [Who is behind HastCode](/about/#who-is-behind-hastcode).
-We never present an invented person as real, and never give the byline
-invented credentials or photos.
+piece. We never present an invented person as real, and never give the
+byline invented credentials or photos.
+
+Who owns HastCode, and who verifies every claim, is set out on the About
+page under [Who is behind HastCode](/about/#who-is-behind-hastcode).
 
 ## Sources
 

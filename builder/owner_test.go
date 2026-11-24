@@ -205,3 +205,35 @@ func TestOwner_BlankNameWithBulletinsOffWarnsAndOmitsTheSection(t *testing.T) {
 		})
 	}
 }
+
+// While owner_name is blank, About has no owner section, so no page may
+// point at it or say About names the owner: the site's own pages drop the
+// paragraph that links the section, and keep the rest. With a name, the
+// same pages link it (TestOwner_TheSitesOwnPagesLinkTheSectionAndDescribeBulletins).
+func TestOwner_BlankNameLeavesNoPointerToTheMissingSection(t *testing.T) {
+	cfg := buildtest.Config()
+	cfg.OwnerName = ""
+
+	out, res := buildtest.Build(t, cfg, repoPagesTree(t))
+
+	if len(res.Errors) != 0 {
+		t.Fatalf("the site's own pages failed the build:\n%s", res)
+	}
+	if hits := buildtest.FilesContaining(t, out, ownerSection); len(hits) > 0 {
+		t.Errorf("pages link %s while About has no such section: %v", ownerSection, hits)
+	}
+	for page, keep := range map[string]string{
+		"/authors/mira-vance/": "Read how in the Editorial Policy",
+		"/editorial-policy/":   "The HastCode editorial team is accountable for every piece.",
+	} {
+		text := strings.Join(strings.Fields(buildtest.Page(t, out, page).Find("main").Text()), " ")
+		for _, claim := range []string{"Who is behind HastCode", "who is behind HastCode", "Who owns HastCode"} {
+			if strings.Contains(text, claim) {
+				t.Errorf("%s says %q while About names no owner", page, claim)
+			}
+		}
+		if !strings.Contains(text, keep) {
+			t.Errorf("%s lost %q, which does not depend on the owner's name", page, keep)
+		}
+	}
+}
