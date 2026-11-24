@@ -94,11 +94,12 @@ func pieceSections(doc *markdown.Document) []proseSection {
 	return out
 }
 
-// warnProse warns (never fails) on every Explainer's and Brief's prose
-// that breaks the voice rules' numbers. Frontmatter, code, tables,
-// blockquotes and headings are never read as prose (markdown.Prose). A
-// block still holding a TODO(author) hint is a skeleton's placeholder,
-// not prose: author-placeholder already reports it.
+// warnProse warns (never fails) on every Explainer's, Brief's and
+// Bulletin's prose that breaks the voice rules' numbers. Frontmatter,
+// code, tables, blockquotes and headings are never read as prose
+// (markdown.Prose). A block still holding a TODO(author) hint is a
+// skeleton's placeholder, not prose: author-placeholder already reports
+// it.
 func warnProse(s *site) error {
 	check := func(file string, doc *markdown.Document) {
 		for _, sec := range pieceSections(doc) {
@@ -124,6 +125,9 @@ func warnProse(s *site) error {
 		check(e.File, e.Body)
 	}
 	for _, b := range s.briefs {
+		check(b.File, b.Body)
+	}
+	for _, b := range s.bulletins {
 		check(b.File, b.Body)
 	}
 	return nil

@@ -289,7 +289,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `internal/views/analytics.go`, `layout_analytics.templ` | Google Analytics 4 (ADR-0008): the inline snippet (`analyticsSnippet`: regional `analytics_storage` consent defaults, the host guard with Google's `ga-disable-<id>` opt-out, the config) and the deferred gtag.js. Validated by `builder/step_validate_analytics_config.go` (rule `analytics-config`). Tests: `builder/ads_analytics_test.go`. |
 | `internal/views/site.css`, `stylesheet.go`, `theme.js` | The one stylesheet (inlined in every page's `<head>`, ADR-0006) and the inline theme-toggle script. |
 | `builder/step_render_authors.go`, `step_{validate,transform,render}_author_photos.go` | Author pages (`/authors/<slug>/`: h-card, photo, profiles, latest pieces via `s.authorPieces`, top-level `Person` or `Organization` by the Author's `kind`) and the square photo (validate, encode, write). |
-| `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go` | Bulletins (ADR-0015): the label and section headings the steps share, loading `content/bulletins/`, the switch (rule `bulletins-off`), and the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`). See "Bulletins" under Conventions. Tests: `builder/bulletin_test.go`. |
+| `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletin_shape.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go` | Bulletins (ADR-0015): the label and section headings the steps share, loading `content/bulletins/`, the shape (rules `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link`; Explainer links through `brief_links.go`'s `s.explainerLinks(body)`), the switch (rule `bulletins-off`), and the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`). See "Bulletins" under Conventions. Tests: `builder/bulletin_test.go`, `builder/bulletin_gates_test.go` (the shape). |
 | `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, Bulletin, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
 | `builder/step_{load_static_pages,validate_static_page_paths,render_static_pages}.go`, `step_render_not_found.go` | Static pages from `content/pages/` (slug may not take a Vertical or reserved path, rule `page-path`) and the noindex `/404.html`. |
 | `builder/step_validate_owner_name.go`, `step_transform_owner_section.go`, `internal/views/partial_owner.templ` | Owner on About (ADR-0015): rule `owner-name` on site.yaml's `owner_name`, and the "Who is behind HastCode" section (`views.OwnerSection`, anchor `views.OwnerSectionID`) inserted after About's intro. See "Owner on About" under Conventions. Tests: `builder/owner_test.go`. |
@@ -340,7 +340,7 @@ load bulletins 26, exclude drafts (production only; Explainers, Briefs
 and Bulletins) 30, draw hero cards 35 (every Explainer, Brief and Bulletin without
 `hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, owner name 8 (`owner-name`), references 10, Brief references 12,
 no AI note 13 (`ai-note`), Fact Packs 15, unique slugs 20, static page paths 25, Explainer skeleton 30, Repo Profile
-skeleton 32, Brief skeleton 35, section-length warning 40, prose warnings 41
+skeleton 32, Brief skeleton 35, Bulletin shape 36 (`bulletin-*`), section-length warning 40, prose warnings 41
 (`sentence-length`, `banned-word`, `question-heading`), Bulletins switch 44 (`bulletins-off`), verified gate 45, Review-overdue warning 50, validate heroes 50
 (Explainers, Briefs and Bulletins), author photos 55; transform render diagrams 10,
 rewrite Brief Explainer links 20, merge Explainer frontmatter sources 30
@@ -399,16 +399,33 @@ ad slot follows "What happened".
 **Bulletins** (ADR-0015, GLOSSARY "Bulletin"). A short, dated report of
 one first-party document, credited to the Publisher, HastCode.
 `content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
-(`content.ParseBulletin`): `title`, `description`, `tags` (one names its
-beat: `security`, `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
-`ai-platforms` or `standards-and-regulation`), `published` (RFC 3339 with
-offset, India time `+05:30` for new ones), optional `lead_published` (the
-Lead's date, RFC 3339 with offset: when the document was published;
-`make lead KIND=bulletin` writes it, and the Lead-age rule reads it),
-`source_url` (the one
-first-party document), optional `explainers`, `draft`, `verified`,
-optional `hero`/`hero_alt`. No `author`, `vertical`, `kind`, `reviewed`,
-`related` or `sources`: any other key fails with `frontmatter`. The page
+(`content.ParseBulletin`): `title`, `description`, `tags` (the first names
+its beat, one of `content.BulletinBeats`: `security`,
+`cloud-and-developer-tools`, `os-browsers-and-runtimes`, `ai-platforms` or
+`standards-and-regulation`), `published` (RFC 3339 with offset, India time
+`+05:30` for new ones), `lead_published` (the date of the document it
+reports, the Lead's, RFC 3339 with offset; `make lead KIND=bulletin` writes
+it; optional to parse, required by `bulletin-lead-age`), `source_url` (the
+one first-party document; a list parses, into `SourceURLs`, so
+`bulletin-source` can name the count),
+optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`.
+`author`, `vertical` and `kind` parse (`ForeignKeys`) only to fail
+`bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
+with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
+36, errors in production and preview, every message ending "see
+docs/editorial/bulletin-writing-guide.md"): ≤ 250 words incl. headings
+(`bulletin-length`); H2s exactly "What changed", "Who is affected and what
+to do", "Why it matters", in that order, with nothing before the first
+(`bulletin-sections`); exactly one absolute http(s) `source_url`
+(`bulletin-source`; that it is first-party is the Author's check);
+`lead_published` present, not after `published` and at most 72 hours
+before it, each in its own offset (`bulletin-lead-age`); the first tag a
+beat and no second beat (`bulletin-beat`); no `author`, `vertical` or
+`kind` (`bulletin-keys`); an Explainer link is optional, but each names a
+live Explainer by its path `/{vertical}/{slug}/` (an unknown or draft one
+is `broken-link`, a bare slug is `bulletin-explainer-link`) and
+`explainers` lists exactly the linked slugs (`bulletin-explainer-link`).
+The prose warnings run on Bulletins too. The page
 (`step_render_bulletins.go`, `article_bulletin.templ`) has the label
 "Bulletin", the title, the three H2 sections "What changed", "Who is
 affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
@@ -425,8 +442,7 @@ bulletin" and "our bulletins" count as the site's own work), `unverified`,
 `author-placeholder` and the hero rules, and it has its own `publish-pace`
 cap of one a day ("The publish-pace gate") and its own place in `make
 release` (refused while the switch is off, never re-dated to a Gap Day;
-"The daily rhythm"). Not yet: the shape rules
-(length, sections, one source, Lead age, beat),
+"The daily rhythm"). Not yet:
 the Bulletins index, menu link, feed and sitemaps (later tickets in
 `.scratch/hastcode-bulletins/`). Writing one: `make lead ID=…
 KIND=bulletin` (README "Intake") writes the skeleton from a Lead, or copy
@@ -504,7 +520,8 @@ production and preview builds both print them, so `make release`, `make
 dev` and `make daily`'s page check show them. `section-length`
 (`step_validate_section_length.go`, Explainers only): an H2 section over
 250 words of prose, code excluded. The prose warnings
-(`step_validate_prose.go`, every Explainer kind and every Brief) turn
+(`step_validate_prose.go`, every Explainer kind, every Brief and every
+Bulletin) turn
 voice rule 5 in `docs/editorial/house-byline-voice.md` into numbers:
 `sentence-length` is a sentence over 30 words (the message names its H2,
 or "the opening" before the first one, its first six words and its word
@@ -766,8 +783,9 @@ parsed output. Helpers in `internal/buildtest`:
   the parser, and `e.FactPack = nil` leaves the JSON out), `ValidBrief()` +
   `Tree.WithBrief(b)` (meets the Brief skeleton; links `ValidExplainer()` by
   slug, so use it with `ValidTree()`), `ValidBulletin()` +
-  `Tree.WithBulletin(b)` (a draft Bulletin with the three sections, a beat
-  tag, `published` in India time and no `hero`; set `Draft = false`,
+  `Tree.WithBulletin(b)` (a draft Bulletin that meets the Bulletin shape:
+  the three sections, the beat tag first, one `source_url`, `published` in
+  India time with `lead_published` 11 hours before it, and no `hero`; set `Draft = false`,
   `Verified`, a pinned `cfg.Now` and `cfg.BulletinsEnabled` for a live
   one), `RoundupProfiles()` +
   `RoundupBrief()` (the Friday roundup: five Profiles with Fact Packs and

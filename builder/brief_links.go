@@ -7,15 +7,17 @@ import (
 	"github.com/yuin/goldmark/ast"
 
 	"hastcode.com/site/internal/content"
+	"hastcode.com/site/internal/markdown"
 )
 
 // A Brief links into Explainers from its body. The Author may write the
 // link as the Explainer's bare slug ("raft-leader-election") or its site
 // path ("/distributed-systems/raft-leader-election", trailing slash and
 // #fragment optional); the build checks the target exists and renders the
-// canonical trailing-slash URL.
+// canonical trailing-slash URL. A Bulletin may link Explainers too, by
+// path only.
 
-// explainerLink is a Brief body link that points at an Explainer.
+// explainerLink is a body link that points at an Explainer.
 type explainerLink struct {
 	node *ast.Link
 	slug string
@@ -25,12 +27,13 @@ type explainerLink struct {
 	fragment string
 }
 
-// explainerLinks returns the links in b's body that point at an
+// explainerLinks returns the links in a Piece's body that point at an
 // Explainer, in document order. External URLs, fragment-only links and
-// links to other site pages are not Explainer links.
-func (s *site) explainerLinks(b *content.Brief) []explainerLink {
+// links to other site pages are not Explainer links. (A Bulletin links an
+// Explainer by its path only; see checkBulletinExplainerLinks.)
+func (s *site) explainerLinks(body *markdown.Document) []explainerLink {
 	var links []explainerLink
-	_ = ast.Walk(b.Body.Root, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+	_ = ast.Walk(body.Root, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		link, ok := n.(*ast.Link)
 		if !entering || !ok {
 			return ast.WalkContinue, nil
