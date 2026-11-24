@@ -128,7 +128,8 @@ lead-dismiss: generate
 # 0 while BACKLOG=4 Explainer drafts wait; forcing it skips Gap Days),
 # PARALLEL=N (4), LOOKBACK=N (3) days checked for Gap Days, TOTAL=N (6)
 # drafts a run (ADR-0012). Drafting keeps pace with the two-a-day Publish
-# cap (ADR-0010).
+# cap (ADR-0010), plus at most one Bulletin, only while site.yaml's
+# bulletins_enabled is true and today has none yet (ADR-0015).
 daily: generate
 	BRIEFS="$(BRIEFS)" EXPLAINERS="$(EXPLAINERS)" BACKLOG="$(BACKLOG)" PARALLEL="$(PARALLEL)" DRY="$(DRY)" LOOKBACK="$(LOOKBACK)" TOTAL="$(TOTAL)" scripts/daily.sh
 
