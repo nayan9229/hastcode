@@ -1,0 +1,15 @@
+package views
+
+// BulletinsIndex is one page of the Bulletins index (ADR-0015). It is
+// only written while the section has a live Bulletin, so it is never
+// empty. Items come from PieceList (h-entry with p-name, u-url,
+// p-summary, dt-published).
+templ BulletinsIndex(p BulletinsIndexPage) {
+	@Layout(p.Page) {
+		<section class="listing">
+			<h1>{ p.Heading }</h1>
+			@PieceList("bulletin-list", p.Items, 2)
+			@PaginationNav(p.Pagination)
+		</section>
+	}
+}

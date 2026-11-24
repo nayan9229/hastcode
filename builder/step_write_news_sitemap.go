@@ -29,27 +29,43 @@ type sitemapNews struct {
 	Title           string `xml:"news:title"`
 }
 
-// writeNewsSitemap writes /news-sitemap.xml: the Briefs published in the
-// 48 hours up to the build clock (s.cfg.Now), newest first, at most
-// newsMaxEntries. Explainers are evergreen, not news, and never appear.
-// With no recent Brief it is an empty urlset (Google: a warning, no harm).
+// newsEntry is a dated Piece the news sitemap may list.
+type newsEntry struct {
+	url, title string
+	published  time.Time
+}
+
+// writeNewsSitemap writes /news-sitemap.xml: the Briefs and live Bulletins
+// published in the 48 hours up to the build clock (s.cfg.Now), newest
+// first, at most newsMaxEntries. Explainers are evergreen and never
+// appear. With no recent Brief or Bulletin it is an empty urlset (Google:
+// a warning, no harm).
 func writeNewsSitemap(s *site) error {
-	doc := sitemapDoc{NS: sitemapNS, NewsNS: newsSitemapNS}
+	var recent []newsEntry
 	since := s.cfg.Now.Add(-newsWindow)
-	for _, b := range newestBriefs(s.publishedBriefs()) {
-		if len(doc.URLs) == newsMaxEntries {
-			break
+	add := func(url, title string, published time.Time) {
+		if published.Before(since) || published.After(s.cfg.Now) || !s.isWritten(url) {
+			return
 		}
-		if b.Published.Before(since) || b.Published.After(s.cfg.Now) || !s.isWritten(briefURL(b)) {
-			continue
-		}
+		recent = append(recent, newsEntry{url: url, title: title, published: published})
+	}
+	for _, b := range s.publishedBriefs() {
+		add(briefURL(b), b.Title, b.Published)
+	}
+	for _, b := range s.liveBulletins() {
+		add(bulletinURL(b), b.Title, b.Published)
+	}
+	recent = newestFirst(recent, func(e newsEntry) (time.Time, string) { return e.published, e.url })
+
+	doc := sitemapDoc{NS: sitemapNS, NewsNS: newsSitemapNS}
+	for _, e := range recent[:min(len(recent), newsMaxEntries)] {
 		doc.URLs = append(doc.URLs, sitemapEntry{
-			Loc: s.absURL(briefURL(b)),
+			Loc: s.absURL(e.url),
 			News: &sitemapNews{
 				Name:            views.PublicationName,
 				Language:        newsLanguage,
-				PublicationDate: b.Published.Format(time.RFC3339),
-				Title:           b.Title,
+				PublicationDate: e.published.Format(time.RFC3339),
+				Title:           e.title,
 			},
 		})
 	}

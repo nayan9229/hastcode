@@ -151,6 +151,9 @@ func (s *site) linkTargetsNotWritten() map[string]bool {
 	for slug := range s.verticals {
 		allowed[verticalFeedURL(slug)] = true
 	}
+	if s.bulletinsLive() {
+		allowed[bulletinsFeedURL] = true
+	}
 	return allowed
 }
 
