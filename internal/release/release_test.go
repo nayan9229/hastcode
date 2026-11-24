@@ -370,7 +370,8 @@ func TestRelease_SwitchOffRefusesANamedBulletin(t *testing.T) {
 
 // Today's Bulletin allowance is what make daily may draft (spec "Daily
 // allowance"): 0 while the switch is off or when today already has a
-// Bulletin, live or drafted; otherwise 1.
+// Bulletin, live or drafted; otherwise 1. A 0 comes with its reason, the
+// one make daily prints.
 func TestBulletinAllowance(t *testing.T) {
 	now := clock("2026-11-24T10:00:00+05:30")
 	for _, tc := range []struct {
@@ -378,19 +379,20 @@ func TestBulletinAllowance(t *testing.T) {
 		bulletin func(t *testing.T, dir string)
 		switched release.Bulletins
 		want     int
+		reason   string
 	}{
-		{"switch off", nil, release.BulletinsOff, 0},
-		{"switch on, none today", nil, release.BulletinsOn, 1},
+		{"switch off", nil, release.BulletinsOff, 0, "bulletins_enabled is false in site.yaml"},
+		{"switch on, none today", nil, release.BulletinsOn, 1, ""},
 		{"switch on, a live Bulletin today", func(t *testing.T, dir string) {
 			piece(t, dir, "bulletins/live.md", "2026-11-24T07:00:00+05:30", false)
-		}, release.BulletinsOn, 0},
+		}, release.BulletinsOn, 0, "2026-11-24 already has one, live or drafted"},
 		{"switch on, a drafted Bulletin today", func(t *testing.T, dir string) {
 			piece(t, dir, "bulletins/draft.md", "2026-11-24T09:30:00+05:30", true)
-		}, release.BulletinsOn, 0},
+		}, release.BulletinsOn, 0, "2026-11-24 already has one, live or drafted"},
 		{"switch on, Bulletins on other days only", func(t *testing.T, dir string) {
 			piece(t, dir, "bulletins/yesterday.md", "2026-11-23T23:50:00+05:30", false)
 			piece(t, dir, "bulletins/tomorrow.md", "2026-11-25T00:10:00+05:30", true)
-		}, release.BulletinsOn, 1},
+		}, release.BulletinsOn, 1, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -399,12 +401,12 @@ func TestBulletinAllowance(t *testing.T) {
 			if tc.bulletin != nil {
 				tc.bulletin(t, dir)
 			}
-			got, err := release.BulletinAllowance(dir, now, tc.switched)
+			got, reason, err := release.BulletinAllowance(dir, now, tc.switched)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got != tc.want {
-				t.Errorf("BulletinAllowance = %d, want %d", got, tc.want)
+			if got != tc.want || reason != tc.reason {
+				t.Errorf("BulletinAllowance = %d, %q; want %d, %q", got, reason, tc.want, tc.reason)
 			}
 		})
 	}
@@ -417,7 +419,7 @@ func TestBulletinAllowance_TodayIsTheClocksOwnDay(t *testing.T) {
 	dir := t.TempDir()
 	piece(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", true)
 
-	got, err := release.BulletinAllowance(dir, clock("2026-11-25T00:10:00+05:30"), release.BulletinsOn)
+	got, _, err := release.BulletinAllowance(dir, clock("2026-11-25T00:10:00+05:30"), release.BulletinsOn)
 	if err != nil || got != 1 {
 		t.Errorf("BulletinAllowance = %d, %v; want 1", got, err)
 	}
@@ -430,36 +432,12 @@ func TestBulletinAllowance_WritesNothing(t *testing.T) {
 	before := snapshot(t, dir)
 
 	for _, s := range []release.Bulletins{release.BulletinsOff, release.BulletinsOn} {
-		if _, err := release.BulletinAllowance(dir, clock("2026-11-24T10:00:00+05:30"), s); err != nil {
+		if _, _, err := release.BulletinAllowance(dir, clock("2026-11-24T10:00:00+05:30"), s); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if after := snapshot(t, dir); !reflect.DeepEqual(after, before) {
 		t.Errorf("the allowance query changed the content tree:\nbefore %v\nafter  %v", before, after)
-	}
-}
-
-func TestReadSwitch_ReadsBulletinsEnabledFromSiteYAMLOffByDefault(t *testing.T) {
-	dir := t.TempDir()
-	for yaml, want := range map[string]release.Bulletins{
-		"":                           release.BulletinsOff,
-		"bulletins_enabled: false\n": release.BulletinsOff,
-		"bulletins_enabled: true\n":  release.BulletinsOn,
-	} {
-		path := filepath.Join(dir, "site.yaml")
-		if err := os.WriteFile(path, []byte("site_url: https://hastcode.test\nverticals: [{slug: a, name: A, order: 1}]\n"+yaml), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		got, err := release.ReadSwitch(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got != want {
-			t.Errorf("site.yaml with %q: switch = %v, want %v", yaml, got, want)
-		}
-	}
-	if _, err := release.ReadSwitch(filepath.Join(dir, "missing.yaml")); err == nil {
-		t.Error("ReadSwitch on a missing site.yaml returned no error")
 	}
 }
 

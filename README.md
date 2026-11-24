@@ -310,7 +310,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `api/subscribe.go` | Vercel Go function entry (package `handler`, `func Handler`). Wiring only. No other `.go` files here: each becomes a function. |
 | `cmd/subscribe/` | Local run of the subscribe function plus the built site, behind the built `config.json` routes. |
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
-| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`), `ReadSwitch` (site.yaml's `bulletins_enabled`, as `Bulletins`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; `Plan.Held` lists the Bulletins left as drafts while the switch is off; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-site`); the script runs it, then the production build, then commits. See "Intake". |
+| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-site`), and reads `bulletins_enabled` from `-site` through `builder.LoadConfig`; the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
 | `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical, then Briefs, then live Bulletins). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
@@ -465,8 +465,9 @@ lawyer's written answer and Phase 0, ADR-0015). While false, a
 cannot bypass the switch, and production drops draft Bulletins like any
 draft, so nothing links to Bulletins and no menu shows them. Previews
 render draft Bulletins either way and only warn (`bulletins-off`) on a
-non-draft one. `make release` reads the same switch (`release.ReadSwitch`,
-through `builder.LoadConfig`): while false it releases no Bulletin, and
+non-draft one. `make release` reads the same switch (`cmd/release`
+reads it through `builder.LoadConfig` and passes it to `internal/release`
+as a `release.Bulletins`): while false it releases no Bulletin, and
 today's Bulletin allowance (`cmd/release -bulletin-allowance`, for `make
 daily`) is 0, so `make daily` drafts none. While true, `make daily` drafts
 at most one a day and a verified non-draft Bulletin publishes. No
@@ -763,8 +764,8 @@ Everything must work without JS.
 
 **Tests.** These seams are tested, and only these (spec "Testing
 Decisions", plus the Release seam of ADR-0012: `internal/release`'s
-`GapDays`, `Redate`, `BulletinAllowance`, `ReadSwitch`, `NewPlan` and
-`Apply` on a temp content tree, package `release_test`, helpers `piece`
+`GapDays`, `Redate`, `BulletinAllowance`, `NewPlan` and
+`Apply` on a temp content tree, with the Bulletins switch passed in, package `release_test`, helpers `piece`
 (Explainer, Brief or Bulletin by path), `clock` and `snapshot` (every file
 with its contents and modification time, to show a query wrote nothing), and the Crawl-check
 seam: `internal/crawlcheck`'s `Checker.Run` against local stand-ins of

@@ -4,9 +4,9 @@
 // Explainer to such a day, today's Bulletin allowance for make daily, and
 // releasing drafts against both daily caps (two Explainers and Briefs, one
 // Bulletin) while keeping the Publication Day each one carries. It edits
-// frontmatter lines in place, reads site.yaml only through the builder's
-// loader (the Bulletins switch) and knows nothing about rendering; the
-// builder's gates remain the final check.
+// frontmatter lines in place and knows nothing about site.yaml or
+// rendering: cmd/release reads the Bulletins switch and passes it in as a
+// Bulletins value. The builder's gates remain the final check.
 package release
 
 import (
@@ -19,7 +19,6 @@ import (
 	"strings"
 	"time"
 
-	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/content"
 )
 
@@ -119,17 +118,19 @@ func GapDays(contentDir string, now time.Time, lookBack int) ([]Gap, error) {
 
 // BulletinAllowance is how many Bulletins make daily may draft today
 // (spec "Daily allowance"): 0 while bulletinsSwitch is off, else
-// content.MaxBulletinsPerDay less the Bulletins, live or drafted, that already
-// carry today, never below 0. Today is now's calendar day in now's own
-// location (cmd/release passes the India clock). A Bulletin is never
-// drafted for a Gap Day, so only today counts. It reads and never writes.
-func BulletinAllowance(contentDir string, now time.Time, bulletinsSwitch Bulletins) (int, error) {
+// content.MaxBulletinsPerDay less the Bulletins, live or drafted, that
+// already carry today, never below 0. When it is 0, reason says why, in
+// words make daily prints; otherwise reason is "". Today is now's calendar
+// day in now's own location (cmd/release passes the India clock). A
+// Bulletin is never drafted for a Gap Day, so only today counts. It reads
+// and never writes.
+func BulletinAllowance(contentDir string, now time.Time, bulletinsSwitch Bulletins) (n int, reason string, err error) {
 	if bulletinsSwitch == BulletinsOff {
-		return 0, nil
+		return 0, "bulletins_enabled is false in site.yaml", nil
 	}
 	pieces, err := load(contentDir)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	today := now.Format(time.DateOnly)
 	allowance := content.MaxBulletinsPerDay
@@ -138,7 +139,10 @@ func BulletinAllowance(contentDir string, now time.Time, bulletinsSwitch Bulleti
 			allowance--
 		}
 	}
-	return max(allowance, 0), nil
+	if allowance <= 0 {
+		return 0, today + " already has one, live or drafted", nil
+	}
+	return allowance, "", nil
 }
 
 // Redate moves a draft's Publication Day to day (YYYY-MM-DD), keeping the
@@ -280,25 +284,15 @@ func (p *Plan) Verified(piece Piece) string {
 	return p.now.In(piece.Published.Location()).Format(time.DateOnly)
 }
 
-// Bulletins is site.yaml's bulletins_enabled switch (ADR-0015), as the
-// release reads it.
+// Bulletins is site.yaml's bulletins_enabled switch (ADR-0015). cmd/release
+// reads it through the builder's own loader, so the release and the build
+// read the same switch, and passes it in.
 type Bulletins bool
 
 const (
 	BulletinsOff Bulletins = false
 	BulletinsOn  Bulletins = true
 )
-
-// ReadSwitch reads bulletins_enabled from the site config (site.yaml)
-// through the builder's own loader, so the release and the build read the
-// same switch. Absent means off.
-func ReadSwitch(siteConfig string) (Bulletins, error) {
-	cfg, err := builder.LoadConfig(siteConfig)
-	if err != nil {
-		return BulletinsOff, err
-	}
-	return Bulletins(cfg.BulletinsEnabled), nil
-}
 
 // NewPlan plans a release of the drafts named by files (paths relative to
 // the content directory, the repo root or absolute; every one must be a
@@ -349,7 +343,7 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 	}
 	if len(releases) == 0 {
 		if len(held) > 0 {
-			return nil, fmt.Errorf("no drafts to release: the only drafts are Bulletins, and %s: %s", switchedOff, paths(held))
+			return nil, fmt.Errorf("no drafts to release: the only drafts are Bulletins, and %s: %s", switchedOff, Paths(held))
 		}
 		return nil, errors.New("no drafts to release")
 	}
@@ -362,8 +356,9 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 // switchedOff says why no Bulletin is released.
 const switchedOff = "bulletins_enabled is false in site.yaml, so every Bulletin stays a draft until the Author turns Bulletins on (ADR-0015)"
 
-// paths joins the Pieces' paths with commas.
-func paths(pieces []Piece) string {
+// Paths joins the Pieces' paths with commas, as a message names them
+// (Plan.Held, say).
+func Paths(pieces []Piece) string {
 	var s []string
 	for _, p := range pieces {
 		s = append(s, p.Path)

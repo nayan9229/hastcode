@@ -29,6 +29,7 @@ import (
 	"strings"
 	"time"
 
+	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/content"
 	"hastcode.com/site/internal/release"
 )
@@ -81,21 +82,21 @@ func main() {
 		}
 		return
 	}
-	bulletins, err := release.ReadSwitch(*site)
+	// The Bulletins switch, read through the builder's own loader so the
+	// release and the build read the same site.yaml the same way.
+	cfg, err := builder.LoadConfig(*site)
 	if err != nil {
 		fail(err)
 	}
+	bulletins := release.Bulletins(cfg.BulletinsEnabled)
 	if *allowance {
-		n, err := release.BulletinAllowance(*content, now, bulletins)
+		n, reason, err := release.BulletinAllowance(*content, now, bulletins)
 		if err != nil {
 			fail(err)
 		}
 		fmt.Println(n)
-		switch {
-		case bulletins == release.BulletinsOff:
-			fmt.Fprintf(os.Stderr, "release: no Bulletin today: bulletins_enabled is false in %s\n", *site)
-		case n == 0:
-			fmt.Fprintf(os.Stderr, "release: no Bulletin today: %s already has one, live or drafted\n", now.Format(time.DateOnly))
+		if reason != "" {
+			fmt.Fprintln(os.Stderr, "release: no Bulletin today:", reason)
 		}
 		return
 	}
@@ -104,11 +105,7 @@ func main() {
 		fail(err)
 	}
 	if len(plan.Held) > 0 {
-		var held []string
-		for _, p := range plan.Held {
-			held = append(held, p.Path)
-		}
-		fmt.Fprintf(os.Stderr, "release: left as drafts, because bulletins_enabled is false in %s (ADR-0015): %s\n", *site, strings.Join(held, ", "))
+		fmt.Fprintf(os.Stderr, "release: left as drafts, because bulletins_enabled is false in %s (ADR-0015): %s\n", *site, release.Paths(plan.Held))
 	}
 	verb := "released"
 	if *dry {
