@@ -41,6 +41,18 @@ You need these installed and working once:
 
 Quick health check: `make check` must end with `ok` lines and no `FAIL`.
 
+Put the owner's name on the About page (once). Open `site.yaml`, find
+`owner_name: ""` and type the AdSense account holder's name between the
+quotes, exactly as Readers should see it, for example
+`owner_name: "First Last"`. Commit and push it like any other change;
+it reaches the live site with your next Publish. The About page then gets a short "Who is behind HastCode" section: it
+says HastCode is owned by that name and that one editor verifies every
+claim before release. Mira Vance's page and the Editorial Policy already
+link to it. Until you fill it in, every build prints an `owner-name`
+warning and About leaves the section out; nothing is blocked. Before you
+turn Bulletins on it must be filled in: with Bulletins on, `make build`
+stops on a blank name.
+
 Getting found by search engines (one time, by hand, about 40 minutes):
 follow "Runbook: get indexed, in order" in
 `docs/research/indexing-submission-channels.md`. In short: let
@@ -191,8 +203,15 @@ you run it; an agent never does.
 `make release DRY=1` shows what it would do.
 
 It refuses, before changing anything, when a day would end up with more
-than two pieces live. Then release fewer with `FILES=`, or delete a stale
-draft (`git rm`).
+than two Explainers and Briefs live, or more than one Bulletin. The
+message names the day and the files. Then release fewer with `FILES=`, or
+delete a stale draft (`git rm`). A Bulletin has its own slot: it never
+takes the place of an Explainer or Brief.
+
+While Bulletins are switched off (`bulletins_enabled: false` in
+`site.yaml`), `make release` never releases a Bulletin. It leaves every
+Bulletin draft as a draft, says so, and releases the rest. If you name a
+Bulletin in `FILES=`, it refuses; take it out of `FILES=`.
 
 `scripts/publish.sh vl` first sends the same commit to the QA copy
 (https://qa.hastcode.com/) if you want to look before going live.
@@ -206,7 +225,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | Error says | Meaning | Fix |
 |---|---|---|
 | `unverified` | A non-draft piece has no `verified:` line, or the date is before `published`, or in the future | Add or fix `verified:` |
-| `publish-pace` | More than 2 pieces share one `published` day | Put `draft: true` back on the extras, or give them another day |
+| `publish-pace` | More than 2 Explainers and Briefs, or more than 1 Bulletin, share one `published` day | Put `draft: true` back on the extras, or give an Explainer another day |
 | `html-size` | Page too big (limit about 51 KB) | Cut words or a diagram |
 | `broken-link` | A link in the piece is dead | Fix or remove it |
 | `brief-length` | Brief over 250 words | Cut words |
@@ -214,6 +233,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link` | A Bulletin breaks its shape: over 250 words, not the three sections in order, not one `source_url`, a Lead over 3 days old, no beat tag first, an `author`/`vertical`/`kind` line, or `explainers:` not matching its Explainer links | Do what the message says; each points at `docs/editorial/bulletin-writing-guide.md` |
 | `ai-note` | A piece or page says AI made it ("drafted with AI", "written with the help of AI", "this piece is AI-generated") | Delete that line or those words. No AI note is ever published. Writing about AI as a topic is fine |
 | `review-overdue` | An Explainer's `reviewed:` date is old | Re-read it, update `reviewed:` |
+| `owner-name` | `owner_name` in `site.yaml` is blank while Bulletins are on (with Bulletins off it is only a warning) | Type the AdSense account holder's name into `owner_name` (section 3) |
 
 **Only want the errors?** Every build also prints hundreds of writing
 warnings (below), and the errors come first, so they scroll off the top.
@@ -240,12 +260,14 @@ Code, tables, quotes in `>` boxes and link addresses are never checked.
 ### Missed a day? `make daily` fills it
 
 If you skip a morning, the next `make daily` looks back up to 3 days
-(counted from today in India) for days with fewer than two pieces (a
-**Gap Day**) and drafts Explainers for them, oldest day first, two per
+(counted from today in India) for days with fewer than two Explainers and
+Briefs (a **Gap Day**; a Bulletin on that day does not count) and drafts
+Explainers for them, oldest day first, two per
 day, up to 6 drafts in one run. Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
-get Briefs: a Brief is news and goes stale. (ADR-0012)
+get Briefs or Bulletins: they go stale, so they are never moved to a past
+day. (ADR-0012, ADR-0015)
 
 ### Phase 0: log your minutes for 14 days
 
@@ -349,9 +371,11 @@ not run them).
 
 ## 7. Rules to remember
 
-- Two pieces a day, counted by `published` day. The build enforces it.
-  The day is read in the piece's own time: a draft ending in `+05:30`
-  counts for its India day. Drafts are dated in India time.
+- Two pieces a day (Explainers and Briefs), counted by `published` day,
+  plus at most one Bulletin once Bulletins are on. The build and
+  `make release` enforce both. The day is read in the piece's own time:
+  a draft ending in `+05:30` counts for its India day. Drafts are dated
+  in India time.
 - `verified` is yours alone (`make release` writes it when you run it).
   Same day as `published` or later, never before, never in the future.
 - A Brief must be published within 72 hours of its Lead's date. A Brief
