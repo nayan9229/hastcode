@@ -51,6 +51,8 @@ def self_edit(kind):
     return [f"**Self-edit before you verify** ([checklist]({CHECKLIST_LINK})), ticked by you while you read the draft:"] + boxes + [""]
 
 CHECKLIST_ITEMS = checklist()
+# One per drafted Piece; scripts/daily/minutes.py reads it back.
+MINUTES = "Minutes spent: __"
 picked = json.load(open(run / "picked.json"))
 select = json.load(open(run / "select.json"))
 
@@ -86,6 +88,7 @@ for p in picked:
     if c.get("unconfirmed"):
         lines += ["**Fact-checker could not confirm:**"] + [f"- [ ] {x}" for x in c["unconfirmed"]] + [""]
     lines += self_edit(p["kind"])
+    lines += [MINUTES, ""]  # Phase 0 (ADR-0015): the Author fills it in; make minutes totals it
     if c.get("fixed") or c.get("removed"):
         lines += ["<details><summary>What the fact-checker changed</summary>", ""] \
             + [f"- Fixed: {x}" for x in c.get("fixed", [])] + [f"- Removed: {x}" for x in c.get("removed", [])] + ["", "</details>", ""]
@@ -99,7 +102,10 @@ head = [] if q.exists() else [f"# Daily review queue, {day}", "",
         f"First tick each draft's self-edit boxes while you read it, before you verify ([the checklist]({CHECKLIST_LINK})): "
         "they check the writing, not the facts, and the self-edit does not replace verification. "
         "Then verify every claim against its Source, then `make release` (ADR-0012): it sets `verified:`, removes `draft: true` and keeps each Publication Day. "
-        "Ticked self-edit boxes never stand in for `verified:`.", ""]
+        "Ticked self-edit boxes never stand in for `verified:`. "
+        "When you finish a draft, replace the `__` in its `Minutes spent: __` line with the whole minutes you spent on it, "
+        "reading and checking included (Phase 0, ADR-0015; `make minutes` totals them). "
+        "The Minutes spent line only logs your time: it never stands in for `verified:`.", ""]
 tail = ["### Not drafted", ""] + (dropped or ["- none"]) + ["", "<details><summary>Leads the editor rejected</summary>", ""] \
     + [f"- `{s['id']}`: {s['reason']}" for s in skipped] + ["", "</details>", ""]
 with open(q, "a") as f:

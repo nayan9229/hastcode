@@ -31,8 +31,9 @@ make lint-workflows  # pinned actionlint over .github/workflows/
 test ./...`, about a minute; `go test -short ./...` skips the slow
 1,000-entry news-sitemap case). Build-seam tests skip, with the reason,
 when Node or the npm packages are missing, so run `npm ci` first or most
-of them will not run. The review-queue test (`scripts/daily/report_test.go`)
-runs `scripts/daily/report.py` with `python3`, which must be on `PATH`
+of them will not run. The review-queue tests (`scripts/daily/report_test.go`,
+`scripts/daily/minutes_test.go`) run `scripts/daily/report.py` and
+`scripts/daily/minutes.py` with `python3`, which must be on `PATH`
 (it is on GitHub's runners). `make vet` before committing. CI runs `make test`
 on every push (to `main`: that is all it runs) and before every Publish.
 
@@ -634,8 +635,15 @@ order and the wizard's `WEBSUB_ENABLED`, package `websub`, helpers
 and the Daily review-queue seam: `scripts/daily/report.py` run with
 python3 on the fixture run directory `scripts/daily/testdata/sample-run`
 from a scratch repo root, asserting on the review queue it writes (the
-self-edit boxes, never ticked) and on `draft.md` naming the checklist,
-package `daily`, helpers `writeQueue` and `entry` in `report_test.go`): the Build seam, the Subscribe HTTP seam, the Fetch seam
+self-edit boxes, never ticked, and one blank `Minutes spent: __` line per
+draft) and on `draft.md` naming the checklist, then `scripts/daily/minutes.py`
+(`make minutes`) run with python3 and a fixed `--today` from the same root
+over queues report.py wrote for several days and the test filled in as the
+Author would, asserting on what it prints (minutes per day, the 14-day
+average, Phase 0's end, lines not filled in by file),
+package `daily`, helpers `writeQueue`, `writeQueueIn` (several days' queues
+in one root) and `entry` in `report_test.go`, `fillMinutes`, `runMinutes`
+and `line` in `minutes_test.go`): the Build seam, the Subscribe HTTP seam, the Fetch seam
 (`internal/factpack` against an in-process GitHub), the Intake seam
 (`internal/intake`'s `Run`/`Dismiss`/`Pick` against `httptest` publishers,
 a temp state directory and a fixed clock, asserting on the queue file,
@@ -1046,7 +1054,21 @@ lines, unticked, with a Brief getting only the lines that fit a Brief
 the draft, before verifying it against its Sources; they check the writing,
 not the facts, never replace verification, and no agent ticks them
 (`scripts/daily/report_test.go`, run by `make test` on a fixture run, checks
-the queue). `make daily DRY=1` chooses only; `BRIEFS=all` takes every
+the queue). **Phase 0 (ADR-0015):** right after its self-edit boxes each
+drafted Piece gets one `Minutes spent: __` line, and the queue's opening
+says it only logs the Author's time and never stands in for `verified:`.
+The Author replaces `__` with the whole minutes spent on that draft and
+commits it with the draft fixes before `make release`. **`make minutes`**
+(`scripts/daily/minutes.py`, read-only; `--today yyyy-mm-dd`, default today
+in India, and `--queues dir`, default `.scratch/daily`) reads every
+`.scratch/daily/<date>/review-queue.md` and prints the minutes per day, the
+average over the last 14 days (every minute in the window divided by 14;
+"Average over the N days so far" while Phase 0 is younger), and Phase 0's
+day and end date: it starts on the first queue that has the line, so older
+queues are left out, and ends 13 days later. A line still `__`, or not a
+plain whole number, is listed by queue file and draft path, and its day and
+the average say "incomplete"; nothing is guessed
+(`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only; `BRIEFS=all` takes every
 qualifying Brief. Run logs, each session's JSON and the run's Claude cost are
 under `.intake/daily/<run>/`. **Gap Days (ADR-0012):** a Publication Day in
 the last `LOOKBACK` (3) days with fewer than two Pieces, live or drafted,

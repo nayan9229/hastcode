@@ -20,6 +20,19 @@ const day = "2026-11-17"
 // the review queue it wrote.
 func writeQueue(t *testing.T) string {
 	t.Helper()
+	root := t.TempDir()
+	writeQueueIn(t, root, day)
+	b, err := os.ReadFile(filepath.Join(root, ".scratch", "daily", day, "review-queue.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// writeQueueIn runs report.py on the sample run for day from the scratch
+// repo root root, so several days' queues can share one root.
+func writeQueueIn(t *testing.T, root, day string) {
+	t.Helper()
 	py, err := exec.LookPath("python3")
 	if err != nil {
 		t.Fatal("make daily's check list is written by python3, which is not on PATH")
@@ -28,7 +41,6 @@ func writeQueue(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	root := t.TempDir()
 	run := filepath.Join(root, ".intake", "daily", "sample-run")
 	if err := os.MkdirAll(run, 0o755); err != nil {
 		t.Fatal(err)
@@ -61,11 +73,6 @@ func writeQueue(t *testing.T) string {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("report.py: %v\n%s", err, out)
 	}
-	b, err := os.ReadFile(filepath.Join(root, ".scratch", "daily", day, "review-queue.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
 }
 
 // entry returns the queue's text from the "### <title prefix>" heading to
@@ -174,6 +181,41 @@ func TestExplainerEntryLeavesOutBriefOnlyLinesAndNotes(t *testing.T) {
 			t.Errorf("Concept entry carries %q:\n%s", not, e)
 		}
 	}
+}
+
+// Phase 0 (ADR-0015): every drafted Piece gets one blank "Minutes spent"
+// line for the Author, straight after its self-edit boxes.
+const minutesLine = "Minutes spent: __"
+
+func TestEachDraftGetsOneBlankMinutesLineAfterItsSelfEditBoxes(t *testing.T) {
+	q := writeQueue(t)
+	for _, title := range []string{"Retry storms", "Acme's queue outage"} {
+		e := entry(t, q, title)
+		if n := strings.Count(e, minutesLine); n != 1 {
+			t.Errorf("%q entry: want one %q line, got %d:\n%s", title, minutesLine, n, e)
+			continue
+		}
+		// The line follows the last self-edit box, with only blank lines between.
+		before := strings.TrimRight(e[:strings.Index(e, minutesLine)], "\n")
+		last := before[strings.LastIndex(before, "\n")+1:]
+		if !strings.HasPrefix(last, "- [ ] Last pass: ") {
+			t.Errorf("%q entry: the %q line does not follow the self-edit boxes; the line before it is %q:\n%s", title, minutesLine, last, e)
+		}
+	}
+	if n := strings.Count(q, "\nMinutes spent:"); n != 2 {
+		t.Errorf("want 2 Minutes spent lines (one per drafted Piece, none for the Lead not drafted), got %d:\n%s", n, q)
+	}
+}
+
+func TestOpeningSaysTheMinutesLineNeverStandsInForVerified(t *testing.T) {
+	q := writeQueue(t)
+	open := q[:strings.Index(q, "\n## Run ")]
+	for _, sentence := range strings.Split(open, ". ") {
+		if strings.Contains(sentence, "Minutes spent") && strings.Contains(sentence, "never stands in for `verified:`") {
+			return
+		}
+	}
+	t.Errorf("no sentence of the opening says the Minutes spent line never stands in for `verified:`:\n%s", open)
 }
 
 func TestExplainerEntryCarriesUntickedSelfEditBoxes(t *testing.T) {

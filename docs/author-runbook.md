@@ -140,7 +140,8 @@ Open `.scratch/daily/<today>/review-queue.md`. For each draft it lists:
 - a list "Fact-checker could not confirm" (check these hardest),
 - a tick list "Self-edit before you verify": the
   [self-edit checklist](editorial/self-edit-checklist.md) for that draft
-  (a Brief gets only the lines that fit a Brief).
+  (a Brief gets only the lines that fit a Brief),
+- a line `Minutes spent: __` for your time (Phase 0, below).
 
 First, read the draft once and tick the self-edit boxes as you go. They
 check the writing (is the point clear, do the headings tell the story,
@@ -152,6 +153,20 @@ Then open the draft and its Source side by side and check every line of
 the other two lists against the Source. Fix wording in the draft yourself
 if needed. If a claim is wrong and cannot be fixed, delete the draft file
 (`git rm`).
+
+When you finish a draft, write how many minutes it took you in its
+`Minutes spent: __` line. Replace `__` with a plain whole number, for
+example `Minutes spent: 35`. Count everything: reading, the self-edit
+boxes and checking the claims. Start a timer when you open the draft and
+stop it after the last claim. This line is only your time log. It never
+stands in for `verified:`; `make release` still sets that.
+
+Then save your fixes and your minutes in one commit (`make release`
+refuses to start while files have changes):
+
+```sh
+git commit -am "Checked drafts: fixes and minutes spent"
+```
 
 To see a draft as a web page: `make dev`, then open
 http://localhost:3000. Drafts show in this local preview.
@@ -229,6 +244,51 @@ day, up to 6 drafts in one run. Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
 get Briefs: a Brief is news and goes stale. (ADR-0012)
+
+### Phase 0: log your minutes for 14 days
+
+Before any Bulletin (a new short kind of piece, still switched off) goes
+live, you log how long your checking takes, for 14 days (ADR-0015). That shows whether you have time for one more piece a
+day. Each morning, fill every draft's `Minutes spent: __` line and commit
+it (Step 2). Then, any time, see your totals. It only reads; it changes
+nothing:
+
+```sh
+make minutes
+```
+
+It prints something like this:
+
+```text
+2026-11-25  70 minutes (2 drafts)
+2026-11-26  45 minutes so far, incomplete: 1 of 2 drafts not filled in
+
+Not filled in (fill each in with whole minutes; nothing is guessed):
+- .scratch/daily/2026-11-26/review-queue.md: content/briefs/acme-queue-outage.md: blank
+
+Average over the 4 days so far: 28.8 minutes a day (115 minutes over 2026-11-25 to 2026-11-28); incomplete, so at least this: 2026-11-26 not all filled in
+Phase 0: day 4 of 14, started 2026-11-25 (the first review queue with a Minutes spent line); the 14 days end on 2026-12-08.
+```
+
+How to read it:
+
+- **One line per day**: the minutes you logged that day. "incomplete"
+  means a line that day is still `__`, or is not a plain number. Each one
+  is listed under "Not filled in" with its file. Fill it in, commit, and
+  run `make minutes` again. It never guesses a number for you.
+- **The average**: every minute logged in the last 14 days, divided by 14.
+  A day with no drafts counts as 0 minutes. Before 14 days have passed it
+  says "Average over the N days so far" and divides by those days.
+  "incomplete" means the real average is higher.
+- **When the 14 days end**: Phase 0 starts on the first day whose check
+  list has a `Minutes spent` line. It ends 13 days later, on the date the
+  "Phase 0:" line prints. From that day on it says "the 14 days ended on
+  <date>", and the average line starts "14-day average".
+
+Check lists from before Phase 0 have no `Minutes spent` line, so
+`make minutes` leaves them out. When the 14 days have ended and nothing
+is "incomplete", write the 14-day average into ticket 13
+(`.scratch/hastcode-bulletins/issues/13-turn-bulletins-on.md`).
 
 ## 5. Why did `make daily` make only Briefs today?
 
@@ -308,7 +368,7 @@ not run them).
 | Path | What is in it |
 |---|---|
 | `content/briefs/`, `content/explainers/<vertical>/` | The pieces |
-| `.scratch/daily/<date>/review-queue.md` | Your check list for that day's drafts |
+| `.scratch/daily/<date>/review-queue.md` | Your check list for that day's drafts, with a `Minutes spent` line per draft |
 | `.intake/queue.md` | Current Leads with IDs (local, not committed) |
 | `.intake/daily/<run>/` | Logs and cost of each `make daily` run |
 | `docs/editorial/` | Templates and writing guides per kind, and the self-edit checklist |
@@ -324,4 +384,5 @@ not run them).
 - **Fact Pack**: the fetched JSON beside a Repo Profile.
 - **Draft**: `draft: true` in the file; shows locally and in previews, never in production.
 - **Verified**: `verified: YYYY-MM-DD`; your record that you checked every claim.
+- **Phase 0**: the first 14 days you log your checking minutes (`make minutes`), before any Bulletin goes live.
 - **Publish**: a git tag made by `scripts/publish.sh`; `cf` is production, `vl` is QA.
