@@ -234,7 +234,9 @@ It refuses, before changing anything, when a day would end up with more
 than two Explainers and Briefs live, or more than one Bulletin. The
 message names the day and the files. Then release fewer with `FILES=`, or
 delete a stale draft (`git rm`). A Bulletin has its own slot: it never
-takes the place of an Explainer or Brief.
+takes the place of an Explainer or Brief. It also refuses a Bulletin
+whose Lead is more than 72 hours old by the time you release (section 7,
+"Why `make release` may refuse a Bulletin").
 
 While Bulletins are switched off (`bulletins_enabled: false` in
 `site.yaml`), `make release` never releases a Bulletin. It leaves every
@@ -507,8 +509,8 @@ differs:
   in `docs/editorial/bulletin-writing-guide.md`.
 - **Verified.** Like a Brief, against its one Source (section 4,
   Step 2). The check list gives its deadline: 72 hours after the Lead's
-  date. Missed it? Delete the draft (`git rm`); a Bulletin is never moved
-  to another day.
+  date. Missed it? `make release` refuses it as expired: delete the draft
+  (`git rm`); a Bulletin is never moved to another day.
 - **Released.** `make release` takes it with the other drafts (section
   4, Step 3). See first what it would do:
 
@@ -523,6 +525,20 @@ differs:
 - **The day already has a Bulletin**, live or another draft. It says
   `would hold 2 Bulletins, over the cap of 1 a day` and names the files.
   Release one with `FILES=` and delete the other (`git rm`).
+- **The Bulletin has expired.** More than 72 hours have passed since its
+  Lead's date (`lead_published`), counted to the moment you run `make
+  release` in India time, not to the draft's `published`. It says `has
+  expired` and names the file. A Bulletin is never moved to another day,
+  so delete it and release the rest:
+
+  ```sh
+  git rm content/bulletins/<file>.md
+  git commit -m "Delete an expired Bulletin draft"
+  make release
+  ```
+
+  A Bulletin with no `lead_published` line is refused the same way: put
+  the Lead's date back (the check list's Source shows it) or delete it.
 - **The build after it fails** with a `bulletin-...` or `owner-name`
   error: see "If `make build` fails" in section 4.
 

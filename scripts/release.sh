@@ -11,7 +11,9 @@
 # one), sets reviewed to now in that offset on an Explainer, keeps published as the
 # draft carries it (a backfilled Gap Day stays that day). Refuses before
 # touching anything when a Publication Day would exceed two Explainers and
-# Briefs, or one Bulletin (ADR-0015), naming the files. While site.yaml's
+# Briefs, or one Bulletin (ADR-0015), naming the files, and a Bulletin
+# that has expired: its lead_published more than 72 hours before now
+# (ADR-0015), whatever its published says. While site.yaml's
 # bulletins_enabled is false it releases no Bulletin: they stay drafts (and
 # one named in FILES is refused). Then runs the production build (the
 # gates) and commits. Nothing is pushed or tagged: next is git push origin

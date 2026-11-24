@@ -446,8 +446,8 @@ Piece for the site-wide rules: `duplicate-slug`, `broken-link`, `ai-note`
 ("this bulletin" and "our bulletins" count as the site's own work),
 `unverified`, `author-placeholder` and the hero rules, and it has its own
 `publish-pace` cap of one a day ("The publish-pace gate") and its own
-place in `make release` (refused while the switch is off, never re-dated
-to a Gap Day; "The daily rhythm"), and `make daily` drafts at most one a
+place in `make release` (refused while the switch is off, refused once
+expired, never re-dated to a Gap Day; "The daily rhythm"), and `make daily` drafts at most one a
 day, only while the switch is on ("When Bulletins are drafted"). Its
 index, menu link, feed, sitemaps and search are "The Bulletins section"
 below. Writing one: `make lead ID=…
@@ -1464,7 +1464,13 @@ never writes. The Author then verifies and
 runs **`make release`** (`scripts/release.sh`, `cmd/release`,
 `internal/release`): every draft, or `FILES="…"`; it refuses, naming the
 files, when a Publication Day would exceed two Explainers and Briefs, or
-one Bulletin, live plus released (ADR-0010, ADR-0015); while
+one Bulletin, live plus released (ADR-0010, ADR-0015); it refuses a
+Bulletin that has expired, naming it: its `lead_published` more than
+`content.MaxLeadAge` (72 hours) before the release clock (India time), or
+missing, whatever its `published` says (the build's `bulletin-lead-age`
+counts the same 72 hours to `published`, which a draft keeps however long
+it waits; a Brief carries no Lead date, so its 72 hours are checked only
+when `make lead` picks it); while
 `bulletins_enabled` is false it releases no Bulletin (a release of every
 draft leaves them as drafts and says so; one named in `FILES=` is
 refused); else per Piece

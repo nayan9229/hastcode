@@ -137,6 +137,7 @@ daily: generate
 # review queue. Every draft (or FILES="…"): removes draft: true, sets
 # verified to today and reviewed to now (Explainers), keeps published,
 # refuses a Publication Day over two Explainers and Briefs or one Bulletin,
+# and a Bulletin whose Lead is over 72 hours old at release (ADR-0015),
 # leaves Bulletins as drafts while bulletins_enabled is false, runs the
 # production build, commits. DRY=1 prints the plan. Then git push origin main and
 # scripts/publish.sh cf. An agent never runs it.

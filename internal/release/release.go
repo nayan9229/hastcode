@@ -12,10 +12,12 @@ package release
 import (
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -49,7 +51,10 @@ type Piece struct {
 	Kind      Kind
 	Title     string
 	Published time.Time
-	Draft     bool
+	// LeadPublished is a Bulletin's lead_published, its Lead's date; zero
+	// when absent or not RFC 3339 (NewPlan then refuses the Bulletin).
+	LeadPublished time.Time
+	Draft         bool
 }
 
 // Day is the Piece's Publication Day: the calendar day of published in its
@@ -257,12 +262,14 @@ func read(path, rel string) (Piece, error) {
 	if err != nil {
 		return Piece{}, fmt.Errorf("%s: published %q is not RFC 3339 with timezone", rel, values["published"])
 	}
+	lead, _ := time.Parse(time.RFC3339, values["lead_published"])
 	return Piece{
-		Path:      rel,
-		Kind:      kindOf(rel),
-		Title:     values["title"],
-		Published: published,
-		Draft:     values["draft"] == "true",
+		Path:          rel,
+		Kind:          kindOf(rel),
+		Title:         values["title"],
+		Published:     published,
+		LeadPublished: lead,
+		Draft:         values["draft"] == "true",
 	}, nil
 }
 
@@ -299,7 +306,10 @@ const (
 // draft), or of every draft when files is empty. While bulletinsSwitch is
 // off it releases no Bulletin: a release of every draft holds them back
 // (Plan.Held) and releases the rest, and a Bulletin named in files is
-// refused. It refuses, naming the files, when a Publication Day since
+// refused. It refuses, naming the files, a Bulletin that has expired: its
+// Lead's date (lead_published) is more than content.MaxLeadAge before now,
+// the release clock, or missing (ADR-0015). It refuses, naming the files,
+// when a Publication Day since
 // content.CapStart would hold more Explainers and Briefs, or more
 // Bulletins, live plus released, than its cap (content's
 // MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay).
@@ -347,10 +357,37 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 		}
 		return nil, errors.New("no drafts to release")
 	}
+	if gone := expired(releases, now); len(gone) > 0 {
+		return nil, errors.New(strings.Join(gone, "; "))
+	}
 	if over := overCap(pieces, releases); len(over) > 0 {
 		return nil, fmt.Errorf("over a daily cap: %s. Release fewer with FILES=, or delete a stale draft", strings.Join(over, "; "))
 	}
 	return &Plan{contentDir: contentDir, now: now, Releases: releases, Held: held}, nil
+}
+
+// expired names each Bulletin in releases that may no longer be released
+// (ADR-0015): its Lead's date is more than content.MaxLeadAge before now,
+// whatever its published says, or it has no lead_published to count from.
+// A Bulletin is never re-dated, so the only way on is to delete it.
+func expired(releases []Piece, now time.Time) []string {
+	limit := int(content.MaxLeadAge.Hours())
+	var gone []string
+	for _, p := range releases {
+		if p.Kind != Bulletin {
+			continue
+		}
+		if p.LeadPublished.IsZero() {
+			gone = append(gone, fmt.Sprintf("%s has no lead_published (the Lead's date, RFC 3339 with an offset), so its %d hours cannot be counted: add it from the Lead", p.Path, limit))
+			continue
+		}
+		if age := now.Sub(p.LeadPublished); age > content.MaxLeadAge {
+			hours := strconv.FormatFloat(math.Ceil(age.Hours()*10)/10, 'f', -1, 64)
+			gone = append(gone, fmt.Sprintf("%s has expired: its Lead is dated %s (lead_published), %s hours before this release at %s, and a Bulletin is released at most %d hours after its Lead, or not at all (ADR-0015). Delete the draft (git rm) and release the rest",
+				p.Path, p.LeadPublished.Format(time.RFC3339), hours, now.In(content.India).Format("2006-01-02 15:04 MST"), limit))
+		}
+	}
+	return gone
 }
 
 // switchedOff says why no Bulletin is released.

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -13,7 +14,9 @@ import (
 
 // piece writes a minimal Piece file under dir (content/explainers/<vertical>/,
 // content/briefs/ or content/bulletins/) with the given published timestamp
-// and draft flag. A Bulletin has no author: it is credited to the Publisher.
+// and draft flag. A Bulletin has no author: it is credited to the Publisher;
+// its Lead is dated an hour before published (lead_published; bulletin
+// sets another date).
 func piece(t *testing.T, dir, rel, published string, draft bool) string {
 	t.Helper()
 	fm := "---\ntitle: \"T " + filepath.Base(rel) + "\"\n"
@@ -22,6 +25,8 @@ func piece(t *testing.T, dir, rel, published string, draft bool) string {
 	}
 	fm += "published: \"" + published + "\"\n"
 	if strings.HasPrefix(rel, "bulletins") {
+		lead := clock(published).Add(-time.Hour).Format(time.RFC3339)
+		fm += "lead_published: \"" + lead + "\"\n"
 		fm += "source_url: https://go.dev/doc/devel/release\n"
 	} else {
 		fm += "author: ada\n"
@@ -38,6 +43,27 @@ func piece(t *testing.T, dir, rel, published string, draft bool) string {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(p, []byte(fm), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// bulletin writes a draft Bulletin like piece, with its Lead dated lead
+// ("" leaves lead_published out).
+func bulletin(t *testing.T, dir, rel, published, lead string) string {
+	t.Helper()
+	p := piece(t, dir, rel, published, true)
+	data, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := regexp.MustCompile(`(?m)^lead_published: .*\n`)
+	if lead != "" {
+		data = line.ReplaceAll(data, []byte("lead_published: \""+lead+"\"\n"))
+	} else {
+		data = line.ReplaceAll(data, nil)
+	}
+	if err := os.WriteFile(p, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return p
@@ -462,6 +488,62 @@ func snapshot(t *testing.T, dir string) map[string]string {
 		t.Fatal(err)
 	}
 	return files
+}
+
+// A Bulletin is released at most 72 hours after its Lead's date
+// (lead_published), counted to the release clock, or not at all (ADR-0015):
+// a draft that waited past that has expired, whatever its published says.
+// make release refuses it by name, changing nothing.
+func TestRelease_RefusesAnExpiredBulletinNamingTheFile(t *testing.T) {
+	dir := t.TempDir()
+	e := piece(t, dir, "explainers/distributed-systems/a.md", "2026-11-24T08:00:00+05:30", true)
+	b := bulletin(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", "2026-11-23T08:00:00+05:30")
+	before := snapshot(t, dir)
+
+	// 73 hours after the Lead: 2026-11-26 09:00 in India.
+	_, err := release.NewPlan(dir, nil, clock("2026-11-26T03:30:00Z"), release.BulletinsOn)
+	if err == nil {
+		t.Fatal("Plan released a Bulletin 73 hours after its Lead")
+	}
+	for _, want := range []string{"bulletins/b.md", "expired", "73 hours", "72 hours"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("Plan error = %v, want it to say %q", err, want)
+		}
+	}
+	if after := snapshot(t, dir); !reflect.DeepEqual(after, before) {
+		t.Error("a refused plan changed the content tree")
+	}
+
+	// Released on its own by FILES=, it is refused the same way; the
+	// Explainer alone is released.
+	if _, err := release.NewPlan(dir, []string{b}, clock("2026-11-26T03:30:00Z"), release.BulletinsOn); err == nil || !strings.Contains(err.Error(), "expired") {
+		t.Errorf("Plan with the expired Bulletin in FILES = %v, want it refused as expired", err)
+	}
+	if plan, err := release.NewPlan(dir, []string{e}, clock("2026-11-26T03:30:00Z"), release.BulletinsOn); err != nil || len(plan.Releases) != 1 {
+		t.Errorf("Plan with only the Explainer = %+v, %v; want it released", plan, err)
+	}
+}
+
+func TestRelease_ABulletinExactly72HoursAfterItsLeadIsReleased(t *testing.T) {
+	dir := t.TempDir()
+	bulletin(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", "2026-11-23T08:00:00+05:30")
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-26T08:00:00+05:30"), release.BulletinsOn)
+	if err != nil || len(plan.Releases) != 1 {
+		t.Errorf("Plan 72 hours after the Lead = %+v, %v; want the Bulletin released", plan, err)
+	}
+}
+
+// Without lead_published the 72 hours cannot be counted, so the release
+// refuses the Bulletin before the build would.
+func TestRelease_RefusesABulletinWithoutItsLeadsDate(t *testing.T) {
+	dir := t.TempDir()
+	bulletin(t, dir, "bulletins/b.md", "2026-11-24T09:30:00+05:30", "")
+
+	_, err := release.NewPlan(dir, nil, clock("2026-11-24T10:00:00+05:30"), release.BulletinsOn)
+	if err == nil || !strings.Contains(err.Error(), "bulletins/b.md") || !strings.Contains(err.Error(), "lead_published") {
+		t.Errorf("Plan = %v, want a refusal naming bulletins/b.md and lead_published", err)
+	}
 }
 
 // A Bulletin, like a Brief, is never backfilled to a Gap Day (ADR-0012,
