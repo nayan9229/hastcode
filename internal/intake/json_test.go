@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -214,6 +215,104 @@ func TestRun_ListsAnUndatedItemOnceItIsDated(t *testing.T) {
 
 	if len(report.New) != 1 || report.New[0].Title != "Example Networks EdgeGate Command Injection Vulnerability (CVE-2026-41300)" {
 		t.Errorf("run after the date was added lists %+v, want the now dated entry", report.New)
+	}
+}
+
+// Polite to the JSON APIs (spec story 47): each run after the first sends
+// the stored validators back, and a 304 lists nothing and keeps the queue.
+func TestRun_AsksBothJSONAPIsConditionallyAndListsNothingNewOn304(t *testing.T) {
+	feeds := newFeedServer(t)
+	body, err := os.ReadFile(filepath.Join("testdata", "json", "kev.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const etag, lastModified = `"6919a7c3-1b5e2"`, "Sun, 25 Oct 2026 18:02:12 GMT"
+	feeds.handle("/kev.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", etag)
+		w.Header().Set("Last-Modified", lastModified)
+		if r.Header.Get("If-None-Match") == etag {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(body)
+	})
+	in, gh := newIntakeWithGitHub(t, writeWatchlist(t, feeds, "sources:\n"+kevSource+advisorySource))
+	gh.serveAdvisories("advisories.json")
+	offline(t, in, feeds.srv, gh.srv)
+	first := readQueueAfterRun(t, in)
+
+	report := mustRun(t, in)
+
+	if len(report.New) != 0 || len(report.Failed) != 0 {
+		t.Errorf("second run: new %+v, failed %+v; want nothing new and no failure", report.New, report.Failed)
+	}
+	if got := readQueue(t, in); len(got) != len(first) || len(got) != 6 {
+		t.Errorf("after the 304s the queue holds %d Leads, want the first run's %d (3 KEV, 3 advisories)", len(got), len(first))
+	}
+	kev := feeds.requestsTo("/kev.json")
+	if len(kev) != 2 {
+		t.Fatalf("/kev.json requested %d times, want once per run", len(kev))
+	}
+	if h := kev[0].Header; h.Get("If-None-Match") != "" || h.Get("If-Modified-Since") != "" {
+		t.Errorf("first KEV request is conditional, want a plain GET")
+	}
+	if h := kev[1].Header; h.Get("If-None-Match") != etag || h.Get("If-Modified-Since") != lastModified {
+		t.Errorf("second KEV request sent If-None-Match %q, If-Modified-Since %q; want the stored %q and %q",
+			h.Get("If-None-Match"), h.Get("If-Modified-Since"), etag, lastModified)
+	}
+	ghsa := gh.requestLog()
+	if len(ghsa) != 2 {
+		t.Fatalf("GitHub got %d requests, want one per run", len(ghsa))
+	}
+	if ghsa[0].Header.Get("If-None-Match") != "" {
+		t.Errorf("first advisories request is conditional, want a plain GET")
+	}
+	if second := ghsa[1]; second.Header.Get("If-None-Match") == "" || second.Status != http.StatusNotModified ||
+		second.Header.Get("Authorization") != "Bearer "+testToken {
+		t.Errorf("second advisories request: If-None-Match %q, Authorization %q, answered %d; want the stored ETag, the token (an authorised 304 costs no rate limit), 304",
+			second.Header.Get("If-None-Match"), second.Header.Get("Authorization"), second.Status)
+	}
+}
+
+// A JSON API that answers 200 with a broken body fails its own Source, by
+// name, and every other Source still runs.
+func TestRun_ReportsAMalformedJSONResponseForItsSourceAndGoesOn(t *testing.T) {
+	feeds := newFeedServer(t)
+	feeds.setBody("/kev.json", []byte(`{"title": "CISA Catalog of Known Exploited Vulnerabilities", "vulnerabilities": [{"cveID": "CVE-2026-4`))
+	feeds.setBody("/kev-moved.json", []byte(`{"message": "This feed has moved to the new catalogue page."}`))
+	in, gh := newIntakeWithGitHub(t, writeWatchlist(t, feeds, "sources:\n"+kevSource+
+		strings.NewReplacer("name: CISA KEV", "name: CISA KEV mirror", "/kev.json", "/kev-moved.json").Replace(kevSource)+
+		advisorySource+validSource))
+	gh.setAdvisories([]byte(`[{"ghsa_id": "GHSA-2c3m-7wq4-x9fh", "summary": "cut off`))
+	offline(t, in, feeds.srv, gh.srv)
+
+	report := mustRun(t, in)
+
+	want := map[string]string{ // Source -> what its reason must mention
+		"CISA KEV":                 "JSON",
+		"CISA KEV mirror":          "no vulnerabilities array",
+		"GitHub Advisory Database": "JSON",
+	}
+	var failed []string
+	for _, f := range report.Failed {
+		failed = append(failed, f.Source)
+		if !strings.Contains(f.Reason, want[f.Source]) {
+			t.Errorf("%s failed with %q, want a reason mentioning %q", f.Source, f.Reason, want[f.Source])
+		}
+	}
+	if wantOrder := []string{"CISA KEV", "CISA KEV mirror", "GitHub Advisory Database"}; !slices.Equal(failed, wantOrder) {
+		t.Errorf("failed Sources = %q, want %q", failed, wantOrder)
+	}
+	if got := titles(readQueue(t, in)); len(got) != 2 {
+		t.Errorf("queue lists %q, want the two posts of the feed after the broken JSON Sources", got)
+	}
+	var summary strings.Builder
+	report.WriteSummary(&summary)
+	for name := range want {
+		if !strings.Contains(summary.String(), "failed "+name+": ") {
+			t.Errorf("summary does not report %s failing:\n%s", name, summary.String())
+		}
 	}
 }
 
