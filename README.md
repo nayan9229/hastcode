@@ -275,7 +275,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_validate_repo_profile_skeleton.go` | The Repo Profile skeleton: the one place the nine written headings are spelled (`repoProfileHeadings`) and where the fact sections are placed (`repoProfileFactSections`: Signals after Architecture, Changelog after Alternatives). Rules `repo-profile-sections` (a missing, extra or reordered H2, naming the heading and its position), `repo-profile-fact-section` (a hand-written Signals or Changelog) and `repo-profile-faq` (five to eight `###` questions). See "Repo Profiles" under Conventions. Tests: `builder/repo_profile_skeleton_test.go`. |
 | `internal/factpack/`, `cmd/fetch/` | The fetch command (ADR-0005): `Fetcher{GitHub, CacheDir, Now, Log}` with `Fetch(ctx, repo, markdownFile)` (ten REST calls at most, `assemble.go`; file flags from the trees, `files.go`; the Fact Pack written beside the Markdown in a stable layout, `write.go`) and `Refresh(ctx, contentDir)` (`refresh.go`; what changed, fetched-at aside, `diff.go`), whose `RefreshReport.ExitStatus()` is the command's exit status (`ExitChanged` 3 when a Fact Pack was rewritten, `ExitNothingChanged` 0). `cmd/fetch` is flags and exit codes only. Tests: `internal/factpack/*_test.go` against the in-process GitHub of `fake_test.go`. See "Repo Profiles: fetching a Fact Pack". |
 | `internal/github/` | The GitHub REST client two commands share: the fetch command (Fact Packs) and Intake (repository Sources' releases). `NewClient(getenv)` (token from `GITHUB_TOKEN`, refused when unset; `Client.UserAgent` defaults to the fetch command's `UserAgent`, Intake sets its own), `Get(ctx, path, v)` (Bearer token, the client's User-Agent, `Retry-After` and primary rate-limit headers honoured with a bounded backoff, 202 and 5xx retried a bounded number of times, `RateLimitError` when the wait exceeds the bound), `GetIfNoneMatch(ctx, path, etag, v)` (`Get` as a conditional request: a 304 returns `notModified`; Intake's releases request), `LastPage(header)`. |
-| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation, the kinds (`Kinds`, `bulletin` among them), `Beats` (`content.BulletinBeats`, the build's list) and the discovery-only hosts (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers, Beat}`, `BriefMaxAge`, `BulletinMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
+| `internal/intake/`, `cmd/intake/` | Intake (ADR-0007): `Intake{Watchlist, Verticals, StateDir, ContentDir, Templates, HTTP, GitHubURL, Getenv, Timeout, MaxAge, Now, Log}` with `Run(ctx) (*Report, error)` (`intake.go`), `Dismiss(ctx, id)` (`dismiss.go`) and `Pick(ctx, id, PickOptions)` (`pick.go`); `LoadVerticals` (site.yaml's Verticals in display order, `verticals.go`); `LoadWatchlist` and its validation, the kinds (`Kinds`, `bulletin` among them), `Beats` (`content.BulletinBeats`, the build's list) and the discovery-only hosts, `JSONFormats`, `AdvisoryAPI`, `AdvisoryEcosystems` (`watchlist.go`); a fetcher per Source type registered from its own file's `init` (`fetch.go`: `registerFetcher` and `Entry`, what a Source published before Intake decides it is a Lead; `fetch_feed.go`: RSS 2.0 and Atom; `fetch_github.go`: repository Sources' releases through `internal/github`, the first page conditional on the stored ETag, paged to the age cutoff; `fetch_kev.go`: `json` Sources in `format: cisa-kev`, every KEV entry; `fetch_advisories.go`: `format: github-advisories`, reviewed high/critical advisories in the Source's `ecosystems`, through `internal/github`); the conditional HTTP GET with User-Agent and timeout (`http.go`); per-Source validators and newest item (`source_state.go`); failed and silent Sources (`source_health.go`); `Lead` and its ID (`lead.go`); the age cutoff (`MaxAge`, `DefaultMaxAge`, `ParseMaxAge`) and the Run loop (`intake.go`); the seen-state `state.json`, decisions including `too-old` and `undated` (`state.go`); 7-day expiry (`expire.go`); covered Leads from the content tree's cited links, normalised (`covered.go`); the queue `queue.md` (`queue.go`); the run summary (`summary.go`). Run and Dismiss write only under the state directory; Pick is the only writer under the content tree: one skeleton from the kind's template (`PickOptions{Kind, Vertical, Explainers, Beat}`, `BriefMaxAge`, `BulletinMaxAge`, `DefaultTemplates`; the template filled and written as a new file in `skeleton.go`; `slugify`, the exact-slug check and the Piece a slug names in `slug.go`). `cmd/intake` is flags and exit codes only. Tests: `internal/intake/*_test.go` against `httptest` publishers (helpers: "Tests" under Conventions). See "Intake". |
 | `internal/markdown/` | goldmark `Parse` -> `*Document` (AST + source) and `Render(doc)`. Steps inspect/rewrite the AST between the two. `doc.Diagrams()` finds ```` ```mermaid ```` fences (title from a leading `%% title:` line); `doc.ReplaceDiagram(d, html)` swaps one for builder HTML; `doc.InsertHTMLAfterSection(heading, html)` places builder HTML at the end of an H2 section (a Repo Profile's fact sections). |
 | `internal/mermaid/` | Mermaid -> SVG: one batch Node process (`render.mjs`, embedded) per build, type/syntax checks, post-processing, on-disk cache by source hash, `PrefixIDs`. |
 | `internal/views/` | templ components + view-model structs (`models.go`). |
@@ -801,12 +801,18 @@ and production; helpers sit beside the tests that need
 them, package `intake_test`: `helpers_test.go` has the feed server
 (`newFeedServer`), `exampleWatchlist`/`writeWatchlist`, `newIntake`,
 `mustRun`, `readQueue`, `withoutID`, `titles`; `fakegithub_test.go` the
-fake GitHub (`newFakeGitHub`, paginated releases), `newIntakeWithGitHub`,
-`tokenEnv`; `run_test.go` `readQueueAfterRun`, `filesUnder`;
+fake GitHub (`newFakeGitHub`, paginated releases, `serveAdvisories` and
+`setAdvisories` for `GET /advisories`, served whatever the query so the
+tests see Intake's own filter), `newIntakeWithGitHub`,
+`tokenEnv`; `json_test.go` `offline` (a transport that lets requests
+reach only the in-process stand-ins and fails the test on any other),
+`serveJSON` (`testdata/json/`), `bulletinLeads`, `kevSource` and
+`advisorySource` (fixtures `testdata/json/kev.json` and
+`testdata/github/advisories.json`, shaped like the documented JSON); `run_test.go` `readQueueAfterRun`, `filesUnder`;
 `expire_test.go` `at` (moves the clock), `readState`; `polite_test.go`
 `conditionalFeed`, `statusRecorder`; `github_test.go` `roundTripFunc`;
 `watchlist_test.go` `validSource`, `bulletinSource` (a bulletin Source
-on `testdata/feeds/advisories.xml`: one dated advisory, one undated);
+on `testdata/feeds/advisories.xml`: one dated advisory, one undated, never listed);
 `pick_test.go` `newPickIntake` (the example Watchlist plus
 `bulletinSource`, empty temp content tree, the real
 templates, one run done), `leadID`, `mustPick`, `readSkeleton` (a parsed
@@ -1064,6 +1070,7 @@ sources:
     site: https://kubernetes.io/blog/
     feed: https://kubernetes.io/feed.xml   # RSS 2.0 or Atom; or instead:
     # repository: kubernetes/kubernetes    # a GitHub repository (owner/name): its releases
+    # json: https://…  format: cisa-kev    # a JSON API in a declared format ("JSON Sources" below)
     vertical: infrastructure-cloud   # a slug from site.yaml
     kind: concept                    # case-study, concept, comparison, brief or bulletin
     reason: Release and feature explainers from the maintainers.
@@ -1088,12 +1095,16 @@ feeds Briefs and, picked with `KIND=bulletin`, Bulletins); it is copied
 onto its Leads like the kind and Vertical. Adding a Source is one entry
 with a reason, in its own commit. Every run
 validates the whole file first and stops before any request on an unknown
-Vertical, kind or beat, both or neither of `feed` and `repository`, a duplicate
+Vertical, kind or beat, more or fewer than one of `feed`, `repository` and
+`json`, a `json` without a known `format` (or a `format` without `json`),
+a `github-advisories` Source whose `json` is not
+`https://api.github.com/advisories` or that lists no or unknown
+`ecosystems` (or `ecosystems` on any other Source), a duplicate
 name, a missing name, site or reason, a missing Vertical (any Source but
 a bulletin one), a bulletin Source with no beat or no `terms`, a
 discovery-only site, or an unknown key, listing every
 problem by Source name. **Discovery-only sites** never become Sources
-(`site` or `feed` on their host or a subdomain; research
+(`site`, `feed` or `json` on their host or a subdomain; research
 `docs/research/tech-news-section.md` §2.7–§2.8, `discoveryOnly` in
 `internal/intake/watchlist.go`): Hacker News (`news.ycombinator.com`,
 `hacker-news.firebaseio.com`, `hn.algolia.com`), Lobsters (`lobste.rs`),
@@ -1115,9 +1126,17 @@ every Source's back catalogue. An older entry is recorded in the seen-state
 as `too-old` (seen, never listed); `make intake MAX_AGE=30d` (`-max-age
 30d`, or a Go duration such as `720h`) widens the cutoff for one run, which
 lists the `too-old` entries it now reaches as new, once. An entry with no
-date is listed once, on the run that first sees it.
+date is listed once, on the run that first sees it, except from a
+bulletin Source: **an undated item is never a Bulletin Lead** (spec story
+44; the 72-hour rule needs the document's own date). It is recorded in
+the seen-state as `undated`, never listed, and the run that first sees it
+prints `undated <Source>: "<title>" (<link>) not listed: a Bulletin Lead
+needs its document's date` once; if the publisher later dates it, the
+next run lists it then. (A Lead from any other Source picked with
+`KIND=bulletin` is refused at the pick when undated; see Picking.)
 A Lead's ID is eight characters derived from the Source's name and the
-item's RSS `guid` (else its link) or Atom `id`, the same on every run.
+item's RSS `guid` (else its link), Atom `id`, release id, KEV `cveID` or
+GHSA ID, the same on every run.
 
 **Polite fetching** (research §5.2): requests go one at a time, each with
 `User-Agent: HastCode-Intake/1 (+https://hastcode.com/contact/;
@@ -1125,7 +1144,8 @@ mira-vance@hastcode.com)` and a 30-second timeout (`Intake.Timeout`). Each
 Source's `ETag` and `Last-Modified` are stored verbatim and sent back as
 `If-None-Match` and `If-Modified-Since`; a 304 lists nothing and costs no
 body. A Source that sends neither is fetched in full every run. A Source
-that fails (network, timeout, any status but 200/304, not RSS or Atom) is
+that fails (network, timeout, any status but 200/304, not RSS or Atom,
+malformed JSON or not its declared format) is
 printed as `failed <Source>: <why>` and keeps its state; every other Source
 still runs, and the command still exits 0. Only an invalid Watchlist, the
 state file or I/O exits 1. A Source whose newest dated item is more than
@@ -1154,6 +1174,94 @@ act on, and alpha/beta/rc streams would bury the full releases); a skipped
 prerelease is not marked seen, so if the maintainers promote that same
 release to a full one, the next run lists it.
 
+**JSON Sources** (ticket 08; research `docs/research/tech-news-section.md`
+§2.4, §2.10) give `json:` (the API's URL) and a `format:` naming its
+documented shape, instead of `feed` or `repository`; Intake reads only the
+formats it has code for (`JSONFormats` in `internal/intake/watchlist.go`).
+Their filters are fixed rules in code, never AI classification
+(ADR-0007). Each is usually a Bulletin Source (`kind: bulletin`, a `beat`,
+`terms`), so its undated items are never listed (above).
+
+```yaml
+  - name: CISA Known Exploited Vulnerabilities
+    site: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    json: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    format: cisa-kev
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: CC0 1.0; not the CISA logo or DHS seal."
+    reason: Vulnerabilities exploited now, each with a required action.
+  - name: GitHub Advisory Database
+    site: https://github.com/advisories
+    json: https://api.github.com/advisories   # the only json a github-advisories Source may give
+    format: github-advisories
+    ecosystems: [npm, pip, go]   # rubygems, npm, pip, maven, nuget, composer, go, rust, erlang, actions, pub, other or swift
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://github.com/github/advisory-database: CC-BY 4.0, with credit."
+    reason: Reviewed advisories for the packages our Readers install.
+```
+
+(Examples only: the real Sources are added to `sources.yaml` by ticket 09.)
+
+- **`format: cisa-kev`** (`fetch_kev.go`): one conditional GET of the
+  catalogue file, as for a feed (`ETag` and `Last-Modified` sent back; a
+  304 lists nothing). **Every entry** is an entry (no vendor or product
+  filter; the age cutoff alone decides what is listed), keyed on its
+  `cveID`, titled `<vulnerabilityName> (<cveID>)`, linked to its CVE
+  record `https://www.cve.org/CVERecord?id=<cveID>` (the catalogue has no
+  page per entry; its own page links each entry there), dated by
+  `dateAdded` read as 00:00 UTC (a date with no time; never later than
+  CISA's US day, so the 72-hour rule can only err towards refusing). A
+  body that is not JSON or has no `vulnerabilities` array fails the Source.
+- **`format: github-advisories`** (`fetch_advisories.go`): one request
+  per run through the GitHub REST API with the repository Sources' client
+  (`GITHUB_TOKEN`, Intake's User-Agent, rate-limit handling; without the
+  token the Source fails alone and the rest run), `GET
+  /advisories?type=reviewed&sort=published&direction=desc&per_page=100`,
+  conditional on the stored `ETag`: the 100 newest reviewed advisories,
+  about a week, so no paging (an older one is past the 72-hour rule
+  anyway). **Filter**, applied in code whatever the API returned: `type`
+  reviewed (by GitHub's curators), `severity` high or critical, not
+  withdrawn (`withdrawn_at` empty), and at least one affected package in
+  an ecosystem the Source lists. An advisory is titled by its `summary`,
+  linked to its `html_url` (`https://github.com/advisories/GHSA-…`), dated
+  by `published_at`, keyed on its GHSA ID.
+
+**The two APIs' rate limits and terms** (read 2026-11-24):
+
+- **CISA KEV.** The catalogue page
+  (https://www.cisa.gov/known-exploited-vulnerabilities-catalog) offers
+  the JSON, CSV and a JSON schema
+  (`known_exploited_vulnerabilities_schema.json`, "updated 09-02-2026")
+  and states **no rate limit and no update schedule**; the file is static
+  and sends `ETag` and `Last-Modified` (research §2.4), so a daily
+  conditional GET is one small request. Licence
+  (https://www.cisa.gov/sites/default/files/licenses/kev/license.txt):
+  CC0 1.0 Universal, "may be used in any legal manner"; use of the
+  information "does not authorize you to use the CISA Logo or DHS Seal"
+  and implies no endorsement; links inside the data are governed by their
+  own sites' terms.
+- **GitHub Advisory Database.** REST endpoint
+  (https://docs.github.com/en/rest/security-advisories/global-advisories):
+  `type` defaults to `reviewed`; "By default, all responses will exclude
+  advisories for malware"; `per_page` at most 100. Rate limits
+  (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api):
+  60 requests an hour unauthenticated, 5,000 an hour with a personal
+  access token, 1,000 an hour per repository for `GITHUB_TOKEN` in
+  Actions; secondary limits of no more than 100 concurrent requests and
+  900 points a minute; on a limit, wait for `retry-after` or
+  `x-ratelimit-reset` (the client does, `internal/github`). Best
+  practices
+  (https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api):
+  make requests serially, and a conditional request answered 304 "does
+  not count against your primary rate limit" when "made while correctly
+  authorized". Terms (GitHub Terms of Service §H, API Terms): excessive
+  or abusive use may suspend API access, and "You may not share API
+  tokens to exceed GitHub's rate limitations". Data licence
+  (https://github.com/github/advisory-database): "licensed under the terms
+  of the CC-BY 4.0 open source license", so a Bulletin credits GitHub.
+
 **Where state lives**: `.intake/` at the repository root (gitignored;
 `-state` moves it, but never inside the content tree, which Intake refuses).
 `.intake/queue.md` is the queue the Author reads: every open Lead grouped
@@ -1165,7 +1273,7 @@ A date after the run clock (a publisher's clock or time zone) shows as
 `2026-10-30 (date in future)` and sorts as if published at the run clock. `.intake/state.json` is the
 seen-state: every entry ever seen, keyed by Lead ID, with its Source's
 kind, Vertical and `beat` (when it names one), its decision
-(`open`, `picked`, `dismissed`, `expired`, or `too-old`: seen, never listed) and first-seen time, plus
+(`open`, `picked`, `dismissed`, `expired`, or `too-old` and `undated`: seen, never listed) and first-seen time, plus
 per-Source state (`etag`, `last_modified`, `newest`). Deleting `.intake/` makes the next run list everything within the cutoff
 again.
 
@@ -1360,14 +1468,16 @@ may select the page), the rest of the query sorted, no trailing slash. Pages
 
 **The run summary** prints the new and open counts and the queue's path,
 then the new Leads per Vertical (site.yaml order) and per suggested kind,
-zeros included so a starving Vertical shows, how many Leads expired, then
+zeros included so a starving Vertical shows, how many Leads expired, the
+`undated` items of bulletin Sources not listed (once each), then
 the `failed` and `silent` Sources (above):
 
 ```text
 4 new Leads, 9 open: .intake/queue.md
 new by Vertical: Distributed Systems 2, Databases & Storage 2, Languages & Runtimes 0
-new by kind: case-study 2, concept 2, comparison 0, brief 0
+new by kind: case-study 2, concept 2, comparison 0, brief 0, bulletin 0
 expired 3 Leads left open 7 days
+undated Example Runtime advisories: "Example Runtime 4.0 reaches end of support" (https://security.example.com/advisories/ex-2026-0040) not listed: a Bulletin Lead needs its document's date
 ```
 
 ## Subscribe function

@@ -8,13 +8,17 @@ import (
 
 // WriteSummary prints the run summary the command shows after a run: the
 // new and open counts, where the queue is, the new Leads per Vertical and
-// per kind, how many Leads expired, then the failed and silent Sources.
+// per kind, how many Leads expired, the undated items not listed, then
+// the failed and silent Sources.
 func (r *Report) WriteSummary(w io.Writer) {
 	fmt.Fprintf(w, "%s, %d open: %s\n", plural(len(r.New), "new Lead"), r.Open, r.QueueFile)
 	fmt.Fprintf(w, "new by Vertical: %s\n", formatCounts(r.NewByVertical))
 	fmt.Fprintf(w, "new by kind: %s\n", formatCounts(r.NewByKind))
 	if r.Expired > 0 {
 		fmt.Fprintf(w, "expired %s left open %d days\n", plural(r.Expired, "Lead"), wholeDays(ExpireAfter))
+	}
+	for _, l := range r.Undated {
+		fmt.Fprintf(w, "undated %s: %q (%s) not listed: a Bulletin Lead needs its document's date\n", l.Source, l.Title, l.Link)
 	}
 	r.writeSourceHealth(w) // failed and silent Sources (source_health.go)
 }

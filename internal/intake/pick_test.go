@@ -62,7 +62,7 @@ const (
 	raftLead     = "Raft in production: five years on"   // Example Engineering, 2026-10-19 09:00 UTC
 	// From Example Runtime advisories (bulletinSource): bulletin, security, no Vertical.
 	advisoryLead    = "Example Runtime 4.2.1 fixes a header parsing flaw" // 2026-10-25 06:15 UTC
-	undatedAdvisory = "Example Runtime 4.0 reaches end of support"        // no date
+	undatedAdvisory = "Example Runtime 4.0 reaches end of support"        // no date: never listed from a bulletin Source
 )
 
 // newPickIntake is newIntake over the example Watchlist and the Bulletin
@@ -559,12 +559,24 @@ func TestPick_TakesABulletinFromALeadExactlyThreeDaysOld(t *testing.T) {
 }
 
 // The 72-hour rule needs the document's own date: an undated Lead is never
-// a Bulletin (spec story 44), though it can still be an Explainer.
+// a Bulletin (spec story 44), though it can still be an Explainer. A
+// bulletin Source's undated item is never listed (Run); one from any other
+// Source is listed, and refused when picked as a Bulletin.
 func TestPick_RefusesABulletinFromAnUndatedLead(t *testing.T) {
 	in := newPickIntake(t)
+	in.Watchlist = writeWatchlist(t, newFeedServer(t), `sources:
+  - name: Example Runtime notices
+    site: https://security.example.com/
+    feed: "{{server}}/advisories.xml"
+    vertical: languages-runtimes
+    kind: brief
+    beat: security
+    reason: The vendor's notices, undated ones included, for Briefs.
+`)
+	mustRun(t, in)
 
-	requireRefused(t, in, undatedAdvisory, intake.PickOptions{}, "has no date")
-	requireRefused(t, in, undatedAdvisory, intake.PickOptions{}, "a Bulletin needs a dated Lead")
+	requireRefused(t, in, undatedAdvisory, intake.PickOptions{Kind: "bulletin"}, "has no date")
+	requireRefused(t, in, undatedAdvisory, intake.PickOptions{Kind: "bulletin"}, "a Bulletin needs a dated Lead")
 }
 
 // A Lead from a Source that names no beat (an Explainer or Brief Source)

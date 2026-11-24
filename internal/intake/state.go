@@ -31,6 +31,11 @@ const (
 	// (Intake.MaxAge), so never listed: not a Lead the Author decides on.
 	// A later run with a wider MaxAge that reaches it lists it as new.
 	TooOld Decision = "too-old"
+	// Undated: seen by a run, from a bulletin Source, with no date, so
+	// never listed: the 72-hour rule needs the document's own date (spec
+	// story 44). The run that records it reports it once (Report.Undated);
+	// a later run that finds it dated treats it as unseen.
+	Undated Decision = "undated"
 )
 
 // state is the seen-state file: every Lead ever listed, keyed by ID, with
