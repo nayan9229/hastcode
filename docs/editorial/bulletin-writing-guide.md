@@ -10,7 +10,7 @@ No Bulletin goes live before a lawyer's written answer on India's IT Rules 2021,
 - A Preview (`make dev`, or a pushed branch) renders draft Bulletins, so they can be read and checked in place.
 - No page links to a Bulletin, and no menu shows them.
 
-Only the Author turns the switch on.
+Only the Author turns the switch on. From the first live Bulletin on (switch on, `draft` lifted), the build writes the Bulletins section: the index at `/bulletins/`, newest first, a "Bulletins" link in every page's menu, a Bulletins feed, and each live Bulletin in the site feed, the sitemaps, search and the ping lists. A draft is never listed there, in a Preview either.
 
 ## Bulletin or Brief
 

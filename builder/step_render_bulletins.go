@@ -47,7 +47,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Modified:    b.Published, // a Bulletin is never revised in place
 		Author:      s.publisherCredit(),
 		Keywords:    b.Tags,
-		Breadcrumbs: bulletinTrail(b),
+		Breadcrumbs: bulletinTrail(s, b),
 	})
 	page.MarkdownTwin = s.absURL(twinURL(bulletinURL(b)))
 	return views.BulletinPage{
@@ -61,14 +61,17 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		BodyHTML:    body,
 		Source:      views.Link{Name: sourceName(b.SourceURL), URL: b.SourceURL},
 		Newsletter:  views.Newsletter{Source: bulletinURL(b)},
+		Searchable:  s.isLive(b),
 	}
 }
 
-// bulletinTrail is a Bulletin's breadcrumb trail. The Bulletins section's
-// index is not written yet, so the trail runs Home, then the Bulletin.
-func bulletinTrail(b *content.Bulletin) []views.Link {
-	return []views.Link{
-		{Name: "Home", URL: homeURL},
-		{Name: b.Title, URL: bulletinURL(b)},
+// bulletinTrail is a Bulletin's breadcrumb trail: Home, Bulletins, the
+// Bulletin while the section is live; Home, the Bulletin otherwise (a
+// draft in a Preview), since /bulletins/ is then not written.
+func bulletinTrail(s *site, b *content.Bulletin) []views.Link {
+	trail := []views.Link{{Name: "Home", URL: homeURL}}
+	if s.bulletinsLive() {
+		trail = append(trail, views.Link{Name: bulletinsLabel, URL: bulletinsIndexURL})
 	}
+	return append(trail, views.Link{Name: b.Title, URL: bulletinURL(b)})
 }

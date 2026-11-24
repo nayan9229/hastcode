@@ -9,7 +9,7 @@ import "time"
 // h-entry like BriefArticle; tests select on those classes, so keep them.
 templ BulletinArticle(b BulletinPage) {
 	@Layout(b.Page) {
-		<article class="h-entry" data-pagefind-body>
+		<article class="h-entry" data-pagefind-body?={ b.Searchable }>
 			<header>
 				<p class="article-label">Bulletin</p>
 				<h1 class="p-name">{ b.Title }</h1>
