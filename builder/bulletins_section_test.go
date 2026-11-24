@@ -42,6 +42,7 @@ func sectionBulletins() ([]buildtest.Bulletin, builder.Config) {
 	chrome.Description = "Chrome 143.0.7499.61 fixes CVE-2026-13021, exploited in the wild. Update every desktop browser."
 	chrome.Tags = []string{"os-browsers-and-runtimes", "chrome"}
 	chrome.Published = "2026-11-23T10:00:00+05:30"
+	chrome.LeadPublished = "2026-11-22T21:00:00Z"
 	chrome.SourceURL = "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop.html"
 	chrome.Draft, chrome.Verified = false, "2026-11-23"
 
@@ -51,6 +52,7 @@ func sectionBulletins() ([]buildtest.Bulletin, builder.Config) {
 	k8s.Description = "Kubernetes 1.31 gets no more patches after 20 November 2026. Upgrade clusters to 1.32 or later."
 	k8s.Tags = []string{"cloud-and-developer-tools", "kubernetes"}
 	k8s.Published = "2026-11-20T10:00:00+05:30"
+	k8s.LeadPublished = "2026-11-19T18:00:00Z"
 	k8s.SourceURL = "https://kubernetes.io/releases/"
 	k8s.Draft, k8s.Verified = false, "2026-11-20"
 
@@ -107,6 +109,7 @@ func TestBulletinsIndex_PagesTwentyAtATime(t *testing.T) {
 		b.Slug = fmt.Sprintf("bulletin-day-%02d", d)
 		b.Title = fmt.Sprintf("Bulletin of %d November", d)
 		b.Published = fmt.Sprintf("2026-11-%02dT10:00:00+05:30", d)
+		b.LeadPublished = fmt.Sprintf("2026-11-%02dT08:00:00+05:30", d)
 		b.Draft, b.Verified = false, fmt.Sprintf("2026-11-%02d", d)
 		tree.WithBulletin(b)
 	}
