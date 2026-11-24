@@ -417,3 +417,10 @@ sources:
     beat: standards-and-regulation
     terms: "Read 2026-11-24 at https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/ (Trust Legal Provisions 5.0, effective 2015-03-25): §3.c licenses copying IETF Documents and Contributions, Internet-Drafts included, 'in full and without modification', or unmodified portions only when each 'is clearly attributed to IETF and identifies the RFC or other IETF Document'; robots.txt disallows only /doc/pdf/."
     reason: Internet-Drafts entering IETF Last Call, the last review before they become RFCs, each titled with its review window; about five a week.
+  - name: EU Digital Strategy
+    site: https://digital-strategy.ec.europa.eu/en
+    feed: https://digital-strategy.ec.europa.eu/en/rss.xml
+    kind: bulletin
+    beat: standards-and-regulation
+    terms: "Read 2026-11-24 at https://digital-strategy.ec.europa.eu/en/pages/legal-notice (last update 2026-01-19): EU-owned content is licensed under CC BY 4.0 (Commission Decision of 12 December 2011 on the reuse of Commission documents), reuse 'provided appropriate credit is given and changes are indicated'; logos, trade marks and third-party content are not licensed; robots.txt allows the feed."
+    reason: The European Commission's own releases on the Digital Services Act, Digital Markets Act, AI Act and other digital rules (findings, decisions, consultations), about three a week.
