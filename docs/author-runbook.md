@@ -186,7 +186,8 @@ scripts/publish.sh cf        # go live on hastcode.com
 `published:` as the draft has it, runs the production build, and commits
 with a "Release <day>: ..." message. "Today" and "now" are in the
 draft's own time: India time for a draft ending in `+05:30`, so
-releasing at 00:30 in India gives `verified: ` the new India day. Only you run it; an agent never does.
+releasing at 00:30 in India gives `verified:` the new India day. Only
+you run it; an agent never does.
 `make release DRY=1` shows what it would do.
 
 It refuses, before changing anything, when a day would end up with more
