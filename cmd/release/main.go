@@ -42,6 +42,7 @@ func main() {
 	gaps := flag.Bool("gaps", false, "print the Gap Days inside -lookback, one \"day slots\" line each, and exit")
 	lookBack := flag.Int("lookback", 3, "days before today to check for Gap Days")
 	redate := flag.String("redate", "", "move the draft Explainer in -files to this Publication Day (YYYY-MM-DD) and exit")
+	place := flag.Bool("place", false, "move each stranded Explainer draft (held for its day's cap) to an open day inside -lookback, else today, and exit; with -dry print only")
 	allowance := flag.Bool("bulletin-allowance", false, "print how many Bulletins make daily may draft today (0 or 1), write nothing, and exit")
 	nowFlag := flag.String("now", "", "the clock, RFC 3339 (default: now), read in India time")
 	flag.Parse()
@@ -66,6 +67,25 @@ func main() {
 		}
 		for _, gap := range g {
 			fmt.Printf("%s %d\n", gap.Day, gap.Slots)
+		}
+		return
+	}
+	if *place {
+		pl, err := release.NewPlacement(*contentDir, now, *lookBack)
+		if err != nil {
+			fail(err)
+		}
+		verb := "moved"
+		if *dry {
+			verb = "move"
+		} else if err := pl.Apply(); err != nil {
+			fail(err)
+		}
+		for _, m := range pl.Moves {
+			fmt.Printf("%s\t%s\t%s\t%s\n", verb, m.Path, m.Day(), m.To)
+		}
+		for _, p := range pl.Waiting {
+			fmt.Printf("waiting\t%s\t%s\n", p.Path, p.Day())
 		}
 		return
 	}

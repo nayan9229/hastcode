@@ -105,15 +105,8 @@ func GapDays(contentDir string, now time.Time, lookBack int) ([]Gap, error) {
 			count[p.Day()]++
 		}
 	}
-	y, m, d := now.Date()
-	today := time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 	var gaps []Gap
-	for i := lookBack; i >= 1; i-- {
-		day := today.AddDate(0, 0, -i)
-		if day.Before(content.CapStart) {
-			continue
-		}
-		key := day.Format(time.DateOnly)
+	for _, key := range lookBackDays(now, lookBack) {
 		if slots := content.MaxExplainersAndBriefsPerDay - count[key]; slots > 0 {
 			gaps = append(gaps, Gap{Day: key, Slots: slots})
 		}
@@ -620,4 +613,128 @@ func (p *Plan) Apply() error {
 		}
 	}
 	return nil
+}
+
+// A Move re-dates one stranded Explainer draft to an open Publication
+// Day, To (YYYY-MM-DD).
+type Move struct {
+	Piece
+	To string
+}
+
+// A Placement is make daily's plan for the stranded Explainer drafts
+// (ADR-0016), not yet applied.
+type Placement struct {
+	contentDir string
+	// Moves are the stranded Explainers that found an open day, oldest
+	// first.
+	Moves []Move
+	// Waiting are the stranded Explainers that found none, oldest first:
+	// they stay where they are and a later run tries again.
+	Waiting []Piece
+}
+
+// NewPlacement plans where make daily moves the stranded Explainer
+// drafts (ADR-0016). A draft Explainer is stranded when a release of
+// every draft would hold it for its day's cap (the selection NewPlan
+// makes). Oldest first (by published, then path), each goes to the
+// first Gap Day inside the look-back (the lookBack days before now's own
+// day, oldest first, as GapDays), else to today when today's Explainer
+// share under the split has room (today's Brief slot stays free), else
+// it waits. Today is now's calendar day in now's own location
+// (cmd/release passes the India clock). It reads and never writes.
+func NewPlacement(contentDir string, now time.Time, lookBack int) (*Placement, error) {
+	pieces, err := load(contentDir)
+	if err != nil {
+		return nil, err
+	}
+	// A release of every draft: Explainers are held as NewPlan holds them.
+	var all []Piece
+	for _, p := range pieces {
+		if p.Draft {
+			all = append(all, p)
+		}
+	}
+	_, capHeld := fit(pieces, all)
+	var held []Piece
+	for _, p := range capHeld {
+		if p.Kind == Explainer {
+			held = append(held, p)
+		}
+	}
+	sort.Slice(held, func(i, j int) bool {
+		if !held[i].Published.Equal(held[j].Published) {
+			return held[i].Published.Before(held[j].Published)
+		}
+		return held[i].Path < held[j].Path
+	})
+
+	// Every Explainer and Brief, live or draft, counted per day and kind.
+	count := map[string]map[Kind]int{}
+	add := func(day string, k Kind, n int) {
+		if count[day] == nil {
+			count[day] = map[Kind]int{}
+		}
+		count[day][k] += n
+	}
+	for _, p := range pieces {
+		if p.bucket() == explainersAndBriefs {
+			add(p.Day(), p.Kind, 1)
+		}
+	}
+	today := now.Format(time.DateOnly)
+	days := lookBackDays(now, lookBack)
+	open := func(day string) bool {
+		c := count[day]
+		if day == today {
+			_, _, explainers := split(c[Brief], c[Explainer])
+			return explainers > 0
+		}
+		o, _, _ := split(c[Brief], c[Explainer])
+		return o > 0
+	}
+	pl := &Placement{contentDir: contentDir}
+	for _, p := range held {
+		to := ""
+		for _, day := range append(days, today) {
+			if day != p.Day() && open(day) {
+				to = day
+				break
+			}
+		}
+		if to == "" {
+			pl.Waiting = append(pl.Waiting, p)
+			continue
+		}
+		add(p.Day(), Explainer, -1)
+		add(to, Explainer, 1)
+		pl.Moves = append(pl.Moves, Move{Piece: p, To: to})
+	}
+	return pl, nil
+}
+
+// Apply re-dates each Move's draft to its day (Redate: clock time and
+// offset kept).
+func (pl *Placement) Apply() error {
+	for _, m := range pl.Moves {
+		if err := Redate(pl.contentDir, m.Path, m.To); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// lookBackDays are the lookBack days before now's own calendar day,
+// oldest first, none before content.CapStart, as YYYY-MM-DD.
+func lookBackDays(now time.Time, lookBack int) []string {
+	y, m, d := now.Date()
+	today := time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+	var days []string
+	for i := lookBack; i >= 1; i-- {
+		day := today.AddDate(0, 0, -i)
+		if !day.Before(content.CapStart) {
+			days = append(days, day.Format(time.DateOnly))
+		}
+	}
+	return days
 }

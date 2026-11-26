@@ -727,3 +727,104 @@ func TestHold_SaysWhatToDoByKind(t *testing.T) {
 		t.Errorf("plan releases %v, want %v", got, want)
 	}
 }
+
+// An Explainer draft a release of every draft would hold for its day's cap
+// is stranded; make daily moves it to an open day (ADR-0016): oldest
+// stranded first, to the Gap Days in the look-back, oldest first, then to
+// today while today's Explainer share has room (today's Brief slot stays
+// free). One that finds no open day waits. Planning writes nothing;
+// Apply moves each, keeping its clock time and offset.
+func TestPlacement_MovesStrandedExplainersToGapDaysThenToday(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "explainers/apis-networking/full23a.md", "2026-11-23T09:00:00+05:30", false)
+	piece(t, dir, "explainers/apis-networking/full23b.md", "2026-11-23T10:00:00+05:30", false)
+	piece(t, dir, "briefs/live24.md", "2026-11-24T09:00:00+05:30", false) // 2026-11-24 has one slot
+	piece(t, dir, "explainers/apis-networking/full25a.md", "2026-11-25T09:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/full25b.md", "2026-11-25T10:00:00+05:30", true)
+	for _, f := range []string{"a 08:00", "b 09:00", "c 10:00"} {
+		name, at, _ := strings.Cut(f, " ")
+		piece(t, dir, "explainers/distributed-systems/n19"+name+".md", "2026-11-19T"+at+":00+05:30", true)
+	}
+	for _, f := range []string{"a 08:00", "b 09:00", "c 10:00", "d 11:00"} {
+		name, at, _ := strings.Cut(f, " ")
+		piece(t, dir, "explainers/databases-storage/n20"+name+".md", "2026-11-20T"+at+":00+05:30", true)
+	}
+	now := clock("2026-11-26T07:00:00+05:30")
+	before := snapshot(t, dir)
+
+	place, err := release.NewPlacement(dir, now, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var moves []string
+	for _, m := range place.Moves {
+		moves = append(moves, m.Path+" "+m.Day()+" -> "+m.To)
+	}
+	want := []string{
+		"explainers/distributed-systems/n19c.md 2026-11-19 -> 2026-11-24",
+		"explainers/databases-storage/n20c.md 2026-11-20 -> 2026-11-26",
+	}
+	if !reflect.DeepEqual(moves, want) {
+		t.Errorf("moves = %v, want %v", moves, want)
+	}
+	if got, want := paths(place.Waiting), []string{"explainers/databases-storage/n20d.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("waiting = %v, want %v", got, want)
+	}
+	if after := snapshot(t, dir); !reflect.DeepEqual(after, before) {
+		t.Error("planning the placement changed the content tree")
+	}
+
+	if err := place.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	moved, _ := os.ReadFile(filepath.Join(dir, "explainers/distributed-systems/n19c.md"))
+	if !strings.Contains(string(moved), "published: \"2026-11-24T10:00:00+05:30\"\n") || !strings.Contains(string(moved), "draft: true\n") {
+		t.Errorf("the moved Explainer wants published 2026-11-24 at its own clock time, still a draft:\n%s", moved)
+	}
+	plan, err := release.NewPlan(dir, nil, now, release.BulletinsOff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := paths(plan.OverCap), []string{"explainers/databases-storage/n20d.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("after the moves a release holds %v, want only %v", got, want)
+	}
+}
+
+// The morning of 2026-11-26: make daily drafted two Briefs and two
+// Explainers for today, and 2026-11-25 already holds two Explainer drafts.
+// Today's later Explainer is stranded; the only open day in the look-back
+// is 2026-11-24, so it goes there, never back onto today.
+func TestPlacement_TodaysStrandedExplainerGoesToAnOpenGapDayNotToday(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "briefs/lfs.md", "2026-11-26T07:10:00+05:30", true)
+	piece(t, dir, "briefs/vllm.md", "2026-11-26T07:20:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/rpki.md", "2026-11-26T07:30:00+05:30", true)
+	piece(t, dir, "explainers/distributed-systems/skew.md", "2026-11-26T07:40:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/y1.md", "2026-11-25T07:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/y2.md", "2026-11-25T08:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/d23a.md", "2026-11-23T08:00:00+05:30", false)
+	piece(t, dir, "briefs/d23b.md", "2026-11-23T09:00:00+05:30", false)
+	now := clock("2026-11-26T09:00:00+05:30")
+
+	place, err := release.NewPlacement(dir, now, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(place.Moves) != 1 || place.Moves[0].Path != "explainers/distributed-systems/skew.md" || place.Moves[0].To != "2026-11-24" {
+		t.Errorf("moves = %+v, want skew.md to 2026-11-24", place.Moves)
+	}
+	if len(place.Waiting) != 0 {
+		t.Errorf("waiting = %v, want none", paths(place.Waiting))
+	}
+
+	// With 2026-11-24 full too, it waits where it is.
+	piece(t, dir, "explainers/apis-networking/d24a.md", "2026-11-24T08:00:00+05:30", false)
+	piece(t, dir, "explainers/apis-networking/d24b.md", "2026-11-24T09:00:00+05:30", false)
+	place, err = release.NewPlacement(dir, now, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(place.Moves) != 0 || !reflect.DeepEqual(paths(place.Waiting), []string{"explainers/distributed-systems/skew.md"}) {
+		t.Errorf("moves %+v, waiting %v; want no move and skew.md waiting", place.Moves, paths(place.Waiting))
+	}
+}
