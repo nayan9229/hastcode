@@ -14,4 +14,6 @@ Read first: GLOSSARY.md (Brief, Bulletin, Case Study, Concept, Comparison), docs
 
 For each pick give: `id`; `kind` (brief, bulletin, case-study, concept, comparison); `vertical` (a site Vertical slug; Explainers only); `beat` (Bulletins only: the Lead's `beat`, or the one of the five that fits when it has none); `slug` (final URL slug: lower-case words joined by hyphens, a Brief names the event, a Bulletin the product and the change, e.g. go-net-http-request-smuggling, a Case Study the system, a Concept the idea, a Comparison the choice; not used by any Piece in explainers.json); `explainers` (Briefs only: one to three live Explainer slugs that teach the lesson); `angle` (one sentence: the lesson for a Brief, the action and who must take it for a Bulletin, the system/idea/choice for an Explainer, for the drafter).
 
+**Order.** List the picks best first within each kind. Today holds two at most, one Brief and one Explainer (ADR-0016): the first Brief and the first Explainer take them, a slot one kind cannot fill goes to the other, later Explainers fill missed days, and the rest are not drafted.
+
 List in `skipped` every Lead you fetched or seriously considered but rejected, with a one-line reason. Return the structured result.

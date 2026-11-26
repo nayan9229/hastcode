@@ -133,15 +133,19 @@ lead-dismiss: generate
 # 0 while BACKLOG=4 Explainer drafts wait; forcing it skips Gap Days),
 # PARALLEL=N (4), LOOKBACK=N (3) days checked for Gap Days, TOTAL=N (6)
 # drafts a run (ADR-0012). Drafting keeps pace with the two-a-day Publish
-# cap (ADR-0010), plus at most one Bulletin, outside TOTAL, only while
+# cap (ADR-0010): today gets one Brief and one Explainer, a slot one kind
+# cannot fill to the other, and held Explainer drafts are first moved to an
+# open day (ADR-0016); plus at most one Bulletin, outside TOTAL, only while
 # site.yaml's bulletins_enabled is true and today has none yet (ADR-0015).
 daily: generate
 	BRIEFS="$(BRIEFS)" EXPLAINERS="$(EXPLAINERS)" BACKLOG="$(BACKLOG)" PARALLEL="$(PARALLEL)" DRY="$(DRY)" LOOKBACK="$(LOOKBACK)" TOTAL="$(TOTAL)" scripts/daily.sh
 
 # `make release` (ADR-0012): the Author's release step after verifying the
-# review queue. Every draft (or FILES="…"): removes draft: true, sets
+# review queue. Every draft that fits its day (ADR-0016: one Brief and one
+# Explainer a day, a slot one kind cannot fill to the other; the rest stay
+# drafts and are listed), or FILES="…": removes draft: true, sets
 # verified to today and reviewed to now (Explainers), keeps published,
-# refuses a Publication Day over two Explainers and Briefs or one Bulletin,
+# with FILES refuses a Publication Day over two Explainers and Briefs or one Bulletin,
 # and a Bulletin whose Lead is over 72 hours old at release (ADR-0015),
 # leaves Bulletins as drafts while bulletins_enabled is false, runs the
 # production build, commits. DRY=1 prints the plan. Then git push origin main and

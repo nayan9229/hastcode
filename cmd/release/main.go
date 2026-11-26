@@ -8,6 +8,8 @@
 //	release -content content -gaps -lookback 3   # Gap Days before today in India, one "day slots" line each, for make daily
 //	release -content content -redate 2026-11-13 -files path   # move a draft Explainer to a Gap Day
 //	release -content content -bulletin-allowance # today's Bulletin allowance in India, one line "0" or "1", for make daily
+//	release -content content -today              # today's slots in India, one line "day open briefs explainers", for make daily
+//	release -content content -place -lookback 3  # move held Explainer drafts to an open day, for make daily (-dry: print only)
 //
 // A release and -bulletin-allowance read site.yaml's bulletins_enabled
 // (-site): while it is false no Bulletin is released (a release of every
@@ -16,8 +18,16 @@
 //
 // A release prints one line per Piece, tab-separated: "release" (dry) or
 // "released", the content-relative path, the Publication Day, the verified
-// day it gets, the title. -bulletin-allowance prints only the number on
-// stdout and, when it is 0, the reason on stderr; it never writes a file.
+// day it gets, the title. A release of every draft takes what fits each
+// day's caps by the split (ADR-0016) and prints one stderr line per draft
+// it holds, saying what to do; with -files a day over a cap is refused.
+// -bulletin-allowance prints only the number on stdout and, when it is 0,
+// the reason on stderr; it never writes a file. -today prints today's day,
+// its open Explainer-and-Brief slots, and how many of those are still the
+// Brief's and the Explainer's own; it never writes. -place prints one
+// tab-separated line per stranded Explainer draft (one a release of every
+// draft would hold): "moved" ("move" with -dry), path, from day, to day;
+// or "waiting", path, day, when no day inside -lookback or today is open.
 // Exit codes: 0 done; 1 the plan was refused or a file could not be read
 // or written (reason on stderr); 2 bad flags.
 package main

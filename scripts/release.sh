@@ -9,9 +9,15 @@
 # Per Piece: removes draft: true, sets verified to today (in the Piece's own
 # offset: the India day for a +05:30 draft, the UTC day for an older Z
 # one), sets reviewed to now in that offset on an Explainer, keeps published as the
-# draft carries it (a backfilled Gap Day stays that day). Refuses before
-# touching anything when a Publication Day would exceed two Explainers and
-# Briefs, or one Bulletin (ADR-0015), naming the files, and a Bulletin
+# draft carries it (a backfilled Gap Day stays that day). With no FILES it
+# releases, per Publication Day, what fits the caps by the split (ADR-0016:
+# one Brief and one Explainer, a slot one kind cannot fill to the other;
+# one Bulletin) and leaves the rest as drafts, listed on stderr with what
+# to do (a held Explainer: the next make daily moves it; a held Brief or
+# Bulletin: delete it or release it in place of another with FILES=); it
+# fails when nothing fits. With FILES it refuses before touching anything
+# when a Publication Day would exceed two Explainers and Briefs, or one
+# Bulletin (ADR-0015), naming the files. It also refuses a Bulletin
 # that has expired: its lead_published more than 72 hours before now
 # (ADR-0015), whatever its published says. While site.yaml's
 # bulletins_enabled is false it releases no Bulletin: they stay drafts (and

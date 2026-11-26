@@ -123,11 +123,19 @@ make daily
 
 What it does, in order (it prints `1/5` to `5/5`):
 
+0. Moves any held Explainer draft (one `make release` could not fit on
+   its day) to an open day: a past day in the last 3 days with room,
+   else today. It prints `Moved held Explainer ...` for each. One with
+   nowhere to go prints `... waits` and stays as it is.
 1. Fetches every Source and lists new Leads in `.intake/queue.md`.
-2. A Claude session chooses: up to 2 Briefs, and up to 2 Explainers
-   (but 0 Explainers while 4 or more Explainer drafts are waiting, see
-   section 6). While Bulletins are switched on, it may also choose 1
-   Bulletin (see "When does `make daily` draft a Bulletin?" below).
+2. A Claude session chooses. Today gets two pieces at most: one Brief
+   and one Explainer. If there is no Brief, both go to Explainers; if
+   there is no Explainer, both go to Briefs. Extra Explainers fill missed
+   days (below); any other pick is listed with a `✗` and `over today's
+   two slots`, and is not drafted. No Explainers while 4 or more
+   Explainer drafts are waiting (section 6). While Bulletins are switched
+   on, it may also choose 1 Bulletin (see "When does `make daily` draft a
+   Bulletin?" below).
 3. Starts a skeleton file for each pick.
 4. One Claude session writes each draft, a second one fact-checks it.
 5. Commits the drafts with your check list at
@@ -153,8 +161,11 @@ and never for a past day (a Gap Day). The first line `make daily` prints
 says how many it may draft today:
 
 ```text
-Explainer drafts waiting: 2 (Explainers: 2 today plus 0 for Gap Days; Briefs: up to 2; Bulletins: 0)
+Explainer drafts waiting: 2 (Today 2026-11-26: 2 slots open; Explainers: up to 2 today plus 0 for Gap Days; Briefs: up to 2 today; Bulletins: 0)
 ```
+
+`2 slots open` is what today still has room for: one Brief and one
+Explainer, or two of one kind when the other has none.
 
 `Bulletins: 0` means none today: Bulletins are switched off (they are,
 until you turn them on, section 7), or today already has a Bulletin draft
@@ -230,13 +241,42 @@ releasing at 00:30 in India gives `verified:` the new India day. Only
 you run it; an agent never does.
 `make release DRY=1` shows what it would do.
 
-It refuses, before changing anything, when a day would end up with more
-than two Explainers and Briefs live, or more than one Bulletin. The
-message names the day and the files. Then release fewer with `FILES=`, or
-delete a stale draft (`git rm`). A Bulletin has its own slot: it never
-takes the place of an Explainer or Brief. It also refuses a Bulletin
-whose Lead is more than 72 hours old by the time you release (section 7,
-"Why `make release` may refuse a Bulletin").
+A day holds two Explainers and Briefs: one Brief and one Explainer, or
+two of one kind when the other has none. Plus one Bulletin, which never
+takes an Explainer's or a Brief's place. When a day has more drafts than
+that, `make release` releases what fits and leaves the rest as drafts,
+unchanged. It prints a line for each one it held:
+
+```text
+release: explainers/v/b.md is held: 2026-11-26 has no slot left for it ... the next make daily moves it to an open day
+release: briefs/b.md is held: 2026-11-26 has no slot left for it ... a Brief is never moved to another day, so delete it (git rm) or release it in place of another with FILES=
+```
+
+What to do:
+
+- **A held Explainer:** nothing. Tomorrow's `make daily` moves it to a
+  day with room, and you release it then.
+- **A held Brief or Bulletin:** it cannot move to another day. Either
+  delete it:
+
+  ```sh
+  git rm content/briefs/<file>.md
+  git commit -m "Delete a held Brief draft"
+  ```
+
+  or release it instead of another piece on that day. To choose before
+  anything goes live, run `make release DRY=1` first (it lists what it
+  would release and hold), then name the pieces you want:
+
+  ```sh
+  make release FILES="content/briefs/<the one you want>.md content/explainers/<v>/<other>.md"
+  ```
+
+If nothing fits at all, it changes nothing and says why. With `FILES=` it
+does not hold anything: it refuses if a day would go over, naming the day
+and the files. It also refuses a Bulletin whose Lead is more than 72
+hours old by the time you release (section 7, "Why `make release` may
+refuse a Bulletin").
 
 While Bulletins are switched off (`bulletins_enabled: false` in
 `site.yaml`), `make release` never releases a Bulletin. It leaves every
@@ -293,8 +333,8 @@ If you skip a morning, the next `make daily` looks back up to 3 days
 (counted from today in India) for days with fewer than two Explainers and
 Briefs (a **Gap Day**; a Bulletin on that day does not count) and drafts
 Explainers for them, oldest day first, two per
-day, up to 6 drafts in one run (today's Bulletin, if any, is extra: it
-never takes an Explainer's place). Such a
+day, up to 6 drafts in one run with today's (today's Bulletin, if any, is
+extra: it never takes an Explainer's place). Such a
 draft already carries that past day in `published:`; the check list says
 "Fills Gap Day 2026-11-13". `make release` keeps that day. Gap Days never
 get Briefs or Bulletins: they go stale, so they are never moved to a past
@@ -525,9 +565,11 @@ differs:
 
 - **Bulletins are switched off.** It leaves every Bulletin as a draft and
   says so, and refuses one named in `FILES=` (section 4, Step 3).
-- **The day already has a Bulletin**, live or another draft. It says
-  `would hold 2 Bulletins, over the cap of 1 a day` and names the files.
-  Release one with `FILES=` and delete the other (`git rm`).
+- **The day already has a Bulletin**, live or another draft. A plain
+  `make release` releases the earlier one and holds the other (it says
+  `is held` and names it); with `FILES=` it refuses, saying `would hold 2
+  Bulletins, over the cap of 1 a day`. Keep one and delete the other
+  (`git rm`).
 - **The Bulletin has expired.** More than 72 hours have passed since its
   Lead's date (`lead_published`), counted to the moment you run `make
   release` in India time, not to the draft's `published`. It says `has
@@ -597,9 +639,10 @@ well (research §3.8).
 
 ## 8. Rules to remember
 
-- Two pieces a day (Explainers and Briefs), counted by `published` day,
-  plus at most one Bulletin once Bulletins are on. The build and
-  `make release` enforce both. The day is read in the piece's own time:
+- Two pieces a day (Explainers and Briefs), counted by `published` day:
+  one Brief and one Explainer, or two of one kind when the other has
+  none. Plus at most one Bulletin once Bulletins are on. The build and
+  `make release` enforce both; `make release` holds the extras as drafts. The day is read in the piece's own time:
   a draft ending in `+05:30` counts for its India day. Drafts are dated
   in India time.
 - `verified` is yours alone (`make release` writes it when you run it).

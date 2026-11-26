@@ -1,9 +1,12 @@
 // Package release is the Author's release step and the Gap Day arithmetic
-// behind it (ADR-0012, ADR-0015): which Publication Days since the cap
-// started are short of two Explainers and Briefs, re-dating a draft
-// Explainer to such a day, today's Bulletin allowance for make daily, and
-// releasing drafts against both daily caps (two Explainers and Briefs, one
-// Bulletin) while keeping the Publication Day each one carries. It edits
+// behind it (ADR-0012, ADR-0015, ADR-0016): which Publication Days since
+// the cap started are short of two Explainers and Briefs, re-dating a
+// draft Explainer to such a day, today's slots and Bulletin allowance for
+// make daily, and releasing drafts against both daily caps (two
+// Explainers and Briefs, split one Brief and one Explainer; one Bulletin)
+// while keeping the Publication Day each one carries. A release of every
+// draft takes what fits each day and holds the rest; make daily moves a
+// held Explainer to an open day with the same selection. It edits
 // frontmatter lines in place and knows nothing about site.yaml or
 // rendering: cmd/release reads the Bulletins switch and passes it in as a
 // Bulletins value. The builder's gates remain the final check.
@@ -303,13 +306,16 @@ const (
 // draft), or of every draft when files is empty. While bulletinsSwitch is
 // off it releases no Bulletin: a release of every draft holds them back
 // (Plan.Held) and releases the rest, and a Bulletin named in files is
-// refused. It refuses, naming the files, a Bulletin that has expired: its
+// refused. A release of every draft takes, per Publication Day, what fits
+// its caps by the split (ADR-0016) and leaves the rest as drafts
+// (Plan.OverCap); it fails when nothing fits. It refuses, naming the files, a Bulletin that has expired: its
 // Lead's date (lead_published) is more than content.MaxLeadAge before now,
 // the release clock, or missing (ADR-0015). It refuses, naming the files,
 // when a Publication Day since
 // content.CapStart would hold more Explainers and Briefs, or more
 // Bulletins, live plus released, than its cap (content's
-// MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay).
+// MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay): with files named
+// that is always the Author's explicit request, so nothing is held.
 func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch Bulletins) (*Plan, error) {
 	pieces, err := load(contentDir)
 	if err != nil {

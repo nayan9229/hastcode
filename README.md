@@ -316,7 +316,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `api/subscribe.go` | Vercel Go function entry (package `handler`, `func Handler`). Wiring only. No other `.go` files here: each becomes a function. |
 | `cmd/subscribe/` | Local run of the subscribe function plus the built site, behind the built `config.json` routes. |
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
-| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-site`), and reads `bulletins_enabled` from `-site` through `builder.LoadConfig`; the script runs it, then the production build, then commits. See "Intake". |
+| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015, ADR-0016): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Today` (today's open slots by the split, for `make daily`), `NewPlacement`/`Apply` (moves the Explainer drafts a release would hold to an open day, for `make daily`), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; with no files it releases what fits each day by the split and `Plan.OverCap` lists the rest, `Hold` says what to do with each; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-today`, `-place`, `-site`), and reads `bulletins_enabled` from `-site` through `builder.LoadConfig`; the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
 | `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical, then Briefs, then live Bulletins). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
@@ -1402,7 +1402,15 @@ while `BACKLOG`, default 4, Explainer drafts wait) Leads that can carry a
 Case Study, Concept or Comparison, explaining each rejection. The plan
 (`scripts/daily/plan.py`) then refuses, by name, a Brief that does not link
 only live Explainers and any Bulletin past the allowance, whatever the
-session chose. Each pick goes through `make lead` one at a time and is
+session chose, and gives today's open slots (`cmd/release -today`) by the
+split (ADR-0016): one to a Brief and one to an Explainer, a slot one kind
+cannot fill to the other; the Explainers today has no slot for fill Gap
+Days, and every other pick is refused by name ("over today's two slots")
+before `make lead`. Before all that, `make daily` moves each held
+Explainer draft (one `make release` would hold for its day's cap) to a
+Gap Day, else to today while today's Explainer slot is free
+(`cmd/release -place`, `internal/release.NewPlacement`; `DRY=1` only
+prints the moves), and commits the moves with the day's drafts. Each pick goes through `make lead` one at a time and is
 renamed to its chosen slug, unless a Piece of any kind (an Explainer, Brief
 or Bulletin) already uses it;
 then `PARALLEL` (default 4) pairs of sessions draft each Piece by its kind's
@@ -1469,8 +1477,8 @@ line. Today's Bulletin is outside `TOTAL` (ADR-0015): it never displaces an Expl
 the last `LOOKBACK` (3) days with fewer than two Explainers and Briefs,
 live or drafted (Bulletins are not counted: a day with one is still a Gap
 Day), is filled with Explainers (never Briefs or Bulletins), oldest day first, two a day,
-within `TOTAL` (6) drafts a run, after today's Briefs and Explainers
-(today's Bulletin, if any, comes on top); such a draft's `published` is that day at
+within `TOTAL` (6) drafts a run, after today's picks (at most today's two
+slots, ADR-0016; today's Bulletin, if any, comes on top); such a draft's `published` is that day at
 the pick's clock time (`cmd/release -gaps`, `internal/release.GapDays`;
 `cmd/release -redate` refuses a Brief or a Bulletin)
 and the check list says which day it fills. **Today's Bulletin
@@ -1482,9 +1490,16 @@ already has a Bulletin, live or drafted, else 1
 (`internal/release.BulletinAllowance`); when 0 it says why on stderr. It
 never writes. The Author then verifies and
 runs **`make release`** (`scripts/release.sh`, `cmd/release`,
-`internal/release`): every draft, or `FILES="…"`; it refuses, naming the
-files, when a Publication Day would exceed two Explainers and Briefs, or
-one Bulletin, live plus released (ADR-0010, ADR-0015); it refuses a
+`internal/release`): every draft, or `FILES="…"`; with no `FILES=` it
+releases, per Publication Day and after counting live Pieces, what fits
+by the split (ADR-0016: the first Brief, the first Explainer, then the
+remaining Briefs, then the remaining Explainers; one Bulletin) and leaves
+the rest as drafts, each listed on stderr with what to do (an Explainer:
+the next `make daily` moves it; a Brief or a Bulletin: delete it or
+release it in place of another with `FILES=`), failing when nothing fits;
+with `FILES=` it refuses, naming the files, when a Publication Day would
+exceed two Explainers and Briefs, or one Bulletin, live plus released
+(ADR-0010, ADR-0015); it refuses a
 Bulletin that has expired, naming it: its `lead_published` more than
 `content.MaxLeadAge` (72 hours) before the release clock (India time), or
 missing, whatever its `published` says (the build's `bulletin-lead-age`
