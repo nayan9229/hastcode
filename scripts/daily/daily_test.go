@@ -338,10 +338,11 @@ func TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay(t *testing.T) {
 	r := dryRun(t, dryRunSetup{
 		bulletinsEnabled: true,
 		leads:            []lead{goFix, second},
-		// Two Explainers for today, then a Bulletin, then Explainers for
-		// the two Gap Day slots TOTAL leaves (6 - 2 Briefs - 2 Explainers:
-		// a Bulletin is outside the six, ADR-0015), then a second Bulletin
-		// over the allowance.
+		// Two Explainers for today (no Brief is picked, so both of today's
+		// slots go to Explainers, ADR-0016), then a Bulletin, then
+		// Explainers for Gap Days, inside the four slots TOTAL leaves (6 -
+		// today's 2: a Bulletin is outside the six, ADR-0015), then a
+		// second Bulletin over the allowance.
 		picks: []pickJSON{
 			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
 			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
@@ -361,10 +362,10 @@ func TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay(t *testing.T) {
 	if !want.MatchString(r.out) {
 		t.Errorf("the Bulletin is not planned as make lead ID=leadb001 KIND=bulletin BEAT=security, on today:\n%s", r.out)
 	}
-	// The Bulletin takes nothing from the Gap Days: the same two slots
+	// The Bulletin takes nothing from the Gap Days: the same four slots
 	// as with the switch off.
-	if !strings.Contains(r.out, "Explainers: 2 today plus 2 for Gap Days") {
-		t.Errorf("the Bulletin reduced the Gap Day room (want \"Explainers: 2 today plus 2 for Gap Days\"):\n%s", r.out)
+	if !strings.Contains(r.out, "Explainers: up to 2 today plus 4 for Gap Days") {
+		t.Errorf("the Bulletin reduced the Gap Day room (want \"Explainers: up to 2 today plus 4 for Gap Days\"):\n%s", r.out)
 	}
 	for _, id := range []string{"case-study +leade003", "concept +leade004"} {
 		if !regexp.MustCompile(`(?m)^  ` + id + ` .*fills Gap Day \d{4}-\d\d-\d\d\)$`).MatchString(r.out) {
@@ -418,5 +419,165 @@ func TestPiece_ABulletinIsDraftedAndFactCheckedByTheBulletinGuide(t *testing.T) 
 		if !strings.Contains(check, want) {
 			t.Errorf("the fact-checking session is not told %q:\n%s", want, check)
 		}
+	}
+}
+
+// india is the clock make daily dates drafts in (content.India).
+var india = time.FixedZone("IST", 5*3600+1800)
+
+// fullDays are live Explainers filling each of the n days before today in
+// India, so the look-back has no Gap Day.
+func fullDays(n int) map[string][]string {
+	pieces := map[string][]string{}
+	today := time.Now().In(india)
+	for i := 1; i <= n; i++ {
+		day := today.AddDate(0, 0, -i).Format(time.DateOnly)
+		for _, slot := range []string{"a", "b"} {
+			pieces[fmt.Sprintf("content/explainers/apis-networking/full-%d%s.md", i, slot)] = []string{
+				`title: "Full"`, `kind: concept`, `published: "` + day + `T09:00:00+05:30"`}
+		}
+	}
+	return pieces
+}
+
+// Two Brief picks and two Explainer picks: a Publication Day's two slots
+// go one to a Brief and one to an Explainer (ADR-0016), so today gets the
+// first of each and, with no Gap Day open, the others are refused by name
+// before any make lead.
+func TestDryRun_TodayGetsOneBriefAndOneExplainerAndRefusesTheRest(t *testing.T) {
+	brief := func(id, slug string) pickJSON {
+		return pickJSON{"id": id, "kind": "brief", "slug": slug, "explainers": []string{"metastable-failures"}, "angle": "a"}
+	}
+	r := dryRun(t, dryRunSetup{
+		pieces: fullDays(3),
+		picks: []pickJSON{
+			brief("leadr001", "lfs-overload"),
+			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
+			brief("leadr002", "vllm-plugin"),
+			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
+		},
+	})
+	today := time.Now().In(india).Format(time.DateOnly)
+	if !strings.Contains(r.out, "Today "+today+": 2 slots open") {
+		t.Errorf("the dry run does not print today's open slots (want \"Today %s: 2 slots open\"):\n%s", today, r.out)
+	}
+	for _, want := range []string{
+		`(?m)^  brief +leadr001  lfs-overload  \(make lead ID=leadr001 KIND=brief EXPLAINER=metastable-failures\)$`,
+		`(?m)^  concept +leade001  retry-budgets  \(make lead ID=leade001 KIND=concept VERTICAL=distributed-systems\)$`,
+		`✗ brief +leadr002  vllm-plugin: over today's two slots \(ADR-0010, ADR-0016\); not picked`,
+		`✗ concept +leade002  write-ahead-logs: over today's two slots \(ADR-0010, ADR-0016\); not picked`,
+	} {
+		if !regexp.MustCompile(want).MatchString(r.out) {
+			t.Errorf("the plan does not match %s:\n%s", want, r.out)
+		}
+	}
+	if !strings.Contains(r.out, "2 picked, 2 refused") {
+		t.Errorf("want 2 picked, 2 refused:\n%s", r.out)
+	}
+}
+
+// With a Gap Day open, the Explainer that today has no slot for fills it
+// as before (ADR-0012); a second Brief still has nowhere to go. Today
+// already holding a live Brief leaves only the Explainer's slot.
+func TestDryRun_ALiveBriefTodayLeavesOnlyTheExplainersSlot(t *testing.T) {
+	pieces := fullDays(2) // the day 3 back is a Gap Day
+	pieces["content/briefs/live-today.md"] = []string{`title: "Live"`,
+		`published: "` + time.Now().In(india).Format(time.DateOnly) + `T00:01:00+05:30"`, `explainers: ["metastable-failures"]`}
+	r := dryRun(t, dryRunSetup{
+		pieces: pieces,
+		picks: []pickJSON{
+			{"id": "leadr001", "kind": "brief", "slug": "lfs-overload", "explainers": []string{"metastable-failures"}, "angle": "a"},
+			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
+			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
+		},
+	})
+	gap := time.Now().In(india).AddDate(0, 0, -3).Format(time.DateOnly)
+	for _, want := range []string{
+		`✗ brief +leadr001  lfs-overload: over today's two slots`,
+		`(?m)^  concept +leade001  retry-budgets  \(make lead ID=leade001 KIND=concept VERTICAL=distributed-systems\)$`,
+		`(?m)^  concept +leade002  write-ahead-logs  \(.*; fills Gap Day ` + gap + `\)$`,
+	} {
+		if !regexp.MustCompile(want).MatchString(r.out) {
+			t.Errorf("the plan does not match %s:\n%s", want, r.out)
+		}
+	}
+	if !strings.Contains(r.out, "Today "+time.Now().In(india).Format(time.DateOnly)+": 1 slot open") {
+		t.Errorf("want \"1 slot open\" today:\n%s", r.out)
+	}
+}
+
+// An Explainer draft make release would hold for its day's cap is moved
+// to an open day before today's drafts are planned (ADR-0016). A dry run
+// only says what it would move, and moves nothing.
+func TestDryRun_SaysWhichHeldExplainerItWouldMoveAndMovesNothing(t *testing.T) {
+	old := time.Now().In(india).AddDate(0, 0, -5).Format(time.DateOnly)
+	gap := time.Now().In(india).AddDate(0, 0, -3).Format(time.DateOnly)
+	pieces := map[string][]string{}
+	for _, f := range []string{"a 08", "b 09", "c 10"} {
+		name, hour, _ := strings.Cut(f, " ")
+		pieces["content/explainers/databases-storage/"+name+".md"] = []string{
+			`title: "` + name + `"`, `kind: concept`, `published: "` + old + `T` + hour + `:00:00+05:30"`, `draft: true`}
+	}
+	r := dryRun(t, dryRunSetup{pieces: pieces})
+	want := "Would move held Explainer content/explainers/databases-storage/c.md from " + old + " to " + gap + " (DRY=1: not moved)"
+	if !strings.Contains(r.out, want) {
+		t.Errorf("the dry run does not say %q:\n%s", want, r.out)
+	}
+	got, _ := os.ReadFile(filepath.Join(r.root, "content", "explainers", "databases-storage", "c.md"))
+	if !strings.Contains(string(got), `published: "`+old+`T10:00:00+05:30"`) {
+		t.Errorf("the dry run moved the held Explainer:\n%s", got)
+	}
+}
+
+// A real run moves the held Explainer and commits the move, here with
+// nothing picked today, so the move is the run's whole commit.
+func TestRun_CommitsTheMovedHeldExplainerEvenWhenNothingIsPicked(t *testing.T) {
+	release := releaseCommand(t)
+	root := scratchRoot(t)
+	site, err := os.ReadFile(filepath.Join("..", "..", "site.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(root, "site.yaml"), string(site), 0o644)
+	old := time.Now().In(india).AddDate(0, 0, -5).Format(time.DateOnly)
+	gap := time.Now().In(india).AddDate(0, 0, -3).Format(time.DateOnly)
+	for _, f := range []string{"a 08", "b 09", "c 10"} {
+		name, hour, _ := strings.Cut(f, " ")
+		writeFile(t, filepath.Join(root, "content", "explainers", "databases-storage", name+".md"),
+			"---\ntitle: \""+name+"\"\nkind: concept\npublished: \""+old+"T"+hour+":00:00+05:30\"\ndraft: true\n---\n\nBody.\n", 0o644)
+	}
+	writeFile(t, filepath.Join(root, ".intake", "state.json"), `{"leads": {}}`, 0o644)
+	writeFile(t, filepath.Join(root, ".intake", "queue.md"), "# Leads\n", 0o644)
+	writeFile(t, filepath.Join(root, ".gitignore"), ".intake/\nstubs/\nstub-log/\n", 0o644)
+	git := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com"}, args...)...)
+		cmd.Dir = root
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return string(out)
+	}
+	git("init", "-q")
+	git("add", "-A")
+	git("commit", "-q", "-m", "scratch")
+	// runDaily's git commit needs an identity in the environment.
+	env := []string{"RELEASE=" + release, "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com"}
+	choices := `{"structured_output": {"picks": [], "skipped": []}}`
+	out, _ := runDaily(t, root, []string{choices}, env)
+
+	if want := "Moved held Explainer content/explainers/databases-storage/c.md from " + old + " to " + gap; !strings.Contains(out, want) {
+		t.Errorf("the run does not say %q:\n%s", want, out)
+	}
+	if status := git("status", "--porcelain", "content"); status != "" {
+		t.Errorf("the moved draft is not committed:\n%s\n%s", status, out)
+	}
+	if show := git("show", "--stat", "--format=%s", "HEAD"); !strings.Contains(show, "databases-storage/c.md") || !strings.Contains(show, "moved") {
+		t.Errorf("the last commit does not carry the move:\n%s", show)
+	}
+	got, _ := os.ReadFile(filepath.Join(root, "content", "explainers", "databases-storage", "c.md"))
+	if !strings.Contains(string(got), `published: "`+gap+`T10:00:00+05:30"`) || !strings.Contains(string(got), "draft: true") {
+		t.Errorf("the held Explainer wants published on %s at its own clock time, still a draft:\n%s", gap, got)
 	}
 }

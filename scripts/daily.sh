@@ -4,8 +4,13 @@
 #   make daily                    # Intake, choose, pick, draft, fact-check, commit
 #   make daily DRY=1              # Intake and choose only: print the plan, write no Piece
 #   make daily EXPLAINERS=2 BRIEFS=2 PARALLEL=4 BACKLOG=4 LOOKBACK=3 TOTAL=6
-#   (EXPLAINERS=N forces today's Explainer count and skips Gap Days)
+#   (EXPLAINERS=N caps today's Explainers, within today's slots, and skips Gap Days)
 #
+# 0. Held Explainers (ADR-0016): an Explainer draft make release would hold
+#    for its day's cap is moved first, oldest first, to a Gap Day in the
+#    look-back, else to today while today's Explainer slot is free
+#    (cmd/release -place); one with no open day waits. The moves go into the
+#    run's commit. DRY=1 only says what it would move.
 # 1. make intake refreshes the queue.
 # 2. A headless Claude Code session (claude -p) chooses: every fresh Lead that
 #    can carry a Brief with a live Explainer teaching its lesson (BRIEFS, default
@@ -14,9 +19,13 @@
 #    bulletins_enabled is false or today already has a Bulletin, else 1;
 #    ADR-0015), and up to EXPLAINERS Leads that can carry a Case Study,
 #    Concept or Comparison (default 2, or 0 while BACKLOG (4) Explainer drafts
-#    wait). It is told the Bulletin-or-Brief rule and explains every
-#    rejection. scripts/daily/plan.py then refuses any Bulletin past the
-#    allowance and any Brief without live Explainers, whatever was chosen.
+#    wait, plus what Gap Days can take). It is told the Bulletin-or-Brief
+#    rule and explains every rejection. scripts/daily/plan.py then refuses
+#    any Bulletin past the allowance and any Brief without live Explainers,
+#    whatever was chosen, and gives today's open slots (cmd/release -today)
+#    by the split (ADR-0016): one to a Brief, one to an Explainer, a slot one
+#    kind cannot fill to the other. It refuses by name, before any make
+#    lead, every other pick except the Explainers Gap Days take.
 # 3. Each pick goes through make lead, one at a time (the intake state is not
 #    safe for parallel writers), and is renamed to the chosen slug unless a
 #    Piece of any kind already uses it.
@@ -31,11 +40,11 @@
 # Gap Days (ADR-0012): a Publication Day in the last LOOKBACK (3) days with
 # fewer than two Explainers and Briefs, live or drafted, gets Explainers
 # (never Briefs or Bulletins), oldest day first, two per day, within TOTAL
-# (6) drafts a run (TOTAL reserves today's Briefs and Explainers first, so
-# BRIEFS=all may exceed it; today's Bulletin is outside it, ADR-0015, so it
-# never takes a Gap Day's Explainer); such a draft's published is moved to
-# that day at the pick's clock
-# time (cmd/release -redate) and the check list says which day it fills.
+# (6) drafts a run (TOTAL keeps today's open slots, at most two, for today
+# first; today's Bulletin is outside it, ADR-0015, so it never takes a Gap
+# Day's Explainer); such a draft's published is moved to that day at the
+# pick's clock time (cmd/release -redate) and the check list says which day
+# it fills.
 # Every draft is dated in India time (+05:30): a run just after midnight in
 # India lands on the India day, and <date> above is that day too.
 # make release keeps the day.
@@ -44,7 +53,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CLAUDE="${CLAUDE:-claude}"
-# cmd/release (Gap Days, the Bulletin allowance, re-dating); RELEASE= names
+# cmd/release (held Explainers, today's slots, Gap Days, the Bulletin
+# allowance, re-dating); RELEASE= names
 # a built binary instead (the dry-run test does).
 release() { if [ -n "${RELEASE:-}" ]; then "$RELEASE" "$@"; else go run ./cmd/release "$@"; fi; }
 WORKER_TOOLS="Read Edit Write Glob Grep WebFetch WebSearch Bash(scripts/daily/check-page.sh:*)"
@@ -115,27 +125,58 @@ print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/pic
 fi
 
 # The Publish cap is two Pieces a day (ADR-0010, enforced by the build), so
-# drafting keeps pace with it: up to 2 Briefs (they expire after 72 hours)
-# and, while fewer than BACKLOG (4) Explainer drafts wait, up to 2 Explainers.
-backlog=$( { grep -l '^draft: true' content/explainers/*/*.md 2>/dev/null || true; } | wc -l | tr -d ' ')
+# drafting keeps pace with it: today's open slots go one to a Brief and one
+# to an Explainer, a slot one kind cannot fill to the other (ADR-0016;
+# cmd/release -today), and Explainers only while fewer than BACKLOG (4)
+# Explainer drafts wait.
 BRIEFS="${BRIEFS:-2}"; PARALLEL="${PARALLEL:-4}"; DRY="${DRY:-}"; LOOKBACK="${LOOKBACK:-3}"; TOTAL="${TOTAL:-6}"
+command -v "$CLAUDE" >/dev/null || { echo "make daily needs Claude Code (claude) on PATH" >&2; exit 2; }
+if [ -z "$DRY" ] && ! { git diff --quiet && git diff --cached --quiet; }; then
+  echo "make daily commits its drafts: commit or stash your tracked changes first" >&2; exit 2
+fi
+# Held Explainers (ADR-0016): an Explainer draft make release would hold
+# for its day's cap is moved, oldest first, to a Gap Day in the look-back,
+# else to today while today's Explainer slot is free (cmd/release -place,
+# the same selection make release makes), before Gap Days and today's
+# slots are counted. The moved files go into the daily commit. DRY=1
+# only prints what it would move.
+moved=""
+if [ -n "$DRY" ]; then placed=$(release -content content -place -lookback "$LOOKBACK" -dry)
+else
+  placed=$(release -content content -place -lookback "$LOOKBACK")
+  moved=$(printf '%s\n' "$placed" | awk -F'\t' '$1=="moved"{print "content/" $2}')
+  # Moved drafts are committed with the day's drafts; say so if the run
+  # stops before that commit.
+  trap '[ -z "$moved" ] || [ -n "${committed:-}" ] || echo "make daily stopped before its commit: the moved Explainer drafts are not committed: commit them, or git checkout -- them: $(echo $moved)" >&2' EXIT
+fi
+[ -z "$placed" ] || printf '%s\n' "$placed" | awk -F'\t' '
+  $1=="moved"   {print "Moved held Explainer content/" $2 " from " $3 " to " $4}
+  $1=="move"    {print "Would move held Explainer content/" $2 " from " $3 " to " $4 " (DRY=1: not moved)"}
+  $1=="waiting" {print "Held Explainer content/" $2 " (" $3 ") waits: no open day in the last '"$LOOKBACK"' days or today"}'
+backlog=$( { grep -l '^draft: true' content/explainers/*/*.md 2>/dev/null || true; } | wc -l | tr -d ' ')
+# Today's slots in India, "day open briefs explainers": open is what the
+# cap (content.MaxExplainersAndBriefsPerDay) leaves after every Explainer
+# and Brief, live or draft, already dated today; briefs and explainers
+# are how many of those are still that kind's own slot.
+today=$(release -content content -today)
+read -r today_day today_open _ <<<"$today" # plan.py reads the kinds' slots from today.txt
+[[ "$today_open" =~ ^[0-9]+$ ]] || { echo "make daily: cmd/release -today printed \"$today\"" >&2; exit 1; }
 # Gap Days (ADR-0012), oldest first, as "day slots" lines; none while the
-# backlog rule holds or EXPLAINERS is forced.
-# today_explainers is today's own quota; briefs_reserved what TOTAL keeps
-# for Briefs before Gap Days get the rest.
-# Both 2s are a copy of content.MaxExplainersAndBriefsPerDay
-# (internal/content/pace.go), the Go source of truth for the cap the build
-# and make release enforce: change them together.
-gaps=""; today_explainers=2; briefs_reserved=2
-[ "$BRIEFS" = all ] || [ "$BRIEFS" -ge "$briefs_reserved" ] || briefs_reserved=$BRIEFS
+# backlog rule holds or EXPLAINERS is forced. today_explainers is the most
+# Explainers today may take (all of today's open slots when no Brief is
+# picked); TOTAL keeps today's open slots for today, and Gap Days get the
+# rest.
+gaps=""
 if [ -z "${EXPLAINERS:-}" ]; then
   if [ "$backlog" -ge "${BACKLOG:-4}" ]; then today_explainers=0; else
+    today_explainers=$today_open
     gaps=$(release -content content -gaps -lookback "$LOOKBACK")
   fi
-  EXPLAINERS=$today_explainers
 else
-  today_explainers=$EXPLAINERS
+  today_explainers=$EXPLAINERS; [ "$today_explainers" -gt "$today_open" ] && today_explainers=$today_open
 fi
+briefs_today=$today_open
+[ "$BRIEFS" = all ] || [ "$BRIEFS" -ge "$briefs_today" ] || briefs_today=$BRIEFS
 # Today's Bulletin allowance (ADR-0015, spec "Daily allowance"): 0 while
 # site.yaml's bulletins_enabled is false or today (in India) already has a
 # Bulletin, live or drafted, else 1. When it is 0, cmd/release says why on
@@ -145,16 +186,13 @@ fi
 bulletins=$(release -content content -site site.yaml -bulletin-allowance)
 [[ "$bulletins" =~ ^[0-9]+$ ]] || { echo "make daily: cmd/release -bulletin-allowance printed \"$bulletins\", not a number" >&2; exit 1; }
 gapslots=$(printf '%s\n' "$gaps" | awk 'NF{s+=$2} END{print s+0}')
-room=$(( TOTAL - briefs_reserved - today_explainers )); [ "$room" -lt 0 ] && room=0
+room=$(( TOTAL - today_open )); [ "$room" -lt 0 ] && room=0
 [ "$gapslots" -gt "$room" ] && gapslots=$room
 EXPLAINERS=$(( today_explainers + gapslots ))
 [ "$bulletins" -gt 0 ] && bulletins_said="up to $bulletins" || bulletins_said=0
-echo "Explainer drafts waiting: $backlog (Explainers: $today_explainers today plus $gapslots for Gap Days; Briefs: up to $BRIEFS; Bulletins: $bulletins_said)"
+[ "$today_open" = 1 ] && slots_said="1 slot" || slots_said="$today_open slots"
+echo "Explainer drafts waiting: $backlog (Today $today_day: $slots_said open; Explainers: up to $today_explainers today plus $gapslots for Gap Days; Briefs: up to $briefs_today today; Bulletins: $bulletins_said)"
 [ -z "$gaps" ] || printf '%s\n' "$gaps" | awk -v fill="$gapslots" '{n=($2<fill)?$2:fill; fill-=n; print "  Gap Day " $1 ": " $2 " slot(s) open, " n " filled this run"}'
-command -v "$CLAUDE" >/dev/null || { echo "make daily needs Claude Code (claude) on PATH" >&2; exit 2; }
-if [ -z "$DRY" ] && ! { git diff --quiet && git diff --cached --quiet; }; then
-  echo "make daily commits its drafts: commit or stash your tracked changes first" >&2; exit 2
-fi
 # day is today in India, the day make lead dates the drafts on (+05:30).
 now="$(date -u +%Y-%m-%dT%H:%M:%SZ)" day="$(TZ=Asia/Kolkata date +%Y-%m-%d)"
 run=".intake/daily/$(date -u +%Y%m%d-%H%M%S)"
@@ -177,6 +215,7 @@ claude_json "$run/select.json" "$SELECT_SCHEMA" "$SELECT_TOOLS" \
 # Bulletin. pick.sh holds make lead's arguments per pick, fills.txt
 # "<id> <day>" lines; a pick absent there keeps the pick time.
 printf '%s\n' "$gaps" >"$run/gaps.txt"
+printf '%s\n' "$today" >"$run/today.txt"
 python3 scripts/daily/plan.py "$run" "$bulletins" "$gapslots" "$today_explainers"
 [ -n "$DRY" ] && { echo "DRY=1: nothing picked or written. Choices: $run/select.json"; exit 0; }
 
@@ -220,7 +259,16 @@ PY
 done <"$run/pick.sh"
 python3 -c 'import json,sys;r=sys.argv[1];json.dump([json.loads(l) for l in open(r+"/picked.jsonl")],open(r+"/picked.json","w"),indent=1)' "$run"
 count=$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))))' "$run/picked.json")
-[ "$count" -gt 0 ] || { echo "nothing picked today"; exit 0; }
+if [ "$count" -eq 0 ]; then
+  echo "nothing picked today"
+  if [ -n "$moved" ]; then
+    printf '%s\n' "$moved" | xargs git add --
+    git commit -q -m "Daily $day: held Explainer drafts moved to open days (draft: true, unverified)" -m "Moved by make daily (ADR-0016): $(echo $moved)."
+    committed=1
+    echo "Committed $(printf '%s\n' "$moved" | wc -l | tr -d ' ') moved Explainer drafts on $(git branch --show-current)."
+  fi
+  exit 0
+fi
 
 echo "4/5 Drafting and fact-checking $count Pieces, $PARALLEL at a time"
 seq 0 $((count - 1)) | xargs -P "$PARALLEL" -I{} "$0" __piece "$run" {}
@@ -228,8 +276,12 @@ seq 0 $((count - 1)) | xargs -P "$PARALLEL" -I{} "$0" __piece "$run" {}
 echo "5/5 Check list and commit"
 python3 scripts/daily/report.py "$run" "$day"
 files=$(python3 -c 'import json,sys,os;print("\n".join(p["path"] for p in json.load(open(sys.argv[1])) if os.path.exists(p["path"])))' "$run/picked.json")
-if [ -n "$files" ]; then
-  printf '%s\n' "$files" | xargs git add -- ".scratch/daily/$day"
-  git commit -q -m "Daily $day: drafts from make daily (draft: true, unverified)" -m "Check list: .scratch/daily/$day/review-queue.md (ADR-0009)."
-  echo "Committed $(printf '%s\n' "$files" | wc -l | tr -d ' ') drafts on $(git branch --show-current). Verify, then make release, git push origin main, scripts/publish.sh cf."
+if [ -n "$files$moved" ]; then
+  movednote=""; [ -z "$moved" ] || movednote="Held Explainer drafts moved to open days (ADR-0016): $(echo $moved)."
+  printf '%s\n' $files $moved | xargs git add -- ".scratch/daily/$day"
+  git commit -q -m "Daily $day: drafts from make daily (draft: true, unverified)" -m "Check list: .scratch/daily/$day/review-queue.md (ADR-0009). $movednote"
+  committed=1
+  said="$(printf '%s\n' $files | grep -c . || true) drafts"
+  [ -z "$moved" ] || said="$said and $(printf '%s\n' $moved | wc -l | tr -d ' ') moved Explainer drafts"
+  echo "Committed $said on $(git branch --show-current). Verify, then make release, git push origin main, scripts/publish.sh cf."
 fi
