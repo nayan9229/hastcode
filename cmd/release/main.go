@@ -105,6 +105,9 @@ func main() {
 	if len(plan.Held) > 0 {
 		fmt.Fprintf(os.Stderr, "release: left as drafts, because bulletins_enabled is false in %s (ADR-0015): %s\n", *site, release.Paths(plan.Held))
 	}
+	for _, p := range plan.OverCap {
+		fmt.Fprintln(os.Stderr, "release:", release.Hold(p))
+	}
 	verb := "released"
 	if *dry {
 		verb = "release"

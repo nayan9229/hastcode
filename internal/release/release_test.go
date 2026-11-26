@@ -220,13 +220,29 @@ func TestRelease_RefusesASecondBulletinOnADayNamingTheFiles(t *testing.T) {
 	second := piece(t, dir, "bulletins/second.md", "2026-11-24T18:00:00+05:30", true)
 	before, _ := os.ReadFile(second)
 
-	_, err := release.NewPlan(dir, nil, clock("2026-11-24T14:00:00Z"), release.BulletinsOn)
+	// Named in FILES=, it is refused: the Author asked for it explicitly.
+	_, err := release.NewPlan(dir, []string{second}, clock("2026-11-24T14:00:00Z"), release.BulletinsOn)
 	if err == nil {
 		t.Fatal("Plan released a second Bulletin on 2026-11-24")
 	}
 	for _, want := range []string{"2026-11-24", "2 Bulletins", "bulletins/second.md", "bulletins/live.md", "ADR-0015"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("Plan error = %v, want it to name %q", err, want)
+		}
+	}
+	if after, _ := os.ReadFile(second); string(after) != string(before) {
+		t.Error("a refused plan changed the draft")
+	}
+
+	// A release of every draft holds it (ADR-0016); with nothing else to
+	// release, it fails saying why and what to do.
+	_, err = release.NewPlan(dir, nil, clock("2026-11-24T14:00:00Z"), release.BulletinsOn)
+	if err == nil {
+		t.Fatal("Plan released a second Bulletin on 2026-11-24")
+	}
+	for _, want := range []string{"nothing to release", "bulletins/second.md", "2026-11-24", "cap of 1 a day for Bulletins", "ADR-0015", "delete it (git rm)", "FILES="} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("Plan error = %v, want it to say %q", err, want)
 		}
 	}
 	if after, _ := os.ReadFile(second); string(after) != string(before) {
@@ -559,5 +575,155 @@ func TestRedate_RefusesABulletinAndLeavesItAsDrafted(t *testing.T) {
 	}
 	if after, _ := os.ReadFile(b); string(after) != string(before) {
 		t.Errorf("a refused Redate changed the Bulletin:\n%s", after)
+	}
+}
+
+// paths is the Pieces' paths, in order.
+func paths(pieces []release.Piece) []string {
+	var s []string
+	for _, p := range pieces {
+		s = append(s, p.Path)
+	}
+	return s
+}
+
+// A Publication Day's two Explainer-and-Brief slots go one to a Brief and
+// one to an Explainer (ADR-0016). A release of every draft releases what
+// fits and holds the rest as drafts, untouched: here the earlier Brief and
+// the earlier Explainer go live, the later of each waits.
+func TestRelease_ADayWithTwoBriefsAndTwoExplainersReleasesOneOfEachAndHoldsTheRest(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "briefs/early.md", "2026-11-26T07:00:00+05:30", true)
+	late := piece(t, dir, "briefs/late.md", "2026-11-26T08:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/first.md", "2026-11-26T07:30:00+05:30", true)
+	second := piece(t, dir, "explainers/distributed-systems/second.md", "2026-11-26T07:45:00+05:30", true)
+	beforeLate, _ := os.ReadFile(late)
+	beforeSecond, _ := os.ReadFile(second)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-26T10:00:00+05:30"), release.BulletinsOff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := paths(plan.Releases), []string{"briefs/early.md", "explainers/apis-networking/first.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan releases %v, want %v", got, want)
+	}
+	if got, want := paths(plan.OverCap), []string{"briefs/late.md", "explainers/distributed-systems/second.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan holds for the cap %v, want %v", got, want)
+	}
+	if len(plan.Held) != 0 {
+		t.Errorf("Held (Bulletins switched off) = %v, want none", paths(plan.Held))
+	}
+	if err := plan.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if after, _ := os.ReadFile(late); string(after) != string(beforeLate) {
+		t.Errorf("the held Brief changed:\n%s", after)
+	}
+	if after, _ := os.ReadFile(second); string(after) != string(beforeSecond) {
+		t.Errorf("the held Explainer changed:\n%s", after)
+	}
+}
+
+// The split counts live Pieces first: a day with a live Brief has only its
+// Explainer slot open, so the Explainer draft goes live and the Brief
+// draft waits.
+func TestRelease_ADayWithALiveBriefReleasesTheExplainerAndHoldsTheBrief(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "briefs/live.md", "2026-11-26T06:00:00+05:30", false)
+	piece(t, dir, "briefs/draft.md", "2026-11-26T07:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/e.md", "2026-11-26T09:00:00+05:30", true)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-26T10:00:00+05:30"), release.BulletinsOff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := paths(plan.Releases), []string{"explainers/apis-networking/e.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan releases %v, want %v", got, want)
+	}
+	if got, want := paths(plan.OverCap), []string{"briefs/draft.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan holds %v, want %v", got, want)
+	}
+}
+
+// A slot one kind cannot fill goes to the other: with no Brief on the day,
+// two Explainers go live, the earliest published first, and a third waits.
+// A day of Briefs only takes two Briefs the same way.
+func TestRelease_ASlotOneKindCannotFillGoesToTheOther(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "explainers/apis-networking/c.md", "2026-11-25T09:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/a.md", "2026-11-25T11:00:00+05:30", true)
+	piece(t, dir, "explainers/distributed-systems/b.md", "2026-11-25T08:00:00+05:30", true)
+	piece(t, dir, "briefs/x.md", "2026-11-26T07:00:00+05:30", true)
+	piece(t, dir, "briefs/y.md", "2026-11-26T08:00:00+05:30", true)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-26T10:00:00+05:30"), release.BulletinsOff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := paths(plan.Releases), []string{"briefs/x.md", "briefs/y.md", "explainers/apis-networking/c.md", "explainers/distributed-systems/b.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan releases %v, want %v", got, want)
+	}
+	if got, want := paths(plan.OverCap), []string{"explainers/apis-networking/a.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan holds %v, want %v", got, want)
+	}
+}
+
+// FILES= is the Author's explicit request: over a cap, it is refused as
+// before, naming the day and the files, and nothing is held.
+func TestRelease_FilesOverTheCapIsRefused(t *testing.T) {
+	dir := t.TempDir()
+	b1 := piece(t, dir, "briefs/b1.md", "2026-11-26T07:00:00+05:30", true)
+	b2 := piece(t, dir, "briefs/b2.md", "2026-11-26T08:00:00+05:30", true)
+	e := piece(t, dir, "explainers/apis-networking/e.md", "2026-11-26T09:00:00+05:30", true)
+
+	_, err := release.NewPlan(dir, []string{b1, b2, e}, clock("2026-11-26T10:00:00+05:30"), release.BulletinsOff)
+	if err == nil {
+		t.Fatal("Plan released three Explainers and Briefs on 2026-11-26")
+	}
+	for _, want := range []string{"2026-11-26 would hold 3 Explainers and Briefs", "briefs/b1.md", "briefs/b2.md", "explainers/apis-networking/e.md"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("Plan error = %v, want it to say %q", err, want)
+		}
+	}
+}
+
+// What a held draft tells the Author: an Explainer waits for make daily to
+// move it; a Brief or a Bulletin never moves, so delete it or swap it in.
+func TestHold_SaysWhatToDoByKind(t *testing.T) {
+	dir := t.TempDir()
+	piece(t, dir, "briefs/live.md", "2026-11-26T06:00:00+05:30", false)
+	piece(t, dir, "explainers/apis-networking/live.md", "2026-11-26T06:30:00+05:30", false)
+	piece(t, dir, "briefs/b.md", "2026-11-26T07:00:00+05:30", true)
+	piece(t, dir, "explainers/apis-networking/e.md", "2026-11-26T09:00:00+05:30", true)
+	piece(t, dir, "bulletins/live.md", "2026-11-26T05:00:00+05:30", false)
+	piece(t, dir, "bulletins/u.md", "2026-11-26T08:00:00+05:30", true)
+	piece(t, dir, "explainers/distributed-systems/other.md", "2026-11-25T09:00:00+05:30", true)
+
+	plan, err := release.NewPlan(dir, nil, clock("2026-11-26T10:00:00+05:30"), release.BulletinsOn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	held := map[string]string{}
+	for _, p := range plan.OverCap {
+		held[p.Path] = release.Hold(p)
+	}
+	for path, want := range map[string][]string{
+		"explainers/apis-networking/e.md": {"2026-11-26", "the next make daily moves it to an open day"},
+		"briefs/b.md":                     {"2026-11-26", "a Brief is never moved to another day", "delete it (git rm)", "FILES="},
+		"bulletins/u.md":                  {"2026-11-26", "a Bulletin is never moved to another day", "delete it (git rm)", "FILES="},
+	} {
+		got, ok := held[path]
+		if !ok {
+			t.Errorf("%s is not held; held: %v", path, held)
+			continue
+		}
+		for _, w := range want {
+			if !strings.Contains(got, w) {
+				t.Errorf("Hold(%s) = %q, want it to say %q", path, got, w)
+			}
+		}
+	}
+	if got, want := paths(plan.Releases), []string{"explainers/distributed-systems/other.md"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("plan releases %v, want %v", got, want)
 	}
 }

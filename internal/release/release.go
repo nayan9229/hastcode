@@ -283,6 +283,10 @@ type Plan struct {
 	// Held are the Bulletin drafts a release of every draft leaves as
 	// drafts because bulletins_enabled is off (ADR-0015), by path.
 	Held []Piece
+	// OverCap are the drafts a release of every draft leaves as drafts
+	// because their Publication Day has no slot left for them (ADR-0016),
+	// by path. Hold says what the Author can do with each.
+	OverCap []Piece
 }
 
 // Verified is the verified day a released Piece gets: the plan's clock in
@@ -322,16 +326,28 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 	for _, p := range pieces {
 		byPath[p.Path] = p
 	}
-	var releases, held []Piece
+	var releases, held, capHeld []Piece
 	if len(files) == 0 {
+		var candidates []Piece
 		for _, p := range pieces {
 			switch {
 			case !p.Draft:
 			case p.Kind == Bulletin && bulletinsSwitch == BulletinsOff:
 				held = append(held, p)
 			default:
-				releases = append(releases, p)
+				candidates = append(candidates, p)
 			}
+		}
+		if gone := expired(candidates, now); len(gone) > 0 {
+			return nil, errors.New(strings.Join(gone, "; "))
+		}
+		releases, capHeld = fit(pieces, candidates)
+		if len(releases) == 0 && len(capHeld) > 0 {
+			var why []string
+			for _, p := range capHeld {
+				why = append(why, Hold(p))
+			}
+			return nil, fmt.Errorf("nothing to release: every draft is on a Publication Day with no slot left. %s", strings.Join(why, "; "))
 		}
 	} else {
 		for _, f := range files {
@@ -363,7 +379,112 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 	if over := overCap(pieces, releases); len(over) > 0 {
 		return nil, fmt.Errorf("over a daily cap: %s. Release fewer with FILES=, or delete a stale draft", strings.Join(over, "; "))
 	}
-	return &Plan{contentDir: contentDir, now: now, Releases: releases, Held: held}, nil
+	return &Plan{contentDir: contentDir, now: now, Releases: releases, Held: held, OverCap: capHeld}, nil
+}
+
+// split is a Publication Day's open slots under the cap of two Explainers
+// and Briefs (ADR-0010) and how they divide (ADR-0016): one slot is a
+// Brief's and one an Explainer's (content.MaxExplainersAndBriefsPerDay
+// split in half, the odd one to Explainers), less the Briefs and
+// Explainers already counted on the day. open is the slots left in all;
+// a slot one kind cannot fill goes to the other, so open may exceed
+// briefs plus explainers.
+func split(briefsThere, explainersThere int) (open, briefs, explainers int) {
+	cap := content.MaxExplainersAndBriefsPerDay
+	open = max(0, cap-briefsThere-explainersThere)
+	briefs = min(open, max(0, cap/2-briefsThere))
+	explainers = min(open, max(0, cap-cap/2-explainersThere))
+	return open, briefs, explainers
+}
+
+// fit divides candidates (drafts) into those a release can take and
+// those it must hold, per bucket and Publication Day, after counting
+// the live Pieces in pieces. Explainers and Briefs go by the split
+// (ADR-0016): the first Brief and the first Explainer take their own
+// slots, then the remaining Briefs, then the remaining Explainers, take
+// what is left. Bulletins take their own cap's slots (ADR-0015). Within a
+// kind the earliest published goes first, then by path. Days before
+// content.CapStart hold nothing. Both lists are sorted by path.
+func fit(pieces, candidates []Piece) (fits, held []Piece) {
+	type key struct {
+		b   bucket
+		day string
+	}
+	live := map[key]map[Kind]int{}
+	for _, p := range pieces {
+		if !p.Draft {
+			k := key{p.bucket(), p.Day()}
+			if live[k] == nil {
+				live[k] = map[Kind]int{}
+			}
+			live[k][p.Kind]++
+		}
+	}
+	drafts := map[key]map[Kind][]Piece{}
+	var keys []key
+	for _, p := range candidates {
+		k := key{p.bucket(), p.Day()}
+		if drafts[k] == nil {
+			drafts[k] = map[Kind][]Piece{}
+			keys = append(keys, k)
+		}
+		drafts[k][p.Kind] = append(drafts[k][p.Kind], p)
+	}
+	for _, k := range keys {
+		byKind := drafts[k]
+		for _, list := range byKind {
+			sort.Slice(list, func(i, j int) bool {
+				if !list[i].Published.Equal(list[j].Published) {
+					return list[i].Published.Before(list[j].Published)
+				}
+				return list[i].Path < list[j].Path
+			})
+		}
+		if dayBefore(k.day, content.CapStart) {
+			for _, list := range byKind {
+				fits = append(fits, list...)
+			}
+			continue
+		}
+		var n map[Kind]int
+		if k.b == bulletins {
+			n = map[Kind]int{Bulletin: max(0, k.b.cap-live[k][Bulletin])}
+		} else {
+			open, briefs, explainers := split(live[k][Brief], live[k][Explainer])
+			n = map[Kind]int{Brief: min(briefs, len(byKind[Brief])), Explainer: min(explainers, len(byKind[Explainer]))}
+			open -= n[Brief] + n[Explainer]
+			for _, kind := range []Kind{Brief, Explainer} {
+				more := min(open, len(byKind[kind])-n[kind])
+				n[kind] += more
+				open -= more
+			}
+		}
+		for kind, list := range byKind {
+			c := min(n[kind], len(list))
+			fits = append(fits, list[:c]...)
+			held = append(held, list[c:]...)
+		}
+	}
+	byPath := func(list []Piece) {
+		sort.Slice(list, func(i, j int) bool { return list[i].Path < list[j].Path })
+	}
+	byPath(fits)
+	byPath(held)
+	return fits, held
+}
+
+// Hold says why a release of every draft left p, a draft, as a draft for
+// its day's cap (Plan.OverCap), and what the Author can do: an Explainer
+// waits for the next make daily to move it to an open day; a Brief or a
+// Bulletin expires and is never moved to another day (ADR-0012, ADR-0015),
+// so it is deleted or released in place of another with FILES=.
+func Hold(p Piece) string {
+	b := p.bucket()
+	s := fmt.Sprintf("%s is held: %s has no slot left for it under the cap of %d a day for %s (%s, ADR-0016)", p.Path, p.Day(), b.cap, b.noun, b.adr)
+	if p.Kind == Explainer {
+		return s + ": the next make daily moves it to an open day"
+	}
+	return s + fmt.Sprintf(": a %s is never moved to another day, so delete it (git rm) or release it in place of another with FILES=", p.Kind)
 }
 
 // expired names each Bulletin in releases that may no longer be released
