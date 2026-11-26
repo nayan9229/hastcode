@@ -308,14 +308,14 @@ const (
 // (Plan.Held) and releases the rest, and a Bulletin named in files is
 // refused. A release of every draft takes, per Publication Day, what fits
 // its caps by the split (ADR-0016) and leaves the rest as drafts
-// (Plan.OverCap); it fails when nothing fits. It refuses, naming the files, a Bulletin that has expired: its
-// Lead's date (lead_published) is more than content.MaxLeadAge before now,
-// the release clock, or missing (ADR-0015). It refuses, naming the files,
-// when a Publication Day since
-// content.CapStart would hold more Explainers and Briefs, or more
-// Bulletins, live plus released, than its cap (content's
-// MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay): with files named
-// that is always the Author's explicit request, so nothing is held.
+// (Plan.OverCap); it fails when nothing fits. It refuses, naming the
+// files, a Bulletin that has expired: its Lead's date (lead_published) is
+// more than content.MaxLeadAge before now, the release clock, or missing
+// (ADR-0015). With files named, it refuses, naming the files, when a
+// Publication Day since content.CapStart would hold more Explainers and
+// Briefs, or more Bulletins, live plus released, than its cap (content's
+// MaxExplainersAndBriefsPerDay and MaxBulletinsPerDay): files are the
+// Author's explicit request, so nothing is held.
 func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch Bulletins) (*Plan, error) {
 	pieces, err := load(contentDir)
 	if err != nil {
@@ -385,14 +385,13 @@ func NewPlan(contentDir string, files []string, now time.Time, bulletinsSwitch B
 // and Briefs (ADR-0010) and how they divide (ADR-0016): one slot is a
 // Brief's and one an Explainer's (content.MaxExplainersAndBriefsPerDay
 // split in half, the odd one to Explainers), less the Briefs and
-// Explainers already counted on the day. open is the slots left in all;
-// a slot one kind cannot fill goes to the other, so open may exceed
-// briefs plus explainers.
+// Explainers already counted on the day. open is the slots left in all:
+// a slot one kind cannot fill goes to the other.
 func split(briefsThere, explainersThere int) (open, briefs, explainers int) {
-	cap := content.MaxExplainersAndBriefsPerDay
-	open = max(0, cap-briefsThere-explainersThere)
-	briefs = min(open, max(0, cap/2-briefsThere))
-	explainers = min(open, max(0, cap-cap/2-explainersThere))
+	limit := content.MaxExplainersAndBriefsPerDay
+	open = max(0, limit-briefsThere-explainersThere)
+	briefs = min(open, max(0, limit/2-briefsThere))
+	explainers = min(open, max(0, limit-limit/2-explainersThere))
 	return open, briefs, explainers
 }
 
@@ -689,7 +688,7 @@ func NewPlacement(contentDir string, now time.Time, lookBack int) (*Placement, e
 		}
 	}
 	today := now.Format(time.DateOnly)
-	days := lookBackDays(now, lookBack)
+	targets := append(lookBackDays(now, lookBack), today)
 	open := func(day string) bool {
 		c := count[day]
 		if day == today {
@@ -702,7 +701,7 @@ func NewPlacement(contentDir string, now time.Time, lookBack int) (*Placement, e
 	pl := &Placement{contentDir: contentDir}
 	for _, p := range held {
 		to := ""
-		for _, day := range append(days, today) {
+		for _, day := range targets {
 			if day != p.Day() && open(day) {
 				to = day
 				break
