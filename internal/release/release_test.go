@@ -828,3 +828,47 @@ func TestPlacement_TodaysStrandedExplainerGoesToAnOpenGapDayNotToday(t *testing.
 		t.Errorf("moves %+v, waiting %v; want no move and skew.md waiting", place.Moves, paths(place.Waiting))
 	}
 }
+
+// Today's slots for make daily (ADR-0016): the cap less every Explainer
+// and Brief already dated today in India, live or draft, and of those
+// open slots, whether the Brief's and the Explainer's own are still free.
+// A Bulletin takes none. It writes nothing.
+func TestToday_CountsLiveAndDraftedPiecesOnTodayByKind(t *testing.T) {
+	now := clock("2026-11-26T00:20:00+05:30") // still 25 November in UTC
+	for _, tc := range []struct {
+		name   string
+		pieces map[string]bool // path -> draft, all dated today unless named y-
+		want   release.TodaySlots
+	}{
+		{"empty", nil, release.TodaySlots{Day: "2026-11-26", Open: 2, Briefs: 1, Explainers: 1}},
+		{"a live Brief", map[string]bool{"briefs/b.md": false}, release.TodaySlots{Day: "2026-11-26", Open: 1, Briefs: 0, Explainers: 1}},
+		{"a drafted Explainer and a Bulletin", map[string]bool{"explainers/apis-networking/e.md": true, "bulletins/u.md": true},
+			release.TodaySlots{Day: "2026-11-26", Open: 1, Briefs: 1, Explainers: 0}},
+		{"two Explainers", map[string]bool{"explainers/apis-networking/e.md": true, "explainers/apis-networking/f.md": false},
+			release.TodaySlots{Day: "2026-11-26", Open: 0, Briefs: 0, Explainers: 0}},
+		{"yesterday's only", map[string]bool{"briefs/y-b.md": false, "explainers/apis-networking/y-e.md": true},
+			release.TodaySlots{Day: "2026-11-26", Open: 2, Briefs: 1, Explainers: 1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			for path, draft := range tc.pieces {
+				at := "2026-11-26T00:10:00+05:30"
+				if strings.Contains(path, "/y-") {
+					at = "2026-11-25T23:50:00+05:30"
+				}
+				piece(t, dir, path, at, draft)
+			}
+			before := snapshot(t, dir)
+			got, err := release.Today(dir, now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("Today = %+v, want %+v", got, tc.want)
+			}
+			if after := snapshot(t, dir); !reflect.DeepEqual(after, before) {
+				t.Error("Today changed the content tree")
+			}
+		})
+	}
+}

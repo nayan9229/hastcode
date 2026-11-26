@@ -738,3 +738,33 @@ func lookBackDays(now time.Time, lookBack int) []string {
 	}
 	return days
 }
+
+// TodaySlots are today's Explainer-and-Brief slots for make daily
+// (ADR-0016): Open is how many are left in all; Briefs and Explainers are
+// how many of them are still that kind's own under the split. A slot
+// one kind cannot fill goes to the other: make daily may give all Open
+// slots to one kind when it has no pick of the other.
+type TodaySlots struct {
+	Day                      string // YYYY-MM-DD
+	Open, Briefs, Explainers int
+}
+
+// Today is today's slots: the cap (content.MaxExplainersAndBriefsPerDay)
+// less every Explainer and Brief, live or draft, already dated today, by
+// the split. Today is now's calendar day in now's own location
+// (cmd/release passes the India clock). It reads and never writes.
+func Today(contentDir string, now time.Time) (TodaySlots, error) {
+	pieces, err := load(contentDir)
+	if err != nil {
+		return TodaySlots{}, err
+	}
+	day := now.Format(time.DateOnly)
+	there := map[Kind]int{}
+	for _, p := range pieces {
+		if p.bucket() == explainersAndBriefs && p.Day() == day {
+			there[p.Kind]++
+		}
+	}
+	open, briefs, explainers := split(there[Brief], there[Explainer])
+	return TodaySlots{Day: day, Open: open, Briefs: briefs, Explainers: explainers}, nil
+}
