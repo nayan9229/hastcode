@@ -9,7 +9,8 @@ kind: case-study
 vertical: distributed-systems
 tags: ["unique-ids", "orchestration", "gossip", "incidents", "fly-io"]
 published: "2026-11-30T17:07:48Z"
-reviewed: "2026-11-30T17:07:48Z"
+verified: 2026-11-30
+reviewed: "2026-11-30T17:37:35Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [fly-io-6pn-routing]
-draft: true
 ---
 
 For roughly two weeks, some new Machines created on two Fly.io worker hosts in DFW, [its Dallas region](https://docs.fly.io/reference/regions), [never started](https://fly.io/infra-log/duplicate-machine-ids/). Each sat in `pending` while its create request timed out with a `408`. Both hosts had been reinstalled, had started counting from zero again, and were handing out Machine IDs they had issued before. This is how `flyd` mints a Machine ID, how a reinstall broke the rule that scheme depends on, and the guard Fly.io built to make `flyd` refuse to start.

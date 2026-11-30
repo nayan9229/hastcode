@@ -9,7 +9,8 @@ kind: concept
 vertical: apis-networking
 tags: ["rpki", "bgp", "trust-anchors", "routing-security", "rfc-10097"]
 published: "2026-11-28T07:37:21Z"
-reviewed: "2026-11-28T07:37:21Z"
+verified: 2026-11-30
+reviewed: "2026-11-30T17:37:35Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [http-connection-reuse]
-draft: true
 ---
 
 On 24 June 2024, Job Snijders [told the IETF's SIDROPS mailing list](https://mailarchive.ietf.org/arch/msg/sidrops/NxzvSFH0sPXEmyfOS99cLApFKqM/) what he had found: old trust anchor certificates from two of the five Regional Internet Registries. ARIN's ran from 1 October 2015 to 1 October 2025, and AfriNIC's from 22 December 2016 to 20 December 2026. Both registries had since published newer certificates, but [nobody can revoke an old one](https://www.rfc-editor.org/rfc/rfc10097.html#section-1), so both were still valid. Suppose copies came back into circulation. Relying parties without a tiebreak or a cached copy, he wrote, were ["likely to end up rejecting 100% of subordinate products"](https://mailarchive.ietf.org/arch/msg/sidrops/NxzvSFH0sPXEmyfOS99cLApFKqM/) under AfriNIC. Under ARIN, he put it at about 50%. This is how a relying party chooses between two valid certificates from the same trust anchor, and the order RFC 10097 now requires.

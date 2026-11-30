@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["executorch", "tensorrt", "pytorch", "edge-inference", "robotics"]
 published: "2026-11-27T17:07:48Z"
-reviewed: "2026-11-27T17:07:48Z"
+verified: 2026-11-30
+reviewed: "2026-11-30T17:37:35Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 A 3.6-billion-parameter robot policy, pi0.5, [produces a chunk of 50 actions in about half a second](https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/) on an 8 GB NVIDIA Jetson Orin Nano. On that board PyTorch eager mode runs out of memory, and the process that succeeds never loads PyTorch. This is how ExecuTorch-TensorRT splits one exported graph between two GPU backends, what that buys on a small board, and what it still costs.

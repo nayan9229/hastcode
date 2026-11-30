@@ -9,7 +9,8 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["container-images", "capacity-planning", "scheduling", "incident-review", "fly-io"]
 published: "2026-11-30T17:07:48Z"
-reviewed: "2026-11-30T17:07:48Z"
+verified: 2026-11-30
+reviewed: "2026-11-30T17:37:35Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 On 30 October, Fly.io's placement logic had [closed about 110 of the roughly 290 hosts in its IAD region to new Machines](https://fly.io/infra-log/slow-image-pulls-iad/), and demand had not spiked. Each closed host's root disk, where Fly.io keeps container images, had passed 90% full, and nothing cleaned images up before 95%. This is how an image reaches a Fly.io host, why those two thresholds closed the hosts together, and what each fix costs.

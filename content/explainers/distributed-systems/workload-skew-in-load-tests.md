@@ -9,7 +9,8 @@ kind: concept
 vertical: distributed-systems
 tags: ["load-testing", "benchmarks", "zipf", "lock-contention", "caching"]
 published: "2026-11-28T07:37:22Z"
-reviewed: "2026-11-28T07:37:22Z"
+verified: 2026-11-30
+reviewed: "2026-11-30T17:37:35Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [metastable-failures, hdr-histograms-tail-latency]
-draft: true
 ---
 
 On 12 November 2026, at [4:20 PM UTC](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=5), [most Exchange Online users lost access to their mailboxes](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=2). Microsoft's post-incident report traces the outage to a latent defect in the gateway servers in front of Exchange Online: [lock contention inside an internal Windows process](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=6). The change that introduced it had run worldwide for [more than three months without impact](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=6), and load testing had not caught it. The report says why: ["the traffic conditions were different from what was observed during the incident"](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=6), and the lab used older hardware with fewer cores. At the lowest point, [more than 80% of North America's gateway servers](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=8) were unresponsive. Customers felt the impact until [4:10 PM UTC the next day](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf#page=5). The lab had applied load, but not production's load. This is how the make-up of traffic changes what a system can do, in which direction, and three practices that bring a load test closer to production.
