@@ -8,8 +8,8 @@ description: "Traffic mix is which requests a system receives, not how many; a l
 kind: concept
 vertical: distributed-systems
 tags: ["load-testing", "benchmarks", "zipf", "lock-contention", "caching"]
-published: "2026-11-26T07:37:22Z"
-reviewed: "2026-11-26T07:37:22Z"
+published: "2026-11-28T07:37:22Z"
+reviewed: "2026-11-28T07:37:22Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.

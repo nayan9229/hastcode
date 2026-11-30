@@ -8,8 +8,8 @@ description: "RFC 10097 tells RPKI relying parties which trust anchor certificat
 kind: concept
 vertical: apis-networking
 tags: ["rpki", "bgp", "trust-anchors", "routing-security", "rfc-10097"]
-published: "2026-11-26T07:37:21Z"
-reviewed: "2026-11-26T07:37:21Z"
+published: "2026-11-28T07:37:21Z"
+reviewed: "2026-11-28T07:37:21Z"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
