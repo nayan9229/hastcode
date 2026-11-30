@@ -13,6 +13,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"hastcode.com/site/internal/intake"
+	"hastcode.com/site/internal/release"
 )
 
 // The skeleton headings of each kind, as its writing guide lists them under
@@ -59,14 +60,22 @@ const (
 	regionOutage = "How we lost a region for 40 minutes" // Example Engineering, case-study, distributed-systems, 2026-10-24 14:30 UTC
 	walLead      = "Inside the write-ahead log"          // Example Database Blog, concept, databases-storage, 2026-10-25 08:00 UTC
 	raftLead     = "Raft in production: five years on"   // Example Engineering, 2026-10-19 09:00 UTC
+	// From Example Runtime advisories (bulletinSource): bulletin, security, no Vertical.
+	advisoryLead    = "Example Runtime 4.2.1 fixes a header parsing flaw" // 2026-10-25 06:15 UTC
+	undatedAdvisory = "Example Runtime 4.0 reaches end of support"        // no date: never listed from a bulletin Source
 )
 
-// newPickIntake is newIntake over the example Watchlist with an empty temp
-// content tree, the real kind templates, and one run done so the fixture
-// Leads are open in the queue.
+// newPickIntake is newIntake over the example Watchlist and the Bulletin
+// Source with an empty temp content tree, the real kind templates, and one
+// run done so the fixture Leads are open in the queue.
 func newPickIntake(t *testing.T) *intake.Intake {
 	t.Helper()
-	in := newIntake(t, exampleWatchlist(t, newFeedServer(t)))
+	feeds := newFeedServer(t)
+	example, err := os.ReadFile(filepath.Join("testdata", "sources.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := newIntake(t, writeWatchlist(t, feeds, string(example)+bulletinSource))
 	in.ContentDir = filepath.Join(t.TempDir(), "content")
 	if err := os.Mkdir(in.ContentDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -169,8 +178,8 @@ func TestPick_CaseStudySkeletonHasFrontmatterHeadingsAndTheLeadInSources(t *test
 		"vertical":  "distributed-systems",
 		"author":    "mira-vance",
 		"draft":     true,
-		"published": "2026-10-26T09:00:00Z", // provisional: the pick time
-		"reviewed":  "2026-10-26T09:00:00Z",
+		"published": "2026-10-26T14:30:00+05:30", // provisional: the pick time, in India
+		"reviewed":  "2026-10-26T14:30:00+05:30",
 	} {
 		if got := s.Frontmatter[key]; got != want {
 			t.Errorf("frontmatter %s = %#v, want %#v", key, got, want)
@@ -186,6 +195,45 @@ func TestPick_CaseStudySkeletonHasFrontmatterHeadingsAndTheLeadInSources(t *test
 	}
 	if got, want := s.section(t, "Sources"), "- ["+regionOutage+"](https://engineering.example.com/posts/region-outage), Example Engineering"; got != want {
 		t.Errorf("## Sources = %q, want the Lead's link %q", got, want)
+	}
+}
+
+// afterMidnightInIndia is the clock of the 2026-11-24 make daily run:
+// 00:24 on 24 November in India, still 23 November in UTC.
+var afterMidnightInIndia = time.Date(2026, 11, 23, 18, 54, 4, 0, time.UTC)
+
+// Drafts are dated in India time (spec "India day"): a pick just after
+// midnight in India lands on the India Publication Day, not the previous
+// UTC day.
+func TestPick_DatesTheSkeletonOnTheIndiaDayInPlus0530(t *testing.T) {
+	in := newPickIntake(t)
+	at(in, afterMidnightInIndia)
+
+	s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{}))
+
+	for _, key := range []string{"published", "reviewed"} {
+		if got, want := s.Frontmatter[key], "2026-11-24T00:24:04+05:30"; got != want {
+			t.Errorf("frontmatter %s = %#v, want %#v (the pick time in India)", key, got, want)
+		}
+	}
+}
+
+// make daily moves a pick to a Gap Day with the release command's Redate
+// (ADR-0012): the day changes, the India clock time and offset stay.
+func TestPick_AGapDayRedateKeepsTheIndiaOffsetAndClockTime(t *testing.T) {
+	in := newPickIntake(t)
+	at(in, afterMidnightInIndia)
+	file := mustPick(t, in, regionOutage, intake.PickOptions{})
+
+	if err := release.Redate(in.ContentDir, file, "2026-11-22"); err != nil {
+		t.Fatal(err)
+	}
+
+	s := readSkeleton(t, in, file)
+	for _, key := range []string{"published", "reviewed"} {
+		if got, want := s.Frontmatter[key], "2026-11-22T00:24:04+05:30"; got != want {
+			t.Errorf("re-dated frontmatter %s = %#v, want %#v (the Gap Day at the pick's India clock time)", key, got, want)
+		}
 	}
 }
 
@@ -293,7 +341,7 @@ func TestPick_BriefSkeletonLinksTheLeadAndTheNamedExplainers(t *testing.T) {
 	}
 	for key, want := range map[string]any{
 		"title":      regionOutage,
-		"published":  "2026-10-26T09:00:00Z",
+		"published":  "2026-10-26T14:30:00+05:30",
 		"author":     "mira-vance",
 		"source_url": "https://engineering.example.com/posts/region-outage",
 		"draft":      true,
@@ -313,6 +361,80 @@ func TestPick_BriefSkeletonLinksTheLeadAndTheNamedExplainers(t *testing.T) {
 		if !strings.Contains(why, link) {
 			t.Errorf("## Why it matters does not link %s:\n%s", link, why)
 		}
+	}
+}
+
+// The Bulletin skeleton (spec "Lead skeleton"): the three sections with
+// their hints, the Lead's link as source_url, the Source's beat as the
+// first tag, the Lead's date, and published at the pick time in India.
+func TestPick_BulletinSkeletonCarriesTheLeadsLinkBeatAndDate(t *testing.T) {
+	in := newPickIntake(t)
+
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+
+	if want := "bulletins/example-runtime-4-2-1-fixes-a-header-parsing-flaw.md"; s.Path != want {
+		t.Errorf("skeleton at %s, want %s", s.Path, want)
+	}
+	wantKeys := []string{"title", "description", "tags", "published", "lead_published", "source_url", "draft"}
+	if !slices.Equal(s.Keys, wantKeys) {
+		t.Errorf("frontmatter keys %q, want %q (no author, kind, vertical, reviewed, verified or hero)", s.Keys, wantKeys)
+	}
+	for key, want := range map[string]any{
+		"title":          advisoryLead,
+		"published":      "2026-10-26T14:30:00+05:30", // the pick time, in India
+		"lead_published": "2026-10-25T11:45:00+05:30", // the Lead's date, 2026-10-25 06:15 UTC
+		"source_url":     "https://security.example.com/advisories/ex-2026-0042",
+		"draft":          true,
+	} {
+		if got := s.Frontmatter[key]; got != want {
+			t.Errorf("frontmatter %s = %#v, want %#v", key, got, want)
+		}
+	}
+	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "security" {
+		t.Errorf("tags = %q, want the Source's beat security first", tags)
+	}
+	if want := []string{"What changed", "Who is affected and what to do", "Why it matters"}; !slices.Equal(s.Headings, want) {
+		t.Errorf("headings %q, want %q", s.Headings, want)
+	}
+	for _, h := range s.Headings {
+		if hint := s.section(t, h); !strings.HasPrefix(hint, "TODO(author): ") {
+			t.Errorf("## %s has no TODO(author) hint: %q", h, hint)
+		}
+	}
+}
+
+// One Lead becomes at most one Piece (ADR-0015, "Bulletin or Brief"): once
+// picked as any kind it cannot be picked again as another, and the second
+// pick writes nothing.
+func TestPick_ALeadPickedAsOneKindCannotBePickedAsAnother(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		title        string
+		first, again intake.PickOptions
+	}{
+		{"bulletin then brief", advisoryLead, intake.PickOptions{}, intake.PickOptions{Kind: "brief", Explainers: []string{"metastable-failures"}}},
+		{"bulletin then case study", advisoryLead, intake.PickOptions{}, intake.PickOptions{Kind: "case-study", Vertical: "distributed-systems"}},
+		{"brief then bulletin", advisoryLead, intake.PickOptions{Kind: "brief", Explainers: []string{"metastable-failures"}}, intake.PickOptions{Kind: "bulletin"}},
+		{"concept then bulletin", walLead, intake.PickOptions{}, intake.PickOptions{Kind: "bulletin", Beat: "security"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := newPickIntake(t)
+			withExplainer(t, in, "distributed-systems", "metastable-failures")
+			id := leadID(t, in, tc.title)
+			if _, err := in.Pick(context.Background(), id, tc.first); err != nil {
+				t.Fatal(err)
+			}
+			before := filesUnder(t, in.ContentDir)
+
+			_, err := in.Pick(context.Background(), id, tc.again)
+
+			if err == nil || !strings.Contains(err.Error(), "already picked") {
+				t.Errorf("second pick: err = %v, want a refusal naming the Lead already picked", err)
+			}
+			if after := filesUnder(t, in.ContentDir); !slices.Equal(after, before) {
+				t.Errorf("the refused second pick changed the content tree: %q, was %q", after, before)
+			}
+		})
 	}
 }
 
@@ -381,6 +503,19 @@ func TestPick_RefusesASlugABriefAlreadyUses(t *testing.T) {
 	}
 }
 
+func TestPick_RefusesASlugABulletinAlreadyUses(t *testing.T) {
+	in := newPickIntake(t)
+	file := filepath.Join(in.ContentDir, "bulletins", "how-we-lost-a-region-for-40-minutes.md")
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("the Author's Bulletin\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	requireRefused(t, in, regionOutage, intake.PickOptions{}, "already used by bulletins/how-we-lost-a-region-for-40-minutes.md")
+}
+
 func TestPick_RefusesABriefFromALeadFourDaysOld(t *testing.T) {
 	in := newPickIntake(t)
 	withExplainer(t, in, "distributed-systems", "metastable-failures")
@@ -397,8 +532,90 @@ func TestPick_TakesABriefFromALeadExactlyThreeDaysOld(t *testing.T) {
 
 	s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{Kind: "brief", Explainers: []string{"metastable-failures"}}))
 
-	if s.Frontmatter["published"] != "2026-10-27T14:30:00Z" {
-		t.Errorf("published = %v, want the pick time 2026-10-27T14:30:00Z", s.Frontmatter["published"])
+	if s.Frontmatter["published"] != "2026-10-27T20:00:00+05:30" {
+		t.Errorf("published = %v, want the pick time in India 2026-10-27T20:00:00+05:30", s.Frontmatter["published"])
+	}
+}
+
+// A Bulletin is published at most 72 hours after its Lead (ADR-0015), so
+// a pick refuses a Lead older than that, as for a Brief.
+func TestPick_RefusesABulletinFromALeadOverThreeDaysOld(t *testing.T) {
+	in := newPickIntake(t)
+	// The Lead was published 2026-10-25 06:15 UTC.
+	at(in, time.Date(2026, 10, 28, 6, 16, 0, 0, time.UTC))
+
+	requireRefused(t, in, advisoryLead, intake.PickOptions{}, "a Bulletin needs a Lead at most 3 days")
+}
+
+func TestPick_TakesABulletinFromALeadExactlyThreeDaysOld(t *testing.T) {
+	in := newPickIntake(t)
+	at(in, time.Date(2026, 10, 28, 6, 15, 0, 0, time.UTC))
+
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+
+	if s.Frontmatter["published"] != "2026-10-28T11:45:00+05:30" {
+		t.Errorf("published = %v, want the pick time in India 2026-10-28T11:45:00+05:30", s.Frontmatter["published"])
+	}
+}
+
+// The 72-hour rule needs the document's own date: an undated Lead is never
+// a Bulletin (spec story 44), though it can still be an Explainer. A
+// bulletin Source's undated item is never listed (Run); one from any other
+// Source is listed, and refused when picked as a Bulletin.
+func TestPick_RefusesABulletinFromAnUndatedLead(t *testing.T) {
+	in := newPickIntake(t)
+	in.Watchlist = writeWatchlist(t, newFeedServer(t), `sources:
+  - name: Example Runtime notices
+    site: https://security.example.com/
+    feed: "{{server}}/advisories.xml"
+    vertical: languages-runtimes
+    kind: brief
+    beat: security
+    reason: The vendor's notices, undated ones included, for Briefs.
+`)
+	mustRun(t, in)
+
+	requireRefused(t, in, undatedAdvisory, intake.PickOptions{Kind: "bulletin"}, "has no date")
+	requireRefused(t, in, undatedAdvisory, intake.PickOptions{Kind: "bulletin"}, "a Bulletin needs a dated Lead")
+}
+
+// A Lead from a Source that names no beat (an Explainer or Brief Source)
+// becomes a Bulletin only with BEAT=, which also overrides a Source's.
+func TestPick_BulletinBeatComesFromBEATWhenTheSourceNamesNone(t *testing.T) {
+	in := newPickIntake(t)
+
+	requireRefused(t, in, regionOutage, intake.PickOptions{Kind: "bulletin"}, "names no beat; give one with BEAT=")
+	s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{Kind: "bulletin", Beat: "cloud-and-developer-tools"}))
+	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "cloud-and-developer-tools" {
+		t.Errorf("tags = %q, want BEAT='s cloud-and-developer-tools first", tags)
+	}
+	if want := "bulletins/how-we-lost-a-region-for-40-minutes.md"; s.Path != want {
+		t.Errorf("skeleton at %s, want %s", s.Path, want)
+	}
+
+	s = readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: "standards-and-regulation"}))
+	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "standards-and-regulation" {
+		t.Errorf("tags = %q, want BEAT= to replace the Source's security", tags)
+	}
+}
+
+func TestPick_RefusesWhatABulletinDoesNotTake(t *testing.T) {
+	in := newPickIntake(t)
+	withExplainer(t, in, "distributed-systems", "metastable-failures")
+
+	requireRefused(t, in, advisoryLead, intake.PickOptions{Beat: "securty"}, `unknown beat "securty"`)
+	requireRefused(t, in, advisoryLead, intake.PickOptions{Vertical: "distributed-systems"}, "a Bulletin has no Vertical")
+	requireRefused(t, in, advisoryLead, intake.PickOptions{Explainers: []string{"metastable-failures"}}, "only a Brief names the Explainers")
+	requireRefused(t, in, regionOutage, intake.PickOptions{Beat: "security"}, "only a Bulletin has a beat")
+}
+
+func TestPick_ABulletinLeadWithNoVerticalNeedsVERTICALToBeAnExplainer(t *testing.T) {
+	in := newPickIntake(t)
+
+	requireRefused(t, in, advisoryLead, intake.PickOptions{Kind: "concept"}, "names no Vertical; give one with VERTICAL=")
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Kind: "concept", Vertical: "languages-runtimes"}))
+	if want := "explainers/languages-runtimes/example-runtime-4-2-1-fixes-a-header-parsing-flaw.md"; s.Path != want {
+		t.Errorf("skeleton at %s, want %s", s.Path, want)
 	}
 }
 

@@ -20,6 +20,29 @@ const day = "2026-11-17"
 // the review queue it wrote.
 func writeQueue(t *testing.T) string {
 	t.Helper()
+	root := t.TempDir()
+	writeQueueIn(t, root, day)
+	b, err := os.ReadFile(filepath.Join(root, ".scratch", "daily", day, "review-queue.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// writeQueueIn runs report.py on the sample run for day from the scratch
+// repo root root, so several days' queues can share one root.
+func writeQueueIn(t *testing.T, root, day string) {
+	t.Helper()
+	// The two drafted Pieces exist on disk; the not-viable one was removed.
+	writeRunQueue(t, root, day, "sample-run",
+		"content/explainers/distributed-systems/retry-storms.md", "content/briefs/acme-queue-outage.md")
+}
+
+// writeRunQueue runs report.py on the fixture run testdata/<fixture> for
+// day from the scratch repo root root, with the drafted Pieces' files on
+// disk.
+func writeRunQueue(t *testing.T, root, day, fixture string, drafted ...string) {
+	t.Helper()
 	py, err := exec.LookPath("python3")
 	if err != nil {
 		t.Fatal("make daily's check list is written by python3, which is not on PATH")
@@ -28,12 +51,11 @@ func writeQueue(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	root := t.TempDir()
-	run := filepath.Join(root, ".intake", "daily", "sample-run")
+	run := filepath.Join(root, ".intake", "daily", fixture)
 	if err := os.MkdirAll(run, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	fixtures, err := filepath.Glob(filepath.Join("testdata", "sample-run", "*.json"))
+	fixtures, err := filepath.Glob(filepath.Join("testdata", fixture, "*.json"))
 	if err != nil || len(fixtures) == 0 {
 		t.Fatalf("no fixtures: %v", err)
 	}
@@ -46,8 +68,7 @@ func writeQueue(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	// The two drafted Pieces exist on disk; the not-viable one was removed.
-	for _, p := range []string{"content/explainers/distributed-systems/retry-storms.md", "content/briefs/acme-queue-outage.md"} {
+	for _, p := range drafted {
 		full := filepath.Join(root, p)
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 			t.Fatal(err)
@@ -56,16 +77,11 @@ func writeQueue(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(py, report, filepath.Join(".intake", "daily", "sample-run"), day)
+	cmd := exec.Command(py, report, filepath.Join(".intake", "daily", fixture), day)
 	cmd.Dir = root
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("report.py: %v\n%s", err, out)
 	}
-	b, err := os.ReadFile(filepath.Join(root, ".scratch", "daily", day, "review-queue.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
 }
 
 // entry returns the queue's text from the "### <title prefix>" heading to
@@ -176,11 +192,118 @@ func TestExplainerEntryLeavesOutBriefOnlyLinesAndNotes(t *testing.T) {
 	}
 }
 
+// Phase 0 (ADR-0015): every drafted Piece gets one blank "Minutes spent"
+// line for the Author, straight after its self-edit boxes.
+const minutesLine = "Minutes spent: __"
+
+func TestEachDraftGetsOneBlankMinutesLineAfterItsSelfEditBoxes(t *testing.T) {
+	q := writeQueue(t)
+	for _, title := range []string{"Retry storms", "Acme's queue outage"} {
+		e := entry(t, q, title)
+		if n := strings.Count(e, minutesLine); n != 1 {
+			t.Errorf("%q entry: want one %q line, got %d:\n%s", title, minutesLine, n, e)
+			continue
+		}
+		// The line follows the last self-edit box, with only blank lines between.
+		before := strings.TrimRight(e[:strings.Index(e, minutesLine)], "\n")
+		last := before[strings.LastIndex(before, "\n")+1:]
+		if !strings.HasPrefix(last, "- [ ] Last pass: ") {
+			t.Errorf("%q entry: the %q line does not follow the self-edit boxes; the line before it is %q:\n%s", title, minutesLine, last, e)
+		}
+	}
+	if n := strings.Count(q, "\nMinutes spent:"); n != 2 {
+		t.Errorf("want 2 Minutes spent lines (one per drafted Piece, none for the Lead not drafted), got %d:\n%s", n, q)
+	}
+}
+
+func TestOpeningSaysTheMinutesLineNeverStandsInForVerified(t *testing.T) {
+	q := writeQueue(t)
+	open := q[:strings.Index(q, "\n## Run ")]
+	for _, sentence := range strings.Split(open, ". ") {
+		if strings.Contains(sentence, "Minutes spent") && strings.Contains(sentence, "never stands in for `verified:`") {
+			return
+		}
+	}
+	t.Errorf("no sentence of the opening says the Minutes spent line never stands in for `verified:`:\n%s", open)
+}
+
 func TestExplainerEntryCarriesUntickedSelfEditBoxes(t *testing.T) {
 	e := entry(t, writeQueue(t), "Retry storms")
 	for _, want := range []string{pointBox, titleBox, hookBox, nutGrafBox, tldrBox, perH2Box, workedBox, diagramBox, readAloud, link} {
 		if !strings.Contains(e, want) {
 			t.Errorf("Explainer entry lacks %q:\n%s", want, e)
+		}
+	}
+}
+
+// A Bulletin (ADR-0015) is listed like a Brief. The fixture run
+// testdata/bulletin-run drafted one Bulletin and one Brief; the Bulletin's
+// Lead is dated 2026-11-23T09:00:00Z, 14:30 in India.
+func writeBulletinQueue(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeRunQueue(t, root, day, "bulletin-run",
+		"content/bulletins/go-net-http-request-smuggling.md", "content/briefs/acme-queue-outage.md")
+	b, err := os.ReadFile(filepath.Join(root, ".scratch", "daily", day, "review-queue.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// The Bulletin-only self-edit lines (the Bulletin writing guide's rules).
+const (
+	bulletinOpenBox = `- [ ] Top of the page: Nothing comes before "What changed".`
+	bulletinCapBox  = "- [ ] Structure: The whole Bulletin is 250 words at most"
+)
+
+func TestBulletinEntryListsSourceBeatDeadlineChecksAndMinutes(t *testing.T) {
+	e := entry(t, writeBulletinQueue(t), "Go 1.27.3 fixes request smuggling")
+	for _, want := range []string{
+		"`content/bulletins/go-net-http-request-smuggling.md` · bulletin · 212 words",
+		"Source: https://go.dev/doc/devel/release#go1.27.3",
+		"beat `security`",
+		// 72 hours after the Lead's date, in India time.
+		"**Publish within 72 hours of the Lead's date**, by 2026-11-26 14:30 IST",
+		"**Drafter asks you to check:**",
+		"- [ ] Check the fixed versions 1.27.3 and 1.26.9 against the release notes",
+		"**Fact-checker could not confirm:**",
+		"- [ ] The advisory's severity rating was not on the release page",
+		"never moved to a Gap Day",
+	} {
+		if !strings.Contains(e, want) {
+			t.Errorf("Bulletin entry lacks %q:\n%s", want, e)
+		}
+	}
+	if n := strings.Count(e, minutesLine); n != 1 {
+		t.Fatalf("want one %q line in the Bulletin entry, got %d:\n%s", minutesLine, n, e)
+	}
+	before := strings.TrimRight(e[:strings.Index(e, minutesLine)], "\n")
+	if last := before[strings.LastIndex(before, "\n")+1:]; !strings.HasPrefix(last, "- [ ] Last pass: ") {
+		t.Errorf("the %q line does not follow the self-edit boxes; the line before it is %q:\n%s", minutesLine, last, e)
+	}
+}
+
+// A Bulletin self-edits as a Brief does (bulletin-writing-guide.md, "The
+// flow"): no hook, nut graf, TL;DR, per-H2 cap, worked example or diagram;
+// its own opening and 250-word lines instead of the Brief's.
+func TestBulletinEntryCarriesTheBriefsShortListWithItsOwnLines(t *testing.T) {
+	q := writeBulletinQueue(t)
+	e := entry(t, q, "Go 1.27.3 fixes request smuggling")
+	for _, want := range []string{pointBox, titleBox, readAloud, bulletinOpenBox, bulletinCapBox, link} {
+		if !strings.Contains(e, want) {
+			t.Errorf("Bulletin entry lacks %q:\n%s", want, e)
+		}
+	}
+	for _, not := range []string{hookBox, nutGrafBox, tldrBox, perH2Box, workedBox, diagramBox, briefCapBox, briefOpenBox} {
+		if strings.Contains(e, not) {
+			t.Errorf("Bulletin entry carries %q, which does not apply to a Bulletin:\n%s", not, e)
+		}
+	}
+	brief := entry(t, q, "Acme's queue outage")
+	for _, not := range []string{bulletinOpenBox, bulletinCapBox, "Source: ", "beat `"} {
+		if strings.Contains(brief, not) {
+			t.Errorf("the Brief entry carries %q, which is a Bulletin's:\n%s", not, brief)
 		}
 	}
 }

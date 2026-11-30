@@ -2,7 +2,8 @@ package views
 
 // Search is the /search/ page (noindex). It is a complete page without JS:
 // the form, a <noscript> note saying search needs JavaScript, and links to
-// browse every Vertical and the Briefs. The inline loader (search.js)
+// browse every Vertical, the Briefs and (while that section is live) the
+// Bulletins. The inline loader (search.js)
 // fetches Pagefind only on first focus of the input, a submit, or ?q=.
 templ Search(s SearchPage) {
 	@Layout(s.Page) {
@@ -25,6 +26,9 @@ templ Search(s SearchPage) {
 					<li><a href={ templ.SafeURL(v.URL) }>{ v.Name }</a></li>
 				}
 				<li><a href={ templ.SafeURL(s.Page.Chrome.Briefs.URL) }>{ s.Page.Chrome.Briefs.Name }</a></li>
+				if s.Page.Chrome.Bulletins.URL != "" {
+					<li><a href={ templ.SafeURL(s.Page.Chrome.Bulletins.URL) }>{ s.Page.Chrome.Bulletins.Name }</a></li>
+				}
 			</ul>
 			@templ.Raw("<script>" + searchScript + "</script>")
 		</section>

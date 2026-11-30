@@ -43,7 +43,7 @@ type feedServer struct {
 func newFeedServer(t *testing.T) *feedServer {
 	t.Helper()
 	f := &feedServer{t: t, bodies: map[string][]byte{}, handlers: map[string]http.HandlerFunc{}}
-	for _, name := range []string{"rss.xml", "atom.xml"} {
+	for _, name := range []string{"rss.xml", "atom.xml", "advisories.xml"} {
 		f.serveFile("/"+name, filepath.Join("testdata", "feeds", name))
 	}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))

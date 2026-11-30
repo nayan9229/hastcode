@@ -108,6 +108,37 @@ func TestProseWarnings_QuestionH2WarnsInABrief(t *testing.T) {
 	}
 }
 
+func TestProseWarnings_RunOnABulletinAndOnlyWarn(t *testing.T) {
+	b := buildtest.ValidBulletin()
+	b.Body = strings.Replace(buildtest.ValidBulletinBody, "inside the first.",
+		"inside the first. "+sentence(31)+" Upgrading is simply the fix.", 1)
+	out, res := buildtest.Build(t, previewConfig(), buildtest.ValidTree().WithBulletin(b))
+
+	requireOnlyWarns(t, res)
+	buildtest.RequireWarningRule(t, res, bulletinFile, "sentence-length", "## Why it matters")
+	buildtest.RequireWarningRule(t, res, bulletinFile, "sentence-length", "31 words")
+	buildtest.RequireWarningRule(t, res, bulletinFile, "banned-word", `"simply"`)
+	if !buildtest.Exists(out, bulletinURL) {
+		t.Errorf("a prose warning kept %s from being written", bulletinURL)
+	}
+}
+
+func TestProseWarnings_QuestionH2WarnsInABulletin(t *testing.T) {
+	b := buildtest.ValidBulletin()
+	b.Body = strings.Replace(buildtest.ValidBulletinBody, "## Why it matters", "## Why does it matter?", 1)
+
+	_, res := buildtest.Build(t, previewConfig(), buildtest.ValidTree().WithBulletin(b))
+
+	buildtest.RequireWarningRule(t, res, bulletinFile, "question-heading", "## Why does it matter?")
+	// The Bulletin's shape fails any H2 but its three literal ones; the
+	// question itself is never an error.
+	for _, p := range res.Errors {
+		if p.Rule != "bulletin-sections" {
+			t.Errorf("want only the bulletin-sections error, got %s", p.Error())
+		}
+	}
+}
+
 func TestProseWarnings_RepoProfileFAQQuestionsDoNotWarn(t *testing.T) {
 	_, res := buildtest.Build(t, buildtest.Config(), repoProfileTree())
 

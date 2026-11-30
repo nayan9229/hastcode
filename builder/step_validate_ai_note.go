@@ -48,7 +48,7 @@ var (
 	// is about this Piece or the site's own work (aiSelf).
 	aiNoteMaking = regexp.MustCompile(`(?i)` + aiMaking + `(?:` + aiSep + `\S+){0,4}?` + aiSep + aiWith + `|` + aiTerm + aiDash + `(?:` + aiMade + `|assistance|help)\b|\bwith` + aiSep + aiTerm + aiDash + `(?:assistance|help)\b`)
 	// aiSelf points at this Piece or at the site's own Pieces and team.
-	aiSelf = regexp.MustCompile(`(?i)\b(?:this|these)` + aiSep + `(?:piece|article|post|page|brief|explainer|profile|repo` + aiSep + `profile|case` + aiSep + `study|concept|comparison|summary|story|text|draft|site|write-?up|content)s?\b|\bour` + aiSep + `(?:pieces|articles|posts|briefs|explainers|profiles|drafts|content|writing|work|site|editorial)\b|\bHastCode\b|\beditorial` + aiSep + `team\b|\bMira` + aiSep + `Vance\b|\bhouse` + aiSep + `byline\b|\bthis` + aiSep + `(?:name|byline)\b|` + aiLead + `(?:drafts|pieces|articles|briefs|explainers|posts)\b`)
+	aiSelf = regexp.MustCompile(`(?i)\b(?:this|these)` + aiSep + `(?:piece|article|post|page|brief|bulletin|explainer|profile|repo` + aiSep + `profile|case` + aiSep + `study|concept|comparison|summary|story|text|draft|site|write-?up|content)s?\b|\bour` + aiSep + `(?:pieces|articles|posts|briefs|bulletins|explainers|profiles|drafts|content|writing|work|site|editorial)\b|\bHastCode\b|\beditorial` + aiSep + `team\b|\bMira` + aiSep + `Vance\b|\bhouse` + aiSep + `byline\b|\bthis` + aiSep + `(?:name|byline)\b|` + aiLead + `(?:drafts|pieces|articles|briefs|bulletins|explainers|posts)\b`)
 	// aiSentenceEnd splits text into sentences: at . ! ? before a space,
 	// and at a blank line (a blockquote's ">" lines count as one block).
 	aiSentenceEnd = regexp.MustCompile(`[.!?]+["'”’)\]*_]*[\s\p{Z}]+|\n[ \t>]*\n`)
@@ -77,17 +77,12 @@ func aiNoteWording(text string) string {
 // readerText is one Reader-visible field of a content file.
 type readerText struct{ where, text string }
 
-// pieceFields are the Reader-visible fields an Explainer and a Brief
-// share. Source titles are left out: they are other publishers' titles,
-// copied as they are, so they describe that publisher's work, not ours.
-type pieceFields struct {
-	title, description, heroAlt string
-	tags                        []string
-	body                        []byte
-}
-
-func (p pieceFields) texts() []readerText {
-	return []readerText{{"title", p.title}, {"description", p.description}, {"tags", strings.Join(p.tags, " ")}, {"hero_alt", p.heroAlt}, {"body", string(p.body)}}
+// readerTexts are the Reader-visible fields every kind of Piece has (an
+// Explainer's who_for is read apart). Source titles are left out: they are
+// other publishers' titles, copied as they are, so they describe that
+// publisher's work, not ours.
+func (p pieceView) readerTexts() []readerText {
+	return []readerText{{"title", p.title}, {"description", p.description}, {"tags", strings.Join(p.tags, " ")}, {"hero_alt", p.heroAlt}, {"body", string(p.body.Source)}}
 }
 
 // validateNoAINote fails every Piece, static page and Author file whose
@@ -97,12 +92,11 @@ func (p pieceFields) texts() []readerText {
 // code included). Frontmatter YAML comments are never published and are
 // not read. site.yaml's Vertical names and descriptions are read too.
 func validateNoAINote(s *site) error {
-	for _, e := range s.explainers {
-		texts := pieceFields{e.Title, e.Description, e.HeroAlt, e.Tags, e.Body.Source}.texts()
-		checkNoAINote(s, e.File, append(texts, readerText{"who_for", e.WhoFor}))
+	for _, p := range s.allPieces() {
+		checkNoAINote(s, p.file, p.readerTexts())
 	}
-	for _, b := range s.briefs {
-		checkNoAINote(s, b.File, pieceFields{b.Title, b.Description, b.HeroAlt, b.Tags, b.Body.Source}.texts())
+	for _, e := range s.explainers { // an Explainer's own field
+		checkNoAINote(s, e.File, []readerText{{"who_for", e.WhoFor}})
 	}
 	for _, p := range s.pages {
 		checkNoAINote(s, p.File, []readerText{{"title", p.Title}, {"description", p.Description}, {"body", string(p.Body.Source)}})

@@ -7,24 +7,36 @@
 #   make release DRY=1                 # print the plan, change nothing
 #
 # Per Piece: removes draft: true, sets verified to today (in the Piece's own
-# offset), sets reviewed to now on an Explainer, keeps published as the
-# draft carries it (a backfilled Gap Day stays that day). Refuses before
-# touching anything when a Publication Day would exceed two Pieces. Then
-# runs the production build (the gates) and commits. Nothing is pushed or
-# tagged: next is git push origin main, then scripts/publish.sh cf.
+# offset: the India day for a +05:30 draft, the UTC day for an older Z
+# one), sets reviewed to now in that offset on an Explainer, keeps published as the
+# draft carries it (a backfilled Gap Day stays that day). With no FILES it
+# releases, per Publication Day, what fits the caps by the split (ADR-0016:
+# one Brief and one Explainer, a slot one kind cannot fill to the other;
+# one Bulletin) and leaves the rest as drafts, listed on stderr with what
+# to do (a held Explainer: the next make daily moves it; a held Brief or
+# Bulletin: delete it or release it in place of another with FILES=); it
+# fails when nothing fits. With FILES it refuses before touching anything
+# when a Publication Day would exceed two Explainers and Briefs, or one
+# Bulletin (ADR-0015), naming the files. It also refuses a Bulletin
+# that has expired: its lead_published more than 72 hours before now
+# (ADR-0015), whatever its published says. While site.yaml's
+# bulletins_enabled is false it releases no Bulletin: they stay drafts (and
+# one named in FILES is refused). Then runs the production build (the
+# gates) and commits. Nothing is pushed or tagged: next is git push origin
+# main, then scripts/publish.sh cf.
 # An agent never runs this (CLAUDE.md): verified: is the Author's record.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FILES="${FILES:-}" DRY="${DRY:-}"
 
 if [ -n "$DRY" ]; then
-  go run ./cmd/release -content content -files "$FILES" -dry
+  go run ./cmd/release -content content -site site.yaml -files "$FILES" -dry
   exit 0
 fi
 if ! { git diff --quiet && git diff --cached --quiet; }; then
   echo "make release commits its release: commit or stash your tracked changes first" >&2; exit 2
 fi
-out=$(go run ./cmd/release -content content -files "$FILES")
+out=$(go run ./cmd/release -content content -site site.yaml -files "$FILES")
 printf '%s\n' "$out"
 paths=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{print "content/" $2}')
 titles=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{t=(t==""?"":t", ")$5} END{print t}')
@@ -35,7 +47,7 @@ if ! make -s build; then
   echo "build failed: the drafts above are released in the working tree; fix the error and run make build, or git checkout -- content to undo" >&2
   exit 1
 fi
-day=$(date -u +%Y-%m-%d)
+day=$(TZ=Asia/Kolkata date +%Y-%m-%d) # today in India, as drafts are dated
 printf '%s\n' "$paths" | xargs git add --
 git commit -q -m "Release $day: $titles, verified by the Author" -m "Released by make release (ADR-0012); Publication Days kept as drafted."
 echo "Committed on $(git branch --show-current). Next: git push origin main && scripts/publish.sh cf"

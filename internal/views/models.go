@@ -112,6 +112,9 @@ type Chrome struct {
 	// Verticals are the Vertical hubs, in configured order.
 	Verticals []Link
 	Briefs    Link
+	// Bulletins is the Bulletins section's menu link; zero (no link) unless
+	// the section is live (switch on, at least one live Bulletin).
+	Bulletins Link
 	Search    Link
 	// Pages are the transparency pages (About, Contact, Editorial Policy).
 	Pages []Link
@@ -259,8 +262,41 @@ type BriefPage struct {
 	Newsletter Newsletter
 }
 
+// BulletinPage is the view model for a Bulletin article page (ADR-0015).
+type BulletinPage struct {
+	Page        Page
+	Title       string
+	Description string
+	// Credit is the Publisher the Bulletin is credited to, in place of a
+	// byline: HastCode, linking the About page.
+	Credit    Link
+	Published time.Time
+	Hero      Hero
+	// LeadHTML is the rendered body through "What changed", before the
+	// first ad slot; BodyHTML is the rest (both trusted: built from content).
+	LeadHTML string
+	BodyHTML string
+	// Source is the one first-party document the Bulletin reports
+	// (absolute URL, shown as its host).
+	Source Link
+	// Newsletter is the subscribe form that ends the Bulletin.
+	Newsletter Newsletter
+	// Searchable marks the article for the search index: only a live
+	// Bulletin (switch on, not a draft) is; a draft a Preview renders for
+	// review is not.
+	Searchable bool
+}
+
 // BriefsIndexPage is one page of the Briefs index (newest first).
 type BriefsIndexPage struct {
+	Page       Page
+	Heading    string
+	Items      []ListingItem
+	Pagination Pagination
+}
+
+// BulletinsIndexPage is one page of the Bulletins index (newest first).
+type BulletinsIndexPage struct {
 	Page       Page
 	Heading    string
 	Items      []ListingItem

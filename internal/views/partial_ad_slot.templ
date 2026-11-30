@@ -1,10 +1,11 @@
 package views
 
-// Ad slot positions (data-ad-position) in the Explainer and Brief layouts.
+// Ad slot positions (data-ad-position) in the Explainer, Brief and
+// Bulletin layouts.
 const (
 	AdAfterTLDR         = "after-tldr"          // Explainer: after the TL;DR
-	AdAfterWhatHappened = "after-what-happened" // Brief: after "What happened"
-	AdAfterBody         = "after-body"          // both: after the article body
+	AdAfterWhatHappened = "after-what-happened" // Brief: after "What happened"; Bulletin: after "What changed"
+	AdAfterBody         = "after-body"          // all three: after the article body
 )
 
 // AdPositions are every slot position, each needing an AdSense ad unit id.

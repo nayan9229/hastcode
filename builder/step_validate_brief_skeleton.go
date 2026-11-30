@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"net/url"
 	"slices"
 	"strings"
 
@@ -46,30 +45,8 @@ func validateBriefSkeleton(s *site) error {
 // Explainer (otherwise it is a broken internal link), there is at least
 // one, and the `explainers` frontmatter lists exactly the linked slugs.
 func checkBriefExplainerLinks(s *site, b *content.Brief) {
-	var linked []string
-	for _, l := range s.explainerLinks(b) {
-		if l.target == nil {
-			s.fail(b.File, ruleBrokenLink, "link %s points at no Explainer: there is no Explainer %q", l.node.Destination, l.slug)
-			continue
-		}
-		if !slices.Contains(linked, l.slug) {
-			linked = append(linked, l.slug)
-		}
-	}
-	for _, slug := range b.Explainers {
-		switch {
-		case !slices.ContainsFunc(s.explainers, func(e *content.Explainer) bool { return e.Slug == slug }):
-			s.fail(b.File, ruleBrokenLink, "explainers lists %q, but there is no such Explainer", slug)
-		case !slices.Contains(linked, slug):
-			s.fail(b.File, ruleBriefExplainerLink, "explainers lists %q, but the body does not link to it", slug)
-		}
-	}
-	for _, slug := range linked {
-		if !slices.Contains(b.Explainers, slug) {
-			s.fail(b.File, ruleBriefExplainerLink, "the body links to Explainer %q; add it to explainers in frontmatter", slug)
-		}
-	}
-	if len(linked) == 0 {
+	report := func(rule, format string, args ...any) { s.fail(b.File, rule, format, args...) }
+	if linked := s.checkExplainerListing(b.Body, b.Explainers, ruleBriefExplainerLink, report, nil); len(linked) == 0 {
 		s.fail(b.File, ruleBriefExplainerLink, "the body must link to at least one Explainer (by slug, e.g. [text](raft-leader-election))")
 	}
 }
@@ -81,8 +58,7 @@ func checkBriefSource(s *site, b *content.Brief) {
 		s.fail(b.File, ruleBriefSource, "missing source_url: a Brief links the public source it is curated from")
 		return
 	}
-	u, err := url.Parse(b.SourceURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	if !isAbsoluteHTTP(b.SourceURL) {
 		s.fail(b.File, ruleBriefSource, "source_url %q must be an absolute http(s) URL", b.SourceURL)
 	}
 }

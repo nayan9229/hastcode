@@ -1,0 +1,4 @@
+[
+ {"id": "leadb001", "title": "Go 1.27.3 and 1.26.9 are released", "link": "https://go.dev/doc/devel/release#go1.27.3", "source": "Go releases", "kind": "bulletin", "vertical": "", "beat": "security", "date": "2026-11-23T09:00:00Z", "age_hours": 5.0, "brief_ok": true, "bulletin_ok": true},
+ {"id": "lead0002", "title": "Acme queue incident report", "link": "https://status.acme.example/incidents/42", "source": "Acme status", "kind": "brief", "vertical": "distributed-systems", "beat": null, "date": "2026-11-22T20:00:00Z", "age_hours": 18.0, "brief_ok": true, "bulletin_ok": true}
+]

@@ -7,7 +7,9 @@
 # releases come through the GitHub REST API (repository Sources), never
 # releases.atom. Each Vertical's comment names what was left out of the
 # research table and why. Add a Source with one entry and a reason, in its
-# own commit.
+# own commit. The Bulletin Sources at the end (ADR-0015) were added
+# 2026-11-24 from docs/research/tech-news-section.md §2.2–§2.6, each with
+# the terms note read on its own page that day.
 sources:
   # Distributed Systems. Left out: All Things Distributed (3 items in 90
   # days); Dropbox, Airbnb (no validators, lower cadence than Netflix);
@@ -153,6 +155,8 @@ sources:
     repository: kubernetes/kubernetes
     vertical: infrastructure-cloud
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24: read through the GitHub REST API under the GitHub Terms of Service (effective 2026-04-27) §H (no abusive or excessive requests, no sharing API tokens to exceed rate limits); release notes are the repository's content, which §D.5 licenses to other users only to 'use, display, perform and reproduce (by forking)' through the Service."
     reason: Minor and patch releases of Kubernetes; alphas and RCs are prereleases and never Leads.
   - name: GitHub Engineering
     site: https://github.blog/engineering/
@@ -232,18 +236,24 @@ sources:
     feed: https://go.dev/blog/feed.atom
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://go.dev/copyright: 'Except as noted, the contents of this site are licensed under the Creative Commons Attribution 4.0 License', and 'code is licensed under a BSD license.'"
     reason: The Go team's release and design posts (CC BY 4.0); Go publishes no GitHub Releases, so this is its release signal (no validators).
   - name: Rust blog
     site: https://blog.rust-lang.org/
     feed: https://blog.rust-lang.org/feed.xml
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://www.rust-lang.org/policies/licenses (the blog footer's Licenses link): Rust's official projects, 'including this website, are generally dual-licensed' under Apache 2.0 and MIT; third-party logos are not."
     reason: The Rust project's release announcements every six weeks plus language-design posts.
   - name: Python Insider
     site: https://blog.python.org/
     feed: https://blog.python.org/feeds/posts/default
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24 at https://blog.python.org/ (footer): '© 2026 Python Software Foundation', licensed CC BY-NC-SA 3.0, a non-commercial licence, so no reuse of its text on an ad-funded site beyond a short credited quote."
     reason: The CPython release managers' announcements of every release and security fix.
   - name: Python PEPs
     site: https://peps.python.org/
@@ -262,6 +272,8 @@ sources:
     repository: nodejs/node
     vertical: languages-runtimes
     kind: brief
+    beat: os-browsers-and-runtimes
+    terms: "Read 2026-11-24: read through the GitHub REST API under the GitHub Terms of Service (effective 2026-04-27) §H (no abusive or excessive requests, no sharing API tokens to exceed rate limits); release notes are the repository's content, which §D.5 licenses to other users only to 'use, display, perform and reproduce (by forking)' through the Service."
     reason: Current and LTS Node.js releases, including security releases, from the project itself.
 
   # Incident feeds (research section 2.1): every one kind case-study. Status
@@ -341,3 +353,84 @@ sources:
     vertical: distributed-systems
     kind: case-study
     reason: Atlassian's live incident history (replaces the stale status.atlassian.com feed), including cross-product platform incidents.
+
+  # Bulletin Sources (ADR-0015, spec stories 40-41 and 46): the starting
+  # Sources the Author approved, one or two per beat, kind bulletin and no
+  # Vertical (a Bulletin has none). Each `terms` note was read on the
+  # Source's own terms or licence page on the date it gives; a Bulletin
+  # states facts in our own words, links the document and quotes at most
+  # a short credited line, whatever the licence. The beat "OS, browsers
+  # and runtimes" comes from the runtime release feeds above (Go blog,
+  # Rust blog, Python Insider, Node.js releases, Kubernetes releases),
+  # which keep kind brief and gain the beat. Left out: AWS Security
+  # Bulletins (https://aws.amazon.com/security/security-bulletins/rss/feed/,
+  # approved in grilling Q13): the AWS Site Terms
+  # (https://aws.amazon.com/terms/, last updated 2025-06-04, read
+  # 2026-11-24) grant "a limited license to access and make personal use"
+  # and exclude "any resale or commercial use of the AWS Site or its
+  # contents", any derivative use and "any use of data mining, robots, or
+  # similar data gathering and extraction tools": an ad-funded Bulletin
+  # from a feed polled by Intake is all three. The page's own "Subscribe
+  # to the RSS Feed" link grants nothing more. The security beat keeps
+  # KEV, GitHub Advisories and Chrome Releases.
+  - name: CISA Known Exploited Vulnerabilities
+    site: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    json: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    format: cisa-kev
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://www.cisa.gov/sites/default/files/licenses/kev/license.txt: 'The KEV database is distributed under the Creative Commons 0 1.0 License', 'You may use this data in any legal manner'; it does not authorize use of the CISA Logo or DHS Seal or imply endorsement, and linked pages keep their own terms. Each Lead links its CVE record on cve.org: read 2026-11-24, cve.org's Terms of Use (https://www.cve.org/Legal/TermsOfUse; the page is a JavaScript app, so read from its source, src/views/Legal/TermsOfUse.vue in github.com/CVEProject/cve-website, main and dev branches, undated) grant 'a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute' CVE, provided 'you reproduce MITRE's copyright designation and this license in any such copy', and restrict nothing else, linking included: the link stays; a Bulletin restates a record in our own words, and quoting one carries MITRE's copyright designation."
+    reason: Vulnerabilities CISA has seen exploited, each with a required action and a due date; every entry is listed (34 added in 30 days).
+  - name: GitHub Advisory Database
+    site: https://github.com/advisories
+    json: https://api.github.com/advisories
+    format: github-advisories
+    ecosystems: [go, npm, pip, maven, rust]
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24 at https://github.com/github/advisory-database: 'This project is licensed under the terms of the CC-BY 4.0 open source license', so a Bulletin credits GitHub; the REST API is used under the GitHub Terms of Service (effective 2026-04-27) §H: no abusive or excessive requests, no sharing API tokens to exceed rate limits."
+    reason: Advisories reviewed by GitHub's curators, high or critical, for Go, npm, Python, Maven and Rust packages, the languages the site covers (the Author may change the ecosystems); needs GITHUB_TOKEN.
+  - name: Chrome Releases
+    site: https://chromereleases.googleblog.com/
+    feed: https://chromereleases.googleblog.com/feeds/posts/default?redirect=false
+    kind: bulletin
+    beat: security
+    terms: "Read 2026-11-24: the blog's footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here disallows only /search and /share-widget) and keep Google's content and branding Google's: no reuse licence, no logos."
+    reason: Google's own Chrome release notes for every channel; each Stable update lists the security fixes and CVEs a Reader patches (25 posts in 9 days). redirect=false keeps the feed on this HTTPS host instead of a plain-HTTP FeedBurner redirect.
+  - name: GitHub Changelog
+    site: https://github.blog/changelog/
+    feed: https://github.blog/changelog/feed/
+    kind: bulletin
+    beat: cloud-and-developer-tools
+    terms: "Read 2026-11-24: the page's footer ('© 2026 GitHub, Inc.') links the GitHub Terms of Service (effective 2026-04-27), whose Acceptable Use Policies §7 allow scraping ('extracting information from our Service via an automated process, such as a bot or webcrawler') only for research or archives; the page itself offers this RSS feed ('Copy RSS feed URL'), the only thing Intake reads, and robots.txt disallows nothing. No reuse licence."
+    reason: GitHub's own record of product changes, deprecations and security features developers act on, several a day.
+  # The one AI-platform changelog, chosen from research §2.2's AI rows:
+  # the Google DeepMind blog announces Gemini models and APIs as they
+  # become available (14 posts in 30 days, all dated, ETag) under terms
+  # that bar only robots.txt-violating automation. Not OpenAI News (about
+  # 100 posts a month, mostly company news; its Terms of Use, effective
+  # 2026-01-01 and covering its websites, forbid "Automatically or
+  # programmatically extract data"), Anthropic (no feed), the Hugging
+  # Face blog (mostly community and library tutorials) or the NVIDIA
+  # Newsroom (corporate press releases, out of ADR-0015's scope).
+  - name: Google DeepMind blog
+    site: https://deepmind.google/blog/
+    feed: https://deepmind.google/blog/rss.xml
+    kind: bulletin
+    beat: ai-platforms
+    terms: "Read 2026-11-24: the footer links only the Google Terms of Service (https://policies.google.com/terms, effective 2026-07-30), which bar 'using automated means to access content from any of our services in violation of the machine-readable instructions on our web pages' (robots.txt here: Allow /) and keep Google's content and branding Google's: no reuse licence, no logos."
+    reason: Google's first-party announcements of Gemini models and APIs a Reader can adopt or must migrate to, about three a week; its research posts are dismissed.
+  - name: IETF Last Call
+    site: https://datatracker.ietf.org/
+    feed: https://datatracker.ietf.org/feed/last-call/
+    kind: bulletin
+    beat: standards-and-regulation
+    terms: "Read 2026-11-24 at https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/ (Trust Legal Provisions 5.0, effective 2015-03-25): §3.c licenses copying IETF Documents and Contributions, Internet-Drafts included, 'in full and without modification', or unmodified portions only when each 'is clearly attributed to IETF and identifies the RFC or other IETF Document'; robots.txt disallows only /doc/pdf/."
+    reason: Internet-Drafts entering IETF Last Call, the last review before they become RFCs, each titled with its review window; about five a week.
+  - name: EU Digital Strategy
+    site: https://digital-strategy.ec.europa.eu/en
+    feed: https://digital-strategy.ec.europa.eu/en/rss.xml
+    kind: bulletin
+    beat: standards-and-regulation
+    terms: "Read 2026-11-24 at https://digital-strategy.ec.europa.eu/en/pages/legal-notice (last update 2026-01-19): EU-owned content is licensed under CC BY 4.0 (Commission Decision of 12 December 2011 on the reuse of Commission documents), reuse 'provided appropriate credit is given and changes are indicated'; logos, trade marks and third-party content are not licensed; robots.txt allows the feed."
+    reason: The European Commission's own releases on the Digital Services Act, Digital Markets Act, AI Act and other digital rules (findings, decisions, consultations), about three a week.

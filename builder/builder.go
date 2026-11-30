@@ -67,6 +67,18 @@ type Config struct {
 	// SameAs are the publication's own profiles elsewhere (the home
 	// page's Organization sameAs).
 	SameAs []string `yaml:"same_as"`
+	// BulletinsEnabled is the Bulletins switch (ADR-0015), off by
+	// default. While off, a Production build fails on any non-draft
+	// Bulletin (rule bulletins-off; a Preview warns) and nothing links to
+	// Bulletins; Previews still render draft Bulletins. The Author turns
+	// it on only after the lawyer's written answer and Phase 0.
+	BulletinsEnabled bool `yaml:"bulletins_enabled"`
+	// OwnerName is who owns HastCode (the AdSense account holder), named
+	// on the About page under "Who is behind HastCode" (ADR-0015). Only
+	// the Author supplies it. Blank omits that section and warns; while
+	// BulletinsEnabled, a blank name fails a Production build (rule
+	// owner-name).
+	OwnerName string `yaml:"owner_name"`
 	// Mode is set by the caller (CLI flag), not the config file.
 	Mode Mode `yaml:"-"`
 	// Now is the build's clock for date rules (Review age, news windows).

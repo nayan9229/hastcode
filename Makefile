@@ -14,7 +14,7 @@ MODE    ?= production
 # Extra builder flags, e.g. FLAGS=-skip-search-index with MODE=preview.
 FLAGS   ?=
 
-.PHONY: generate build test vet check dev adapt prune-images lint-workflows fetch refresh intake lead lead-dismiss daily release crawl-check
+.PHONY: generate build test vet check dev adapt prune-images lint-workflows fetch refresh intake lead lead-dismiss daily release crawl-check minutes
 
 # `make dev`: build (preview mode by default, so drafts show) and serve the
 # output plus the subscribe function behind the built config.json routes
@@ -33,8 +33,13 @@ generate:
 build: generate
 	go run ./cmd/builder -content $(CONTENT) -config $(CONFIG) -out $(OUT) -mode $(MODE) $(FLAGS)
 
+# -timeout 20m: go test stops a package's tests after 10 minutes by
+# default, and the builder package (hundreds of full site builds, Pagefind
+# and Mermaid through Node, the AVIF encoder in WASM) has come close to
+# that on a busy laptop or CI runner, failing as a timeout panic rather
+# than a test failure. The limit is per package, so it only bounds a hang.
 test: generate
-	go test ./...
+	go test -timeout 20m ./...
 
 vet: generate
 	go vet ./...
@@ -94,8 +99,9 @@ refresh:
 # only, like a Refresh; never in GitHub Actions. The queue and the
 # seen-state live in $(INTAKE_STATE), gitignored; intake and lead-dismiss
 # write nothing else. `make lead-dismiss ID=…` hides a Lead for good; `make lead
-# ID=… [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]]` starts a draft skeleton
-# from one (a Brief names the Explainers it links), the only write under
+# ID=… [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…]` starts a draft
+# skeleton from one (a Brief names the Explainers it links; KIND=bulletin
+# takes the Source's beat, or BEAT=), the only write under
 # $(CONTENT). Repository Sources need GITHUB_TOKEN (the
 # REST API, as for `make fetch`). See README "Intake".
 INTAKE_STATE ?= .intake
@@ -104,6 +110,7 @@ INTAKE_FLAGS  = -watchlist $(WATCHLIST) -config $(CONFIG) -content $(CONTENT) -s
 ID       ?=
 KIND     ?=
 VERTICAL ?=
+BEAT     ?=
 # MAX_AGE=30d widens the age cutoff for one run (default 14 days: older
 # entries are recorded as seen, never listed).
 MAX_AGE  ?=
@@ -126,19 +133,35 @@ lead-dismiss: generate
 # 0 while BACKLOG=4 Explainer drafts wait; forcing it skips Gap Days),
 # PARALLEL=N (4), LOOKBACK=N (3) days checked for Gap Days, TOTAL=N (6)
 # drafts a run (ADR-0012). Drafting keeps pace with the two-a-day Publish
-# cap (ADR-0010).
+# cap (ADR-0010): today gets one Brief and one Explainer, a slot one kind
+# cannot fill to the other, and held Explainer drafts are first moved to an
+# open day (ADR-0016); plus at most one Bulletin, outside TOTAL, only while
+# site.yaml's bulletins_enabled is true and today has none yet (ADR-0015).
 daily: generate
 	BRIEFS="$(BRIEFS)" EXPLAINERS="$(EXPLAINERS)" BACKLOG="$(BACKLOG)" PARALLEL="$(PARALLEL)" DRY="$(DRY)" LOOKBACK="$(LOOKBACK)" TOTAL="$(TOTAL)" scripts/daily.sh
 
 # `make release` (ADR-0012): the Author's release step after verifying the
-# review queue. Every draft (or FILES="…"): removes draft: true, sets
+# review queue. Every draft that fits its day (ADR-0016: one Brief and one
+# Explainer a day, a slot one kind cannot fill to the other; the rest stay
+# drafts and are listed), or FILES="…": removes draft: true, sets
 # verified to today and reviewed to now (Explainers), keeps published,
-# refuses a Publication Day over two Pieces, runs the production build,
-# commits. DRY=1 prints the plan. Then git push origin main and
+# with FILES refuses a Publication Day over two Explainers and Briefs or one Bulletin,
+# and a Bulletin whose Lead is over 72 hours old at release (ADR-0015),
+# leaves Bulletins as drafts while bulletins_enabled is false, runs the
+# production build, commits. DRY=1 prints the plan. Then git push origin main and
 # scripts/publish.sh cf. An agent never runs it.
 FILES ?=
 release: generate
 	FILES="$(FILES)" DRY="$(DRY)" scripts/release.sh
+
+# `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
+# spent:" lines (the Author fills one per draft) and print the minutes per
+# day, the average a day with drafts over the last 14 days (and the total)
+# and where Phase 0 stands. A line
+# left blank or not a whole number is listed by file and its day marked
+# incomplete; nothing is guessed. Read-only: changes no file.
+minutes:
+	python3 scripts/daily/minutes.py
 
 # `make crawl-check`: the weekly read-only check that search and answer
 # crawlers can still reach live Production (site.yaml site_url). It reads
@@ -158,8 +181,8 @@ crawl-check: generate
 	go run ./cmd/crawlcheck -config $(CONFIG) $(CRAWL_FLAGS)
 
 lead: generate
-	@test -n "$(ID)" || { echo "usage: make lead ID=<id> [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=)" >&2; exit 2; }
-	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -pick "$(ID)" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)"
+	@test -n "$(ID)" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=)" >&2; exit 2; }
+	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -pick "$(ID)" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)" -beat "$(BEAT)"
 
 dev:
 	$(MAKE) build MODE=$(DEV_MODE)

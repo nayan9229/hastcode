@@ -21,6 +21,10 @@ func explainerURL(e *content.Explainer) string {
 
 func briefURL(b *content.Brief) string { return briefsIndexURL + b.Slug + "/" }
 
+// bulletinURL is a Bulletin's page, under the Bulletins section's path
+// (ADR-0015) whether or not the section's index is written.
+func bulletinURL(b *content.Bulletin) string { return bulletinsIndexURL + b.Slug + "/" }
+
 func verticalURL(slug string) string { return "/" + slug + "/" }
 
 // verticalFeedURL is a Vertical's full-text RSS feed.
@@ -44,6 +48,7 @@ const notFoundURL = "/404.html"
 const (
 	homeURL            = "/"
 	briefsIndexURL     = "/briefs/"
+	bulletinsIndexURL  = "/bulletins/"
 	kindPagesURL       = "/explainers/" // kind pages live under it; no page of its own
 	searchURL          = "/search/"
 	aboutURL           = "/about/"
@@ -52,6 +57,7 @@ const (
 	privacyURL         = "/privacy/"
 	siteFeedURL        = "/feed.xml"
 	briefsFeedURL      = "/briefs/feed.xml"
+	bulletinsFeedURL   = "/bulletins/feed.xml" // only while the section is live
 	sitemapURL         = "/sitemap.xml"
 	newsSitemapURL     = "/news-sitemap.xml"
 	// The Agent Surface (ADR-0011): orientation for Agents, and every live

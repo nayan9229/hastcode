@@ -19,26 +19,16 @@ const ruleUnverified = "unverified"
 // review queue is cleared.
 var verifiedCutoff = time.Date(2026, 10, 26, 0, 0, 0, 0, time.UTC)
 
-// checkVerified applies the verified gate to every Explainer and Brief.
+// checkVerified applies the verified gate to every Explainer, Brief and
+// Bulletin.
 func checkVerified(s *site) error {
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
-	for _, e := range s.explainers {
-		if e.Draft {
+	report := s.errorInProduction()
+	for _, p := range s.allPieces() {
+		if p.draft {
 			continue
 		}
-		if msg := verifiedProblem(e.Published, e.Verified, s.cfg.Now); msg != "" {
-			report(e.File, ruleUnverified, "%s", msg)
-		}
-	}
-	for _, b := range s.briefs {
-		if b.Draft {
-			continue
-		}
-		if msg := verifiedProblem(b.Published, b.Verified, s.cfg.Now); msg != "" {
-			report(b.File, ruleUnverified, "%s", msg)
+		if msg := verifiedProblem(p.published, p.verified, s.cfg.Now); msg != "" {
+			report(p.file, ruleUnverified, "%s", msg)
 		}
 	}
 	return nil

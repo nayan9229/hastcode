@@ -44,6 +44,39 @@ func TestRun_MarksLeadsAPieceAlreadyCitesAsCovered(t *testing.T) {
 	}
 }
 
+// A Bulletin is a Piece: a Lead whose document a Bulletin already reports
+// (its source_url) is covered, so the same document is not taken twice.
+func TestRun_MarksALeadABulletinAlreadyReportsAsCovered(t *testing.T) {
+	feeds := newFeedServer(t)
+	contentDir := t.TempDir()
+	file := filepath.Join(contentDir, "bulletins", "example-runtime-header-flaw.md")
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	bulletin := "---\ntitle: \"Example Runtime 4.2.1 fixes a header flaw\"\nsource_url: \"https://security.example.com/advisories/ex-2026-0042\"\ndraft: true\n---\n"
+	if err := os.WriteFile(file, []byte(bulletin), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	in := newIntake(t, writeWatchlist(t, feeds, "sources:\n"+validSource+bulletinSource))
+	in.ContentDir = contentDir
+
+	got := readQueueAfterRun(t, in)
+
+	want := map[string]bool{
+		"Example Runtime 4.2.1 fixes a header parsing flaw": true,
+		"How we lost a region for 40 minutes":               false,
+		"Raft in production: five years on":                 false,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("queue lists %q, want the dated advisory and the two posts", titles(got))
+	}
+	for _, l := range got {
+		if l.Covered != want[l.Title] {
+			t.Errorf("%q: covered %v, want %v", l.Title, l.Covered, want[l.Title])
+		}
+	}
+}
+
 func TestRun_SkipsABrokenFactPackWithALogLine(t *testing.T) {
 	feeds := newFeedServer(t)
 	contentDir := t.TempDir()

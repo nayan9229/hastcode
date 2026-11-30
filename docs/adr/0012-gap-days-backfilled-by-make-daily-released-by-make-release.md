@@ -6,6 +6,10 @@ amends: ADR-0009, ADR-0010
 
 # Gap Days are backfilled by `make daily`; `make release` is the one release command
 
+**Amended 2026-11-24 (ADR-0015):** a Bulletin does not fill a Gap Day and, like a Brief, is never drafted for or moved to one; `make release` counts Bulletins apart; see `0015-bulletins-one-a-day-credited-to-the-publisher.md`.
+
+**Amended 2026-11-26 (ADR-0016):** today's picks are at most today's two slots, one Brief and one Explainer by the split; `make release` with no `FILES=` releases what fits and holds the rest instead of refusing; `make daily` first moves held Explainer drafts to an open day; see `0016-one-brief-and-one-explainer-a-day-release-holds-the-rest.md`.
+
 The two-a-day cap (ADR-0010) is counted per Publication Day, and the build has no scheduling. When the Author skips `make daily` for a day, that day stays empty for good, and the site's growth shows the gap. We decided:
 
 - **A Gap Day is a Publication Day since 2026-10-30 with fewer than two Pieces, live or drafted for it.** `make daily` looks back at most three days (yesterday and the two before) and fills each Gap Day it finds, oldest first, with Explainers only: a draft's `published` is set to that day at the pick's clock time, and the review queue says which day it fills. Older gaps stay empty.

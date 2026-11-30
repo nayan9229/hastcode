@@ -36,10 +36,7 @@ func checkAuthorPlaceholders(s *site) error {
 	if err != nil {
 		return err
 	}
-	report := s.fail
-	if s.cfg.Mode == Preview {
-		report = s.warn
-	}
+	report := s.errorInProduction()
 	sources := s.pageSources()
 	root := filepath.Join(s.out.Dir, "static")
 	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
@@ -80,7 +77,7 @@ func checkAuthorPlaceholders(s *site) error {
 // Author files first, then the rest, each group in path order.
 func (s *site) markedContentFiles() ([]string, error) {
 	var marked []string
-	for _, sub := range []string{"authors", "explainers", "briefs", "pages"} {
+	for _, sub := range []string{"authors", "explainers", "briefs", "bulletins", "pages"} {
 		err := s.eachMarkdown(sub, func(rel string, data []byte) {
 			if bytes.Contains(data, []byte(authorPlaceholder)) {
 				marked = append(marked, rel)

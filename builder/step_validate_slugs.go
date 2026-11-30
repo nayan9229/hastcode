@@ -9,7 +9,8 @@ func init() {
 const ruleDuplicateSlug = "duplicate-slug"
 
 // validateUniqueSlugs fails every piece whose slug is shared with another
-// piece, across Verticals and across the Explainer and Brief namespaces.
+// piece, across Verticals and across the Explainer, Brief and Bulletin
+// namespaces.
 // Related links and Briefs reference pieces by slug
 // alone, so a slug must be unambiguous site-wide.
 func validateUniqueSlugs(s *site) error {
@@ -21,11 +22,8 @@ func validateUniqueSlugs(s *site) error {
 		}
 		files[slug] = append(files[slug], file)
 	}
-	for _, e := range s.explainers {
-		add(e.Slug, e.File)
-	}
-	for _, b := range s.briefs {
-		add(b.Slug, b.File)
+	for _, p := range s.allPieces() {
+		add(p.slug, p.file)
 	}
 	for _, slug := range order {
 		group := files[slug]

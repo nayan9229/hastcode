@@ -3,10 +3,11 @@
 
 usage: report.py <run dir> <yyyy-mm-dd>
 Reads picked.json and each <slug>.draft.json / <slug>.check.json (claude -p
-JSON output) from the run dir; writes .scratch/daily/<date>/review-queue.md
+JSON output) from the run dir, and leads.json for a Bulletin's Source and
+72-hour deadline; writes .scratch/daily/<date>/review-queue.md
 (appending when several runs share a day) and prints the run summary.
 """
-import json, os, pathlib, re, sys
+import datetime, json, os, pathlib, re, sys
 
 run, day = pathlib.Path(sys.argv[1]), sys.argv[2]
 
@@ -33,16 +34,21 @@ def checklist():
             items.append((group, line_text, notes))
     return items
 
-KIND_NAMES = {"brief": "Brief", "case-study": "Case Study", "concept": "Concept",
+KIND_NAMES = {"brief": "Brief", "bulletin": "Bulletin", "case-study": "Case Study", "concept": "Concept",
               "comparison": "Comparison", "repo-profile": "Repo Profile"}
+# The short kinds: no hook, nut graf, TL;DR, diagram or worked example.
+SHORT = ("brief", "bulletin")
 
 def self_edit(kind):
     """The Author's unticked self-edit boxes for one drafted Piece: a Brief
-    drops the "(not in a Brief)" lines, every other kind the "(Brief only)"
-    ones, and a "(<Kind>: …)" note is shown only on that kind's entry."""
+    and a Bulletin drop the "(not in a Brief)" lines, every kind but a Brief
+    the "(Brief only)" ones and every kind but a Bulletin the "(Bulletin
+    only)" ones, and a "(<Kind>: …)" note is shown only on that kind's
+    entry."""
     name, boxes = KIND_NAMES.get(kind, kind), []
     for group, text, notes in CHECKLIST_ITEMS:
-        if ("not in a Brief" in notes and kind == "brief") or ("Brief only" in notes and kind != "brief"):
+        if ("not in a Brief" in notes and kind in SHORT) or ("Brief only" in notes and kind != "brief") \
+                or ("Bulletin only" in notes and kind != "bulletin"):
             continue
         own = [n.split(": ", 1)[1] for n in notes if n.startswith(name + ": ")]
         boxes.append(f"- [ ] {group}: {text}" + "".join(f" ({n})" for n in own))
@@ -51,6 +57,8 @@ def self_edit(kind):
     return [f"**Self-edit before you verify** ([checklist]({CHECKLIST_LINK})), ticked by you while you read the draft:"] + boxes + [""]
 
 CHECKLIST_ITEMS = checklist()
+# One per drafted Piece; scripts/daily/minutes.py reads it back.
+MINUTES = "Minutes spent: __"
 picked = json.load(open(run / "picked.json"))
 select = json.load(open(run / "select.json"))
 
@@ -60,6 +68,28 @@ def load(name):
         return d.get("structured_output") or {}, d.get("total_cost_usd") or 0
     except Exception:
         return {}, 0
+
+# The run's open Leads (candidates.py): a Bulletin's Source and Lead date.
+try:
+    LEADS = {l["id"]: l for l in json.load(open(run / "leads.json"))}
+except Exception:
+    LEADS = {}
+INDIA = datetime.timezone(datetime.timedelta(hours=5, minutes=30), "IST")
+# A copy of content.MaxLeadAge (internal/content/pace.go), the Go source of
+# truth make release refuses an expired Bulletin by: change them together.
+MAX_LEAD_AGE_HOURS = 72
+
+def bulletin(p):
+    """A Bulletin's deadline, Source and beat (ADR-0015): it is Published
+    within 72 hours of its Lead's date, the document's own, or not at all."""
+    lead = LEADS.get(p["id"], {})
+    when = "72 hours after its `lead_published`"
+    if lead.get("date"):
+        date = datetime.datetime.fromisoformat(lead["date"].replace("Z", "+00:00"))
+        when = "by " + (date + datetime.timedelta(hours=MAX_LEAD_AGE_HOURS)).astimezone(INDIA).strftime("%Y-%m-%d %H:%M IST")
+    return [f"**Publish within 72 hours of the Lead's date**, {when} (`lead_published` plus 72 hours). "
+            "A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.", "",
+            f"Source: {lead.get('link') or 'its `source_url`'} · beat `{p.get('beat') or lead.get('beat') or '?'}`", ""]
 
 cost = select.get("total_cost_usd") or 0
 lines, drafted, dropped = [], 0, []
@@ -79,6 +109,8 @@ for p in picked:
               + (f"{c.get('claims_checked')} claims checked, {len(c.get('fixed', []))} fixed, {len(c.get('removed', []))} removed" if c else "did not run"), ""]
     if p["kind"] == "brief":
         lines += ["**Publish within 72 hours of the Lead's date**, with or after its Explainer: " + ", ".join(p.get("explainers") or []), ""]
+    if p["kind"] == "bulletin":
+        lines += bulletin(p)
     if p.get("fills"):
         lines += [f"**Fills Gap Day {p['fills']}** (ADR-0012): `published` is that day; `make release` keeps it.", ""]
     if d.get("author_checks"):
@@ -86,6 +118,7 @@ for p in picked:
     if c.get("unconfirmed"):
         lines += ["**Fact-checker could not confirm:**"] + [f"- [ ] {x}" for x in c["unconfirmed"]] + [""]
     lines += self_edit(p["kind"])
+    lines += [MINUTES, ""]  # Phase 0 (ADR-0015): the Author fills it in; make minutes totals it
     if c.get("fixed") or c.get("removed"):
         lines += ["<details><summary>What the fact-checker changed</summary>", ""] \
             + [f"- Fixed: {x}" for x in c.get("fixed", [])] + [f"- Removed: {x}" for x in c.get("removed", [])] + ["", "</details>", ""]
@@ -99,7 +132,10 @@ head = [] if q.exists() else [f"# Daily review queue, {day}", "",
         f"First tick each draft's self-edit boxes while you read it, before you verify ([the checklist]({CHECKLIST_LINK})): "
         "they check the writing, not the facts, and the self-edit does not replace verification. "
         "Then verify every claim against its Source, then `make release` (ADR-0012): it sets `verified:`, removes `draft: true` and keeps each Publication Day. "
-        "Ticked self-edit boxes never stand in for `verified:`.", ""]
+        "Ticked self-edit boxes never stand in for `verified:`. "
+        "When you finish a draft, replace the `__` in its `Minutes spent: __` line with the whole minutes you spent on it, "
+        "reading and checking included (Phase 0, ADR-0015; `make minutes` totals them). "
+        "The Minutes spent line only logs your time: it never stands in for `verified:`.", ""]
 tail = ["### Not drafted", ""] + (dropped or ["- none"]) + ["", "<details><summary>Leads the editor rejected</summary>", ""] \
     + [f"- `{s['id']}`: {s['reason']}" for s in skipped] + ["", "</details>", ""]
 with open(q, "a") as f:

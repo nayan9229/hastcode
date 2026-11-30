@@ -31,9 +31,11 @@ const webSubHub = "https://pubsubhubbub.appspot.com/"
 const feedLength = 50
 
 // writeFeeds writes the full-text RSS 2.0 feeds (spec "URLs"): /feed.xml
-// (every piece: Explainers and Briefs), /{vertical}/feed.xml (that
-// Vertical's Explainers) and /briefs/feed.xml. Feeds run in the write
-// phase, after the link gate, and list only pieces whose page was written.
+// (every piece: Explainers, Briefs and live Bulletins), /{vertical}/feed.xml
+// (that Vertical's Explainers), /briefs/feed.xml and, while the Bulletins
+// section is live, /bulletins/feed.xml (a Bulletin is credited to
+// HastCode). Feeds run in the write phase, after the link gate, and list
+// only pieces whose page was written.
 func writeFeeds(s *site) error {
 	var all, briefs []feedItem
 	byVertical := map[string][]feedItem{}
@@ -67,12 +69,33 @@ func writeFeeds(s *site) error {
 		all = append(all, it)
 		briefs = append(briefs, it)
 	}
+	var bulletins []feedItem
+	for _, b := range s.liveBulletins() {
+		if !s.isWritten(bulletinURL(b)) {
+			continue
+		}
+		it, err := s.withFullText(feedItem{
+			url: bulletinURL(b), title: b.Title, description: b.Description,
+			category: bulletinsLabel, author: views.PublicationName,
+			published: b.Published,
+		}, b.Body)
+		if err != nil {
+			return err
+		}
+		all = append(all, it)
+		bulletins = append(bulletins, it)
+	}
 
 	if err := s.writeFeed(siteFeed(), homeURL, views.Tagline, all); err != nil {
 		return err
 	}
 	if err := s.writeFeed(briefsFeed(), briefsIndexURL, views.Tagline, briefs); err != nil {
 		return err
+	}
+	if s.bulletinsSectionOn() {
+		if err := s.writeFeed(bulletinsFeed(), bulletinsIndexURL, views.Tagline, bulletins); err != nil {
+			return err
+		}
 	}
 	for _, v := range s.sortedVerticals() {
 		if err := s.writeFeed(verticalFeed(v), verticalURL(v.Slug), views.Tagline, byVertical[v.Slug]); err != nil {
@@ -90,6 +113,12 @@ func siteFeed() views.Link { return views.Link{Name: views.PublicationName, URL:
 
 func briefsFeed() views.Link {
 	return views.Link{Name: views.PublicationName + ": Briefs", URL: briefsFeedURL}
+}
+
+// bulletinsFeed is written, and advertised by the Bulletins index, only
+// while that section is live.
+func bulletinsFeed() views.Link {
+	return views.Link{Name: views.PublicationName + ": " + bulletinsLabel, URL: bulletinsFeedURL}
 }
 
 func verticalFeed(v Vertical) views.Link {

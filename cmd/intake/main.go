@@ -4,16 +4,17 @@
 //
 //	go run ./cmd/intake [-max-age 30d]          run: list new Leads in .intake/queue.md
 //	go run ./cmd/intake -dismiss <id>           hide a Lead for good
-//	go run ./cmd/intake -pick <id> [-kind k] [-vertical v] [-explainer slug[,slug]]
-//	                                            start a draft skeleton from a Lead (a Brief names its Explainers)
+//	go run ./cmd/intake -pick <id> [-kind k] [-vertical v] [-explainer slug[,slug]] [-beat b]
+//	                                            start a draft skeleton from a Lead (a Brief names its Explainers;
+//	                                            a Bulletin takes its Source's beat, or -beat)
 //
 // The Verticals come from -config (site.yaml). The queue and the
 // seen-state live in -state, a local gitignored directory; a run and a
 // dismiss write nothing else, and nothing under -content. A pick writes
 // one draft skeleton under -content, from the kind's template in
 // -templates. Repository
-// Sources read GITHUB_TOKEN, as the fetch command does; a feed-only
-// Watchlist needs none. All logic is in internal/intake; main is flags and
+// and github-advisories Sources read GITHUB_TOKEN, as the fetch command
+// does; a Watchlist without them needs none. All logic is in internal/intake; main is flags and
 // exit codes:
 //
 //	0  done, even when Sources failed (each is named in the summary)
@@ -66,6 +67,7 @@ func main() {
 	flag.StringVar(&o.pickOptions.Kind, "kind", "", "with -pick: override the Lead's suggested kind")
 	flag.StringVar(&o.pickOptions.Vertical, "vertical", "", "with -pick: override the Lead's Vertical")
 	flag.StringVar(&o.explainers, "explainer", "", "with -pick of a Brief: the slug(s) of the Explainer(s) it links, comma-separated")
+	flag.StringVar(&o.pickOptions.Beat, "beat", "", "with -pick of a Bulletin: override (or supply) the Source's beat")
 	flag.StringVar(&o.maxAge, "max-age", "", "list only entries published this recently: whole days (30d) or a duration; default 14d")
 	flag.Parse()
 	o.set = map[string]bool{}
@@ -84,8 +86,8 @@ func run(o options) int {
 		return usage("-dismiss needs a Lead ID (make lead-dismiss ID=<id>)")
 	case o.set["pick"] && o.pick == "":
 		return usage("-pick needs a Lead ID (make lead ID=<id>)")
-	case !o.set["pick"] && (o.pickOptions.Kind != "" || o.pickOptions.Vertical != "" || o.explainers != ""):
-		return usage("-kind, -vertical and -explainer go with -pick")
+	case !o.set["pick"] && (o.pickOptions.Kind != "" || o.pickOptions.Vertical != "" || o.explainers != "" || o.pickOptions.Beat != ""):
+		return usage("-kind, -vertical, -explainer and -beat go with -pick")
 	case (o.set["dismiss"] || o.set["pick"]) && o.maxAge != "":
 		return usage("-max-age goes with a run, not -dismiss or -pick")
 	}

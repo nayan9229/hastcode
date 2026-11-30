@@ -97,6 +97,7 @@ func indexWrittenPages(s *site) error {
 		return err
 	}
 	contentDates := s.contentDates()
+	unlisted := s.unlistedPages()
 	now := s.cfg.Now.UTC().Format(time.RFC3339)
 
 	idx := &pageIndex{
@@ -113,7 +114,7 @@ func indexWrittenPages(s *site) error {
 			return err
 		}
 		h := readHead(data)
-		if h.canonical == "" || h.noindex {
+		if h.canonical == "" || h.noindex || unlisted[h.canonical] {
 			return nil
 		}
 		if _, dup := idx.manifest.Pages[h.canonical]; dup {
@@ -154,8 +155,8 @@ func indexWrittenPages(s *site) error {
 
 // contentDates are the absolute URLs of articles with the date their
 // content last changed: an Explainer's Review (or publication, if later),
-// a Brief's publication. The page itself also shows other pieces' dates
-// (reading lists), so these are not read from the HTML.
+// a Brief's or live Bulletin's publication. The page itself also shows
+// other pieces' dates (reading lists), so these are not read from the HTML.
 func (s *site) contentDates() map[string]string {
 	dates := map[string]string{}
 	for _, e := range s.publishedExplainers() {
@@ -168,7 +169,24 @@ func (s *site) contentDates() map[string]string {
 	for _, b := range s.publishedBriefs() {
 		dates[s.absURL(briefURL(b))] = b.Published.Format(time.RFC3339)
 	}
+	for _, b := range s.liveBulletins() {
+		dates[s.absURL(bulletinURL(b))] = b.Published.Format(time.RFC3339)
+	}
 	return dates
+}
+
+// unlistedPages are the absolute URLs of written pages kept out of the
+// index, so out of sitemap.xml and IndexNow: a Bulletin that is not live
+// (a draft a Preview renders for review, or any Bulletin while the switch
+// is off).
+func (s *site) unlistedPages() map[string]bool {
+	unlisted := map[string]bool{}
+	for _, b := range s.bulletins {
+		if !s.isLive(b) {
+			unlisted[s.absURL(bulletinURL(b))] = true
+		}
+	}
+	return unlisted
 }
 
 // loadPageManifest reads the previous build's manifest; none (first
