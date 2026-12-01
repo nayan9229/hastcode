@@ -9,7 +9,8 @@ kind: concept
 vertical: apis-networking
 tags: ["ipv6", "ula", "address-selection", "dual-stack", "rfc-6724"]
 published: "2026-12-01T13:17:44+05:30"
-reviewed: "2026-12-01T13:17:44+05:30"
+verified: 2026-12-01
+reviewed: "2026-12-01T14:45:39+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [fly-io-6pn-routing]
-draft: true
 ---
 
 In September 2012 the IETF published [RFC 6724](https://www.rfc-editor.org/rfc/rfc6724.html#section-2.1), and with it a nine-row table that sets the default for every IPv6 implementation. One row gave `fc00::/7`, the block that holds every unique local address (ULA), a precedence of 3. The row that stands for IPv4 got 35. In November 2026, [RFC 10076](https://www.rfc-editor.org/rfc/rfc10076.html#section-1.1) spelled out what those two numbers did: the table "places IPv6 ULAs below all IPv4 addresses, including private addresses". A dual-stack host with a ULA and an IPv4 address, talking to a server that had both, chose IPv4. As a result, its authors write, using ULAs is ["not a viable option for dual-stack networking transition planning"](https://www.rfc-editor.org/rfc/rfc10076.html#section-1.1) where IPv6 is expected to be preferred by default. This is how the table makes that choice, how RFC 10076 re-ranks it, and what the new ranking costs.

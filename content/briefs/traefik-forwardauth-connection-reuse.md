@@ -6,6 +6,7 @@ title: "Traefik's ForwardAuth flaw: a pooled connection is shared state"
 description: "Traefik's ForwardAuth pooled NTLM-authenticated connections, so one client could get another user's identity: pool only what carries no identity."
 tags: [traefik, connection-pooling, authentication, security]
 published: "2026-12-01T13:17:44+05:30"
+verified: 2026-12-01
 author: mira-vance
 source_url: "https://github.com/advisories/GHSA-hrpp-p4fc-wwf8"
 explainers: [http-connection-reuse]
@@ -16,7 +17,6 @@ explainers: [http-connection-reuse]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

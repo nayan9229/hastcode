@@ -9,7 +9,8 @@ kind: concept
 vertical: ai-ml-systems
 tags: ["suffix-decoding", "speculative-decoding", "vllm", "llm-inference", "gpu"]
 published: "2026-11-29T13:17:45+05:30"
-reviewed: "2026-11-29T13:17:45+05:30"
+verified: 2026-12-01
+reviewed: "2026-12-01T14:45:39+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [http-connection-reuse]
-draft: true
 ---
 
 On 30 November 2026 the vLLM team published [benchmarks](https://vllm.ai/blog/2026-11-30-suffix-decoding-mrv2#performance) for a speculator that ships in vLLM v0.34.0. One NVIDIA L4 GPU served Qwen2.5-7B-Instruct with the feature at its defaults. With one request at a time, throughput was 1.49 times that of the same server with no speculation. At 64 concurrent requests it was 0.65 times: a feature built to speed decoding up had cut throughput by about a third. With one option, adaptive verification, the figure was 1.22. Nothing in this speculator is a model. It drafts tokens by looking text up, in [11 to 34 microseconds](https://vllm.ai/blog/2026-11-30-suffix-decoding-mrv2#architecture) of GPU time. This piece shows how suffix decoding drafts without a model, why its cost lands on verification, and the three settings that decide whether it pays.

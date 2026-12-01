@@ -8,7 +8,8 @@ kind: concept
 vertical: apis-networking
 tags: ["quality-of-outcome", "latency", "packet-loss", "network-measurement", "percentiles"]
 published: "2026-11-29T13:17:45+05:30"
-reviewed: "2026-11-29T13:17:45+05:30"
+verified: 2026-12-01
+reviewed: "2026-12-01T14:45:39+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -16,7 +17,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [hdr-histograms-tail-latency]
-draft: true
 ---
 
 In November 2026 the IETF published [RFC 10084](https://www.rfc-editor.org/info/rfc10084/), and its [worked example](https://www.rfc-editor.org/rfc/rfc10084.html#section-3.4) scores a network that looks healthy. The application needs 4 megabits per second (Mbps) of throughput, and the network delivers 28 Mbps, seven times that. Judged on throughput alone, it passes. The RFC gives it 50%. Its 99th-percentile latency is 350 ms, halfway between the 200 ms the application needs to run at its best and the 500 ms at which it becomes unacceptable. Halfway on the worst measure, so 50% overall. This is how Quality of Outcome turns three measurements into one score, how to measure for it, and where the RFC says the score misleads.
