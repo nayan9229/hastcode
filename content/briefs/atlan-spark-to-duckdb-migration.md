@@ -6,6 +6,7 @@ title: "Atlan's DuckDB move: the table lives in files, not a server"
 description: "Atlan replaced Spark and StarRocks with DuckDB on S3. Open table formats let the engine run inside each job, so it can be swapped."
 tags: [duckdb, open-table-formats, object-storage, atlan]
 published: "2026-12-03T17:36:52+05:30"
+verified: 2026-12-03
 author: mira-vance
 source_url: "https://duckdb.org/2026/12/01/atlan-metadata-platform-duckdb.html"
 explainers: [apache-iceberg-table-format]
@@ -16,7 +17,6 @@ explainers: [apache-iceberg-table-format]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

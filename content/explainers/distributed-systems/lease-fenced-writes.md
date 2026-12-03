@@ -8,14 +8,14 @@ kind: concept
 vertical: distributed-systems
 tags: ["fencing", "leases", "distributed-locks", "dynamodb", "aurora-dsql"]
 published: "2026-12-02T17:36:53+05:30"
-reviewed: "2026-12-02T17:36:53+05:30"
+verified: 2026-12-03
+reviewed: "2026-12-03T18:38:51+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [deterministic-simulation-testing, etcd]
-draft: true
 ---
 
 On 30 November 2026, Marc Brooker [wrote up](http://brooker.co.za/blog/2026/11/30/correctness.html) his [lease client](https://github.com/marcbrooker/lease-client), ["a distributed lock client backed by Aurora DSQL or DynamoDB"](http://brooker.co.za/blog/2026/11/30/correctness.html), written in Rust. Its API offers [two ways to act while holding the lock](https://github.com/marcbrooker/lease-client#relying-on-the-lock). One is a check, `lease.is_valid()`. The other is `store.fenced()`, a write the store itself accepts or refuses. The project's spec is blunt about the first. It rests on a bound on the time between check and action, and the spec calls that bound ["the assumption real systems violate"](https://github.com/marcbrooker/lease-client/blob/main/docs/spec.md#4-assumptions). The second needs no clock. When the model checker let waiters take the lock with no waiting at all, the fenced properties still held: ["fencing needs no timing assumption"](https://github.com/marcbrooker/lease-client#what-is-model-checked). This is why a lease alone cannot promise exclusion, how a fenced write closes the gap, and what the store must give you in return.

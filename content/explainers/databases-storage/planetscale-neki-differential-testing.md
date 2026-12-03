@@ -8,7 +8,8 @@ kind: case-study
 vertical: databases-storage
 tags: ["postgres", "sharding", "testing", "query-planning", "neki"]
 published: "2026-12-03T17:36:52+05:30"
-reviewed: "2026-12-03T17:36:52+05:30"
+verified: 2026-12-03
+reviewed: "2026-12-03T18:38:51+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -16,7 +17,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 Neki, PlanetScale's sharded Postgres, is tested with [about 9,800 queries](https://planetscale.com/blog/what-would-postgres-do#plans-from-sharding-differently). In one recent CI run, Andres Taylor wrote on 2 December 2026, those tests [executed 37,000 plan variants](https://planetscale.com/blog/what-would-postgres-do#plans-from-sharding-differently). No one wrote the expected rows for any of them: [vanilla Postgres runs each query too](https://planetscale.com/blog/what-would-postgres-do), and Neki must match it. This is how PlanetScale turns one query into many checks, the plan search at its centre, and what that search cannot promise.

@@ -8,7 +8,8 @@ kind: concept
 vertical: infrastructure-cloud
 tags: ["psi", "kubernetes", "linux", "cpu-throttling", "observability"]
 published: "2026-12-02T17:36:53+05:30"
-reviewed: "2026-12-02T17:36:53+05:30"
+verified: 2026-12-03
+reviewed: "2026-12-03T18:38:51+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -16,7 +17,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [netflix-single-tenant-titus]
-draft: true
 ---
 
 On 1 December 2026, the Kubernetes blog published [an experiment by Nitin Ware](https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/), who works on latency-sensitive AI inference services. Ware held a test node to two CPUs and ran busy loops on it. With two loops in one pod, `kubectl top nodes` showed the worker at [2001m](https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/#same-utilization-different-pressure), about two full CPUs, since m means [thousandths of a CPU](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu). With six loops across three pods, it showed 2001m again. By that number the two runs were the same. By the kernel's count they were not. CPU pressure was 0.33% in the first run and 99.63% in the second, when ["almost all the time, some loop was waiting for a CPU."](https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/#same-utilization-different-pressure) Utilization had hit the node's ceiling, so it could not show four extra loops queueing. This piece explains the number that did, Linux Pressure Stall Information, and how to read it beside utilization and throttling counters in Kubernetes.
