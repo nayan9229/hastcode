@@ -1,4 +1,0 @@
-[
- {"id": "leadb001", "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "Every Go server on 1.27.2 or older should patch to 1.27.3", "path": "content/bulletins/go-net-http-request-smuggling.md"},
- {"id": "lead0002", "kind": "brief", "slug": "acme-queue-outage", "explainers": ["retry-storms"], "angle": "Acme's queue outage and retry storms", "path": "content/briefs/acme-queue-outage.md"}
-]

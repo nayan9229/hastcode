@@ -1,37 +1,3 @@
-.vercel/
-.scratch/*/tmp/
-*_templ.go
-dist/
-node_modules/
-.env
-.env.*
-!.env.example
-.DS_Store
-
-# Local agent skills/config (not part of the project), except the agent
-# harness (ADR-0017): its settings, hooks, rules and this repo's own skills.
-# settings.local.json and the installed skills (skills-lock.json) stay local.
-.claude/*
-!.claude/settings.json
-!.claude/hooks/
-!.claude/rules/
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/spec-review/
-!.claude/skills/arch-check/
-!.claude/skills/surgical-implement/
-!.claude/skills/security-audit/
-!.claude/skills/pr-audit/
-.agents/
-skills-lock.json
-
-# Node build tools (package.json) and the build cache under node_modules/.cache/
-node_modules/
-
-# Lighthouse CI reports (lhci autorun)
-.lighthouseci/
-todo.list
-
-# Intake's local state: the Lead queue and the seen-state (README "Intake")
 .intake/
-__pycache__/
+stubs/
+stub-log/
