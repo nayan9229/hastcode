@@ -54,5 +54,5 @@ Nothing checked them, and the repository had no linter, no secret scan and no de
 - Agents can't edit `.claude/settings.json`, `.claude/hooks/`, `.github/workflows/`, `CODEOWNERS`, `.golangci.yml`, `.gitleaks.toml` or `lefthook.yml`; the Author makes those changes by hand. The rules and skills in `.claude/` stay editable, since they are advice.
 - `.claude/` is still gitignored except for the harness. The installed skills (`skills-lock.json`) and `settings.local.json` stay local.
 - Hooks are guardrails against mistakes, not a sandbox: a determined command can get around a pattern. CI is the gate that counts.
-- `make vuln` failed on the day it was added: `golang.org/x/net` v0.59.0 (GO-2026-6860, fixed in v0.62.0) and the Go 1.26.4 standard library (GO-2026-6859, fixed in 1.26.11) are on called paths. The Author bumps them in their own change.
+- `make vuln` failed on the day it was added: 19 advisories on called paths, in `golang.org/x/net` v0.59.0 (fixed in v0.62.0) and the Go 1.26.4 standard library (`net/http`, `crypto/tls`, `crypto/x509`, `encoding/asn1`, `encoding/xml`, `net/url`, `net/textproto`; all fixed by 1.26.11). The next change raised `go.mod` to Go 1.26.11 and x/net v0.62.0.
 - Each clone runs `make hooks-install` once (`docs/author-runbook.md`).

@@ -1,6 +1,6 @@
 module hastcode.com/site
 
-go 1.26.4
+go 1.26.11
 
 tool github.com/a-h/templ/cmd/templ
 
@@ -13,7 +13,7 @@ require (
 	github.com/gen2brain/avif v0.6.0
 	github.com/yuin/goldmark v1.8.6
 	golang.org/x/image v0.47.0
-	golang.org/x/net v0.59.0
+	golang.org/x/net v0.62.0
 	golang.org/x/sync v0.24.0
 	gopkg.in/yaml.v3 v3.0.1
 )
