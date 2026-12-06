@@ -113,6 +113,44 @@ Cloudflare does with each name, not what the real crawler sees. Then look
 at Search Console **Pages** and **Performance**, and Bing **IndexNow
 Insights**.
 
+### Safety checks for Claude and for your commits (once per clone)
+
+Install the Git hooks once:
+
+```sh
+make hooks-install
+```
+
+What these hooks do, and what changes for you (ADR-0017):
+
+- **When you commit**, code files are format-checked, linted and scanned
+  for passwords and keys. A commit that only changes content is
+  scanned for keys and nothing else, so `make daily` and `make release`
+  are as fast as before.
+- **When you push**, the tests run, but only if the push holds code
+  (Go, templ or scripts). The morning `git push origin main` of released
+  Pieces does not wait for the tests.
+- **On GitHub**, the "Harness" check runs on every pull request and every
+  push to `main`. A red check names the file and line.
+- **Claude can no longer** do these things; it will tell you so and stop:
+  - read `.env`;
+  - change `.claude/settings.json`, `.claude/hooks/`, the workflows
+    or the linter configs;
+  - remove `draft: true` or set `verified:`;
+  - commit on `main`, push `main` or tags, or force-push;
+  - run `make release` or `scripts/publish.sh`;
+  - install packages.
+
+  When it needs one of these, make the change yourself.
+- **The four checks** you can run by hand:
+
+  ```sh
+  make lint      # code problems new since origin/main
+  make vuln      # known security bugs in the code we call
+  make secrets   # keys or passwords in commits
+  make test      # everything
+  ```
+
 ## 4. A normal morning
 
 ### Step 1: draft today's pieces

@@ -2,6 +2,45 @@
 
 Content site: tech news + architecture explainers, SEO/AEO-optimised, ad-monetised. Greenfield.
 
+## Commands
+
+```sh
+make build            # production build into .vercel/output (MODE=preview shows drafts)
+make dev              # preview build + local server on :3000
+make test             # every test; minutes (builder runs hundreds of builds)
+make lint             # golangci-lint: layers, gosec, complexity; new issues since origin/main only
+make lint-scripts     # shellcheck + ruff on changed scripts
+make vuln             # govulncheck
+make secrets          # gitleaks
+make lint-workflows   # actionlint
+make hooks-install    # lefthook Git hooks, once per clone
+```
+
+When you call `go` directly, set `CGO_ENABLED=0 GOFLAGS=-tags=nodynamic` (the Makefile does). If `*_templ.go` is missing, run `make generate` first. One package: `go test ./internal/content/`.
+
+## Architecture
+
+The builder is a static-site pipeline. `builder/step_{load,transform,validate,render}_*.go` steps register themselves from `init()`, so new behaviour is a new step file. Dependencies point down: `cmd/*` → `builder` → `internal/*` → leaf packages. depguard enforces this (ADR-0018, `.claude/rules/architecture.md`). `*_templ.go` is generated: edit the `.templ`.
+
+## Branches and the harness
+
+- Code changes go on a branch (`feat/…`, `fix/…`, `chore/…`), never on `main`. The Author reviews and merges.
+- Commit messages are short imperative sentences in the repo's style, with no conventional-commit prefix.
+- `make daily` and `make release` commit on `main` by design; that is the Author's flow, not yours.
+- Hooks in `.claude/settings.json` refuse:
+  - secret files;
+  - harness and CI edits;
+  - scratch files;
+  - credentials in text;
+  - `draft:` and `verified:` edits;
+  - `rm -rf`;
+  - force or `main` pushes, commits on `main`, tags;
+  - `make release`, `scripts/publish.sh`;
+  - package installs.
+  Their message says what to do instead. The Stop hook tests the packages you changed. ADR-0017 explains all of this.
+- Rules, path-scoped: `.claude/rules/` (architecture, testing, security, validation, readability-and-hygiene).
+- Skills for code work: `spec-review` → `arch-check` → `surgical-implement` → `security-audit` (when relevant) → `pr-audit`.
+
 ## Agent skills
 
 ### Issue tracker

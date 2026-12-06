@@ -14,7 +14,7 @@ MODE    ?= production
 # Extra builder flags, e.g. FLAGS=-skip-search-index with MODE=preview.
 FLAGS   ?=
 
-.PHONY: generate build test vet check dev adapt prune-images lint-workflows fetch refresh intake lead lead-dismiss daily release crawl-check minutes
+.PHONY: generate build test vet check dev adapt prune-images lint-workflows lint lint-scripts vuln secrets hooks-install fetch refresh intake lead lead-dismiss daily release crawl-check minutes
 
 # `make dev`: build (preview mode by default, so drafts show) and serve the
 # output plus the subscribe function behind the built config.json routes
@@ -54,6 +54,56 @@ check: vet test
 ACTIONLINT := github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 lint-workflows:
 	go run $(ACTIONLINT) -ignore 'unexpected key "queue" for "concurrency" section'
+
+# The harness checks (ADR-0017), pinned and fetched by `go run` like
+# actionlint, so there is nothing to install. lefthook, the Claude Code
+# hooks and ci-harness.yml all call these targets.
+#
+# `make lint`: golangci-lint (.golangci.yml: depguard layers, gosec,
+# complexity, unused code, gofmt). Only issues new since LINT_BASE are
+# reported (default: the merge base with origin/main, so your unpushed
+# commits plus the working tree). LINT_BASE= (empty) lists the whole
+# backlog. CI on main passes LINT_BASE=<the push's before-commit>.
+GOLANGCI    := github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+GITLEAKS    := github.com/zricethezav/gitleaks/v8@v8.30.1
+GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.10.0
+LEFTHOOK    := github.com/evilmartians/lefthook/v2@v2.3.1
+LINT_BASE   ?= $(shell git merge-base origin/main HEAD 2>/dev/null)
+lint: generate
+	go run $(GOLANGCI) run $(if $(LINT_BASE),--new-from-rev=$(LINT_BASE)) ./...
+
+# `make lint-scripts`: shellcheck and ruff over the shell and Python files
+# changed since LINT_BASE (LINT_BASE= checks every one). Needs shellcheck
+# on PATH and uvx (uv) for the pinned ruff (correctness rules only: F, E9,
+# B; style is not gated). CI passes RUFF="pipx run
+# ruff==0.17.6".
+RUFF ?= uvx ruff@0.17.6
+lint-scripts:
+	@sh_files=$$(git ls-files $(if $(LINT_BASE),--modified --others --exclude-standard) '*.sh'; [ -z "$(LINT_BASE)" ] || git diff --name-only --diff-filter=d $(LINT_BASE) -- '*.sh'); \
+	 py_files=$$(git ls-files $(if $(LINT_BASE),--modified --others --exclude-standard) '*.py'; [ -z "$(LINT_BASE)" ] || git diff --name-only --diff-filter=d $(LINT_BASE) -- '*.py'); \
+	 sh_files=$$(printf '%s\n' $$sh_files | sort -u); py_files=$$(printf '%s\n' $$py_files | sort -u); \
+	 status=0; \
+	 if [ -n "$$sh_files" ]; then shellcheck -S warning $$sh_files || status=1; fi; \
+	 if [ -n "$$py_files" ]; then $(RUFF) check --select F,E9,B $$py_files || status=1; fi; \
+	 exit $$status
+
+# `make vuln`: govulncheck, known vulnerabilities in code paths we call.
+vuln: generate
+	go run $(GOVULNCHECK) ./...
+
+# `make secrets`: gitleaks over the commits since LINT_BASE (LINT_BASE=
+# scans all history), then the staged and the unstaged changes (gitleaks
+# --pre-commit alone reads only the unstaged ones). .gitleaks.toml allows
+# only the IndexNow keys (the public one and the test fixture).
+secrets:
+	go run $(GITLEAKS) git --redact --no-banner $(if $(LINT_BASE),--log-opts="$(LINT_BASE)..HEAD") .
+	go run $(GITLEAKS) git --redact --no-banner --pre-commit --staged .
+	go run $(GITLEAKS) git --redact --no-banner --pre-commit .
+
+# `make hooks-install`: install the lefthook Git hooks (lefthook.yml) into
+# .git/hooks. Once per clone.
+hooks-install:
+	go run $(LEFTHOOK) install
 
 # `make adapt TARGET=cloudflare|vercel`: the deploy-adapter rule
 # (internal/deploy). Removes the other Target's manifest files from $(OUT)

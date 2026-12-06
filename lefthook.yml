@@ -1,0 +1,42 @@
+# Local Git hooks (ADR-0017). Install once per clone: `make hooks-install`.
+# Each command runs only when a file matching its glob is in the commit or
+# push, so content-only commits (make daily, make release) stay fast.
+# CI (.github/workflows/ci-harness.yml) runs the same make targets and is
+# the authority; these catch problems before a push.
+pre-commit:
+  parallel: true
+  commands:
+    gofmt:
+      glob: "*.go"
+      exclude: "*_templ.go"
+      run: >-
+        out=$(gofmt -l {staged_files});
+        [ -z "$out" ] || { echo "not gofmt-formatted (run gofmt -w):"; echo "$out"; exit 1; }
+    templ-fmt:
+      glob: "*.templ"
+      run: go tool templ fmt -fail {staged_files}
+    lint:
+      glob: "*.{go,templ}"
+      run: make lint LINT_BASE=HEAD
+    scripts:
+      glob: "*.{sh,py}"
+      run: make lint-scripts LINT_BASE=HEAD
+    workflows:
+      glob: ".github/workflows/*.yml"
+      run: make lint-workflows
+    secrets:
+      run: make secrets LINT_BASE=HEAD
+
+pre-push:
+  commands:
+    test:
+      glob: "*.{go,templ,sh,py}"
+      run: make test
+    lint:
+      glob: "*.{go,templ}"
+      run: make lint
+    vuln:
+      glob: "{go.mod,go.sum}"
+      run: make vuln
+    secrets:
+      run: make secrets

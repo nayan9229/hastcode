@@ -1,0 +1,135 @@
+# Harness: the checks behind the agent harness (ADR-0017), on every pull
+# request and every push to main. The same make targets run locally
+# (lefthook.yml) and in the Claude Code hooks; this is the authority.
+#
+# Lint, scripts and secrets report only what is new since BASE (the pull
+# request's merge base, or the push's previous main commit), so the existing
+# backlog never blocks; `make lint LINT_BASE=` lists it. Tests are not
+# repeated here: tests.yml runs `make test` on main and preview.yml on every
+# branch push.
+#
+# Diff scope: a pull request that changes more than DIFF_BUDGET lines
+# outside content/ and .scratch/ fails unless it carries the label
+# diff-budget-override (.claude/skills/arch-check/scripts/diff-budget.sh).
+#
+# No secrets are used; nothing is fetched from GitHub's API or deployed.
+name: Harness
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harness-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CGO_ENABLED: "0"
+
+jobs:
+  base:
+    name: Find the base commit
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            base=$(git merge-base "origin/$BASE_REF" HEAD)
+          else
+            base="$BEFORE"
+          fi
+          # A new branch or a force push has no usable before-commit.
+          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1)
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "Base commit: $base" >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    name: make lint (new issues)
+    needs: base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - env:
+          BASE: ${{ needs.base.outputs.base }}
+        run: make lint LINT_BASE="$BASE"
+
+  scripts:
+    name: make lint-scripts (changed files)
+    needs: base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # shellcheck and pipx are preinstalled on the runner.
+      - env:
+          BASE: ${{ needs.base.outputs.base }}
+        run: make lint-scripts LINT_BASE="$BASE" RUFF="pipx run ruff==0.17.6"
+
+  vuln:
+    name: make vuln
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make vuln
+
+  secrets:
+    name: make secrets
+    needs: base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - env:
+          BASE: ${{ needs.base.outputs.base }}
+        run: make secrets LINT_BASE="$BASE"
+
+  diff-scope:
+    name: Diff budget
+    needs: base
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # shell: bash adds pipefail, so the script's exit code survives tee.
+      - shell: bash
+        env:
+          BASE: ${{ needs.base.outputs.base }}
+          OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'diff-budget-override') }}
+        run: |
+          if [ "$OVERRIDE" = true ]; then
+            .claude/skills/arch-check/scripts/diff-budget.sh "$BASE" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            echo "::notice::diff-budget-override label set: budget not enforced"
+          else
+            .claude/skills/arch-check/scripts/diff-budget.sh "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
