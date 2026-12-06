@@ -92,10 +92,12 @@ vuln: generate
 	go run $(GOVULNCHECK) ./...
 
 # `make secrets`: gitleaks over the commits since LINT_BASE (LINT_BASE=
-# scans all history) and the uncommitted changes. .gitleaks.toml allows
-# only the IndexNow key, which is public by design (site.yaml).
+# scans all history), then the staged and the unstaged changes (gitleaks
+# --pre-commit alone reads only the unstaged ones). .gitleaks.toml allows
+# only the IndexNow keys (the public one and the test fixture).
 secrets:
 	go run $(GITLEAKS) git --redact --no-banner $(if $(LINT_BASE),--log-opts="$(LINT_BASE)..HEAD") .
+	go run $(GITLEAKS) git --redact --no-banner --pre-commit --staged .
 	go run $(GITLEAKS) git --redact --no-banner --pre-commit .
 
 # `make hooks-install`: install the lefthook Git hooks (lefthook.yml) into
