@@ -202,3 +202,25 @@ func TestNewsSitemap_HoldsAtMost1000Entries(t *testing.T) {
 		t.Errorf("news sitemap keeps the wrong 1,000: first %s", locs[0])
 	}
 }
+
+// Page 2 and up of a listing shift on almost every Release; the sitemap
+// lists Pieces and each listing's first page only.
+func TestSitemap_LeavesOutLaterListingPages(t *testing.T) {
+	out := buildtest.MustBuild(t, buildtest.Config(), manyExplainers(21))
+	locs := readSitemap(t, out, "/sitemap.xml").locs()
+
+	for _, later := range []string{"/databases-storage/page/2/", "/explainers/concept/page/2/"} {
+		doc := buildtest.Page(t, out, later)
+		if robots := doc.Find(`meta[name="robots"]`).AttrOr("content", ""); strings.Contains(robots, "noindex") {
+			t.Errorf("%s is noindex (%q); later listing pages stay indexable", later, robots)
+		}
+		if slices.Contains(locs, siteURL+later) {
+			t.Errorf("sitemap lists %s", later)
+		}
+	}
+	for _, first := range []string{"/databases-storage/", "/explainers/concept/", "/databases-storage/db-01/"} {
+		if !slices.Contains(locs, siteURL+first) {
+			t.Errorf("sitemap lacks %s", first)
+		}
+	}
+}
