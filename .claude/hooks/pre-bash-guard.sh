@@ -23,6 +23,8 @@ deny() {
   exit 2
 }
 has() { grep -Eq -- "$1" <<<"$cmd"; }
+# segments: the command split at ; & | ( ) and backticks, one per line.
+segments() { tr ';&|()`' '\n\n\n\n\n\n' <<<"$cmd"; }
 
 # Start of a command: line start or after ; & | ( or a subshell/backtick.
 s='(^|[;&|(`]|\$\()[[:space:]]*'
@@ -32,11 +34,11 @@ s='(^|[;&|(`]|\$\()[[:space:]]*'
 while IFS= read -r seg; do
   [[ "$seg" =~ ^[[:space:]]*(sudo[[:space:]]+)?rm[[:space:]] ]] || continue
   flags=$(grep -oE '(^|[[:space:]])(-[a-zA-Z]+|--recursive|--force)' <<<"$seg" |
-    sed -e 's/--recursive/-r/' -e 's/--force/-f/' | tr -d ' \n-')
+    sed -e 's/--recursive/-r/' -e 's/--force/-f/' | tr -d ' \n-' || true)
   if [[ "$flags" == *[rR]* && "$flags" == *f* ]]; then
     deny "rm -rf is not allowed. Delete specific files by name, or ask the Author to remove the directory."
   fi
-done < <(tr ';&|()`' '\n\n\n\n\n\n' <<<"$cmd")
+done < <(segments)
 if has "git[[:space:]]+([^;&|]*[[:space:]])?reset[[:space:]]+([^;&|]*[[:space:]])?--hard" ||
    has "git[[:space:]]+([^;&|]*[[:space:]])?clean[[:space:]]+([^;&|]*[[:space:]])?-[a-zA-Z]*f"; then
   deny "git reset --hard and git clean -f discard work for good. Use git stash, or ask the Author."
@@ -87,7 +89,9 @@ fi
 if grep -Eq -- "(^|[[:space:]'\"=/<>(])\.env(\.[A-Za-z0-9_]+)?([[:space:]'\";|&)]|$)" <<<"${cmd//.env.example/}"; then
   deny "commands may not name .env files: they hold secrets. Make targets load .env themselves (LOAD_ENV); use those, or check variable names in .env.example."
 fi
-if has "[^[:space:]]+\.(pem|key)([[:space:]'\";|&)]|$)|credentials\.json|\.dev\.vars|id_(rsa|ed25519)"; then
+# A file name (a name character right before the extension), so jq's
+# .key or \(.key) do not match.
+if has "(^|[[:space:]'\"=<>/])[A-Za-z0-9_.~/-]*[A-Za-z0-9_-]\.(pem|key)([[:space:]'\";|&)]|$)|credentials\.json|\.dev\.vars|id_(rsa|ed25519)"; then
   deny "commands may not name key or credential files."
 fi
 
@@ -99,9 +103,22 @@ if has "${s}(npm|pnpm|yarn|bun)[[:space:]]+(install|i|add)([[:space:]]|$)" ||
   deny "installing packages needs the Author's approval. Say which package and why; pinned tools run through the Makefile (go run pkg@version)."
 fi
 
-# Writing harness or CI files from the shell.
+# Writing harness or CI files from the shell: a redirect into one, or a
+# command segment that names one and changes files (mv, cp, tee, sed -i,
+# git checkout…, or a script interpreter). Reading them (cat, grep, jq,
+# actionlint, bash -n) stays allowed.
 locked='\.claude/settings(\.local)?\.json|\.claude/hooks/|\.github/workflows/|CODEOWNERS|\.golangci\.yml|\.gitleaks\.toml|lefthook\.yml'
-if has "$locked" && has "(>|[[:space:]]-i([[:space:]]|$|\.)|[[:space:]]tee[[:space:]]|${s}(mv|cp|rm|ln|chmod|truncate|touch)[[:space:]]|git[[:space:]]+(checkout|restore|rm|mv)[[:space:]]|perl[[:space:]]+-[a-z]*i|python3?[[:space:]])"; then
+if has ">>?[[:space:]]*[\"']?[^[:space:];&|]*($locked)"; then
   deny "harness and CI files are the Author's to change (ADR-0017). Describe the change and ask."
 fi
+# An interpreter can write anywhere: refuse it whenever a locked file is named.
+if has "$locked" && has "${s}(python3?|node|ruby|perl|osascript)[[:space:]]"; then
+  deny "harness and CI files are the Author's to change (ADR-0017). Describe the change and ask."
+fi
+writers='^[[:space:]]*(sudo[[:space:]]+)?(mv|cp|rm|ln|chmod|chown|truncate|touch|tee|install|dd|sed[[:space:]]+(.*[[:space:]])?-i|git[[:space:]]+(checkout|restore|rm|mv))([[:space:]]|$)'
+while IFS= read -r seg; do
+  if grep -Eq -- "$locked" <<<"$seg" && grep -Eq -- "$writers" <<<"$seg"; then
+    deny "harness and CI files are the Author's to change (ADR-0017). Describe the change and ask."
+  fi
+done < <(segments)
 exit 0
