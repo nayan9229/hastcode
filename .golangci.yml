@@ -1,0 +1,101 @@
+# golangci-lint v2 (pinned in the Makefile: `make lint`). ADR-0017 explains
+# the set; ADR-0018 the depguard layers. CI and lefthook fail on new issues
+# only (`make lint` passes --new-from-merge-base / --new-from-rev); a plain
+# `go run …golangci-lint… run` lists the whole backlog.
+version: "2"
+
+run:
+  # The Makefile's GOFLAGS: no system libavif (gen2brain/avif runs as WASM).
+  build-tags:
+    - nodynamic
+  tests: true
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - depguard
+    - gocognit
+    - gosec
+    - misspell
+    - nolintlint
+    - unparam
+  settings:
+    gocognit:
+      min-complexity: 30
+    # misspell: no locale, so British spelling (the house style) passes and
+    # only real typos are flagged.
+    gosec:
+      excludes:
+        # A static-site builder reads and writes paths it computed itself,
+        # with ordinary 0644/0755 modes: these fire on nearly every file
+        # operation and would breed nolint comments, not fixes (ADR-0017).
+        - G104 # unhandled errors: errcheck covers it
+        - G115 # integer conversions: sizes and counts here are small
+        - G301 # directory mode 0755
+        - G304 # file path from a variable
+        - G306 # file mode 0644
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    depguard:
+      rules:
+        # Leaf packages import nothing from this module.
+        leaf:
+          list-mode: lax
+          files:
+            - "**/internal/cloudflare/*.go"
+            - "**/internal/crawlcheck/*.go"
+            - "**/internal/github/*.go"
+            - "**/internal/images/*.go"
+            - "**/internal/imagestore/*.go"
+            - "**/internal/markdown/*.go"
+            - "**/internal/mermaid/*.go"
+            - "**/internal/pagefind/*.go"
+            - "**/internal/schema/*.go"
+            - "**/internal/vercel/*.go"
+            - "!$test"
+          deny:
+            - pkg: hastcode.com/site/
+              desc: "leaf package (ADR-0018): depend on nothing in this module; move shared code down, not this import up"
+        # Domain and deploy packages never reach up into the pipeline.
+        no-builder:
+          list-mode: lax
+          files:
+            - "**/internal/content/*.go"
+            - "**/internal/views/*.go"
+            - "**/internal/release/*.go"
+            - "**/internal/deploy/*.go"
+            - "**/internal/factpack/*.go"
+            - "**/subscribe/*.go"
+            - "!$test"
+          deny:
+            - pkg: hastcode.com/site/builder
+              desc: "builder sits above this package (ADR-0018); pass what you need in, or move it down into internal/"
+        # Entry points are never imported.
+        no-cmd:
+          list-mode: lax
+          files:
+            - $all
+          deny:
+            - pkg: hastcode.com/site/cmd
+              desc: "cmd/* are entry points (ADR-0018); move the shared code into internal/"
+  exclusions:
+    # *_templ.go carry "Code generated … DO NOT EDIT".
+    generated: lax
+    presets:
+      - std-error-handling
+    rules:
+      # Tests build throwaway sites in temp dirs: file modes and paths from
+      # the test itself are not attacker-controlled.
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

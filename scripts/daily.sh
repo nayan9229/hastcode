@@ -95,6 +95,7 @@ if [ "${1:-}" = "__piece" ]; then
 p=json.load(open(sys.argv[1]))[int(sys.argv[2])]
 for k in ("path","kind","slug","angle"): print(f"{k}={shlex.quote(p[k])}")
 print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/picked.json" "$n")"
+  # shellcheck disable=SC2154 # kind and explainers are set by the eval above
   case "$kind" in
     brief) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md"
            limits="BRIEF LIMITS: 250 words at most; sections exactly What happened and Why it matters; link every Explainer in explainers: ($explainers) in Why it matters, and no other Explainer." ;;
@@ -108,6 +109,7 @@ print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/pic
     comparison) examples="content/explainers/apis-networking/http-connection-reuse.md and content/explainers/databases-storage/cascade-vs-application-vs-soft-deletes.md"; limits="$SIZE_LIMIT" ;;
   esac
   out="$run/build-$n"
+  # shellcheck disable=SC2154 # path and angle are set by the eval above
   if ! claude_json "$run/$slug.draft.json" "$DRAFT_SCHEMA" "$WORKER_TOOLS" \
       "$(render scripts/daily/draft.md KIND="$kind" PATH="$path" ANGLE="$angle" EXAMPLES="$examples" LIMITS="$limits" OUT="$out")"; then
     echo "  ✗ $slug: the drafting session failed (log: $run/$slug.draft.json.err); skeleton kept"; exit 0

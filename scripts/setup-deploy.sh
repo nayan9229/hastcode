@@ -111,6 +111,7 @@ ask() {
   current=$(_existing "$key" || true)
   # Readline needs the colour codes wrapped in \001..\002 to place the cursor.
   p="  $s$BOLD$e$prompt$s$RESET$e "
+  # shellcheck disable=SC1087 # $e[ is the escape variable, then literal text
   [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
   read -e -r -p "$p" input || rc=1
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
@@ -385,7 +386,7 @@ og_badge_url() {
 # cf_checks noindex|index: automated checklist for a Cloudflare host
 # (BASE_URL): a Preview or workers.dev URL (noindex) or hastcode.com (index).
 cf_checks() {
-  local robots_want="$1" st loc h css p
+  local robots_want="$1" st loc h p
   read -r st _ <<<"$(fetch GET /)";                      check "home / → 200 (story 18)" 200 "$st"
   h=$(headers /)
   if [[ "$robots_want" == noindex ]]; then
