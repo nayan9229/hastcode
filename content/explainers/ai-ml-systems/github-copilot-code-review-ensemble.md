@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["code-review", "llm", "ai-agents", "ensembles", "github"]
 published: "2026-12-06T17:55:14+05:30"
-reviewed: "2026-12-06T17:55:14+05:30"
+verified: 2026-12-06
+reviewed: "2026-12-06T18:08:11+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 GitHub's most thorough Copilot code review, the Max tier, [runs eight reviewers on three models at once](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#new-review-tiers), then hands everything they found to one more agent to reconcile. The bet behind it is arithmetic: at a fixed price, GitHub writes, ["several smaller, independent reviewers using complementary models"](https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/) often beat one reviewer on a stronger model. This is how that ensemble works, where its arithmetic breaks, and what its three tiers cost in money, minutes and missed bugs.

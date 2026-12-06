@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["recommendation-systems", "retrieval", "vector-search", "ads-ranking", "meta"]
 published: "2026-12-05T17:55:15+05:30"
-reviewed: "2026-12-05T17:55:15+05:30"
+verified: 2026-12-06
+reviewed: "2026-12-06T18:08:11+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [meta-andromeda-ads-retrieval]
-draft: true
 ---
 
 Meta's default approach to a person's history in ads recommendations is a LastN cutoff, which [keeps only the last N events or days](https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/) and drops the rest. Since 2025, Meta's major ads ranking models have done something else: they [treat engagement history as an indexed set of documents](https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/) and search it on every ad request. This is how Meta built that search, why it beat a longer window, and what keeping it inside the ranking budget costs.

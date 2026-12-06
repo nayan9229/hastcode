@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["tree-ensembles", "model-inference", "gradient-boosting", "rust", "shopify"]
 published: "2026-12-04T17:55:15+05:30"
-reviewed: "2026-12-04T17:55:15+05:30"
+verified: 2026-12-06
+reviewed: "2026-12-06T18:08:11+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 To show a shopper one delivery date, Shopify's model scores [one row per candidate date](https://shopify.engineering/treewalker), and every row walks the same trees, asking many of the same questions. Shopify's open-source engine, TreeWalker, asks each shared question once per group, and it scored the delivery model [3.96 times faster than Shopify's current delivery evaluator](https://shopify.engineering/treewalker) in internal measurements. This is how it shares that work, what it is measured against, and where it loses.
