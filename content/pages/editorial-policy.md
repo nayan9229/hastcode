@@ -1,28 +1,23 @@
 ---
-# The paragraph that links /about/#who-is-behind-hastcode stays a paragraph
-# of its own: the build leaves it out while site.yaml's owner_name is blank,
-# because About then has no "Who is behind HastCode" section.
 title: "Editorial Policy"
 description: "How HastCode sources, verifies, reviews and corrects its Explainers, Briefs and Bulletins."
 ---
 
 This policy describes how every Explainer, Brief and Bulletin on HastCode
-is made. It applies to everything we publish, and whoever is credited on a
-piece (our house byline, or HastCode itself for a Bulletin) is accountable
-for it meeting this policy.
+is made. It applies to everything we publish, whichever house byline a piece
+is credited to, or HastCode itself for a Bulletin.
 
 ## Who is accountable
 
-Every Explainer and Brief is published under our house byline,
-[Mira Vance](/authors/mira-vance/): one consistent editorial voice the
-HastCode editorial team publishes under. Mira Vance is a disclosed house name, not
-a real individual, and its Author page says so. Bulletins are credited to
-HastCode itself. The HastCode editorial team is accountable for every
-piece. We never present an invented person as real, and never give the
-byline invented credentials or photos.
+HastCode is run by one person, the Author, who is accountable for every
+piece. Every Explainer and Brief is published under one of our house
+bylines, such as [Mira Vance](/authors/mira-vance/): each is a disclosed
+house name, not a real individual, and its Author page says so. Bulletins are
+credited to HastCode itself. We never present an invented person as real,
+and never give a byline invented credentials or photos.
 
-Who owns HastCode, and who verifies every claim, is set out on the About
-page under [Who is behind HastCode](/about/#who-is-behind-hastcode).
+Who writes HastCode, and every house byline, is set out on the About page
+under [Who writes HastCode](/about/#who-is-behind-hastcode).
 
 ## Sources
 
@@ -51,8 +46,8 @@ verified like any other piece before it is published.
 
 ## Verification
 
-A draft is only the start: the Author researches every claim against its
-first-party source, checks every number, diagram and code sample, rewrites
+One person, the Author, verifies every piece. A draft is only the start: the
+Author researches every claim against its first-party source, checks every number, diagram and code sample, rewrites
 what is wrong or unclear, and decides whether the piece is published. We
 publish only as many pieces as the Author can verify this way.
 
@@ -87,6 +82,5 @@ Advertisers and newsletter sponsors have no say over what we write or how.
 Sponsored material, when there is any, is labelled as sponsored. We do not
 accept payment for coverage, links or reviews.
 
-If anyone on the HastCode editorial team has an employment, investment or
-other relationship with a company or product a piece covers, the piece says
-so at the top.
+If the Author has an employment, investment or other relationship with a
+company or product a piece covers, the piece says so at the top.

@@ -3,12 +3,13 @@ title: "Contact"
 description: "How to reach HastCode with corrections, tips, questions and sponsorship enquiries."
 ---
 
-HastCode is edited by the HastCode editorial team under the house byline
-[Mira Vance](/authors/mira-vance/). Every message is read by the team.
+HastCode is run by one person, who reads every message. Pieces are
+published under house bylines such as [Mira Vance](/authors/mira-vance/);
+see who writes HastCode on the [About page](/about/).
 
 ## Email
 
-Write to the team at
+Write to HastCode at
 [mira-vance@hastcode.com](mailto:mira-vance@hastcode.com).
 
 Please use the subject line to say what your message is about:

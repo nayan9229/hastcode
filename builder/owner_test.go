@@ -13,11 +13,12 @@ import (
 	"hastcode.com/site/internal/buildtest"
 )
 
-// Owner on About (ADR-0015, spec "Owner on About"): site.yaml's
-// owner_name names who is behind HastCode. The About page shows a short
-// "Who is behind HastCode" section naming the owner and saying one editor
-// verifies every claim; Mira Vance's page and the Editorial Policy link
-// to it.
+// Who writes HastCode (ADR-0015, ADR-0019, spec "About"): About's owner
+// section names the Author, site.yaml's owner_name, with their public
+// profiles (owner_same_as) as the one person behind HastCode, then lists
+// every House Byline linked to its profile and says they are house names.
+// While owner_name is blank it lists the bylines and names nobody. Mira
+// Vance's page, the Editorial Policy and every verifier line link it.
 
 const ownerSection = "#who-is-behind-hastcode"
 
@@ -32,22 +33,61 @@ func ownerSectionText(t *testing.T, out string) string {
 	return strings.Join(strings.Fields(h.Text()+" "+h.NextUntil("h2").Text()), " ")
 }
 
-func TestOwner_AboutNamesTheOwnerAndSaysOneEditorVerifiesEveryClaim(t *testing.T) {
-	cfg := buildtest.Config()
-	cfg.OwnerName = "Kim Fixture"
+// ownerSectionLinks are the links in About's owner section, href -> text.
+func ownerSectionLinks(t *testing.T, out string) map[string]string {
+	t.Helper()
+	links := map[string]string{}
+	h := buildtest.Page(t, out, "/about/").Find("main article " + ownerSection)
+	h.NextUntil("h2").Find("a").Each(func(_ int, a *goquery.Selection) {
+		links[a.AttrOr("href", "")] = strings.TrimSpace(a.Text())
+	})
+	return links
+}
 
-	out := buildtest.MustBuild(t, cfg, buildtest.NewTree())
+// allHouseBylines are Mira Vance and the eight area bylines: what About
+// lists, from the repository's own Author files.
+func allHouseBylines() []houseByline {
+	return append([]houseByline{{"mira-vance", "Mira Vance", ""}}, areaBylines...)
+}
 
-	got := ownerSectionText(t, out)
-	for _, want := range []string{
-		"Who is behind HastCode",
-		"HastCode is owned by Kim Fixture",
-		"One editor verifies every claim against its first-party source before release.",
-	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("About's owner section = %q, want it to contain %q", got, want)
+// requireEveryHouseBylineDisclosed fails unless About's owner section
+// links every House Byline's profile and says they are house names.
+func requireEveryHouseBylineDisclosed(t *testing.T, out string) {
+	t.Helper()
+	links := ownerSectionLinks(t, out)
+	for _, b := range allHouseBylines() {
+		if got := links["/authors/"+b.slug+"/"]; got != b.name {
+			t.Errorf("About's owner section links /authors/%s/ as %q, want %q", b.slug, got, b.name)
 		}
 	}
+	text := ownerSectionText(t, out)
+	for _, want := range []string{"Who writes HastCode", "These bylines are house names, not real individuals."} {
+		if !strings.Contains(text, want) {
+			t.Errorf("About's owner section = %q, want it to say %q", text, want)
+		}
+	}
+}
+
+func TestOwner_AboutNamesTheAuthorWithTheirLinksAndListsEveryHouseByline(t *testing.T) {
+	cfg := buildtest.Config()
+	cfg.OwnerName = "Kim Fixture"
+	cfg.OwnerSameAs = ownerLinks
+
+	out := buildtest.MustBuild(t, cfg, withRepoBylines(t, repoPagesTree(t)))
+
+	text := ownerSectionText(t, out)
+	for _, want := range []string{"HastCode is run by one person, Kim Fixture", "researches, verifies and edits every piece"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("About's owner section = %q, want it to say %q", text, want)
+		}
+	}
+	links := ownerSectionLinks(t, out)
+	for _, u := range ownerLinks {
+		if _, ok := links[u]; !ok {
+			t.Errorf("About's owner section does not link the Author's profile %s: %v", u, links)
+		}
+	}
+	requireEveryHouseBylineDisclosed(t, out)
 }
 
 // repoPagesTree is the fixture tree with the repository's own static pages
@@ -90,7 +130,7 @@ func TestOwner_TheSitesOwnPagesLinkTheSectionAndDescribeBulletins(t *testing.T) 
 	if got := about.Find("main article h2").First().AttrOr("id", ""); got != strings.TrimPrefix(ownerSection, "#") {
 		t.Errorf("About's first section is #%s, want the owner section %s right after the intro", got, ownerSection)
 	}
-	if got := ownerSectionText(t, out); !strings.Contains(got, "HastCode is owned by "+buildtest.OwnerName) {
+	if got := ownerSectionText(t, out); !strings.Contains(got, "HastCode is run by one person, "+buildtest.OwnerName) {
 		t.Errorf("About's owner section = %q, want it to name %s", got, buildtest.OwnerName)
 	}
 
@@ -160,58 +200,76 @@ func TestOwner_BlankNameWithBulletinsOnOnlyWarnsInAPreview(t *testing.T) {
 	buildtest.RequireWarningRule(t, res, "", "owner-name", "owner_name")
 }
 
-// While Bulletins are off, a blank name never blocks a daily release: it
-// warns, and About is written without the section.
-func TestOwner_BlankNameWithBulletinsOffWarnsAndOmitsTheSection(t *testing.T) {
+// While owner_name is blank (and Bulletins are off), a daily release is
+// never blocked: the build warns, and About still lists every House Byline
+// with its disclosure, but names no person and shows no profile links.
+// The pages that link the section keep linking it.
+func TestOwner_BlankNameListsEveryHouseBylineAndNamesNoPerson(t *testing.T) {
 	for name, owner := range map[string]string{"blank": "", "only spaces": "  "} {
 		t.Run(name, func(t *testing.T) {
 			cfg := buildtest.Config()
 			cfg.OwnerName = owner
+			cfg.OwnerSameAs = ownerLinks
 
-			out, res := buildtest.Build(t, cfg, buildtest.NewTree())
+			out, res := buildtest.Build(t, cfg, withRepoBylines(t, repoPagesTree(t)))
 
 			if len(res.Errors) != 0 {
 				t.Fatalf("a blank owner_name failed the build with Bulletins off:\n%s", res)
 			}
 			buildtest.RequireWarningRule(t, res, "", "owner-name", "owner_name")
-			if got := ownerSectionText(t, out); got != "" {
-				t.Errorf("About has an owner section without a name: %q", got)
+			requireEveryHouseBylineDisclosed(t, out)
+			if text := ownerSectionText(t, out); strings.Contains(text, "run by one person") || strings.Contains(text, buildtest.OwnerName) {
+				t.Errorf("About's owner section names a person without owner_name: %q", text)
 			}
-			if text := buildtest.Page(t, out, "/about/").Find("main").Text(); strings.Contains(text, "Who is behind HastCode") {
-				t.Errorf("About says %q without a name", "Who is behind HastCode")
+			links := ownerSectionLinks(t, out)
+			for _, u := range ownerLinks {
+				if _, ok := links[u]; ok {
+					t.Errorf("About's owner section links %s without owner_name", u)
+				}
+			}
+			for _, page := range []string{"/authors/mira-vance/", "/editorial-policy/"} {
+				if buildtest.Page(t, out, page).Find(`main a[href="/about/`+ownerSection+`"]`).Length() == 0 {
+					t.Errorf("%s does not link /about/%s", page, ownerSection)
+				}
 			}
 		})
 	}
 }
 
-// While owner_name is blank, About has no owner section, so no page may
-// point at it or say About names the owner: the site's own pages drop the
-// paragraph that links the section, and keep the rest. With a name, the
-// same pages link it (TestOwner_TheSitesOwnPagesLinkTheSectionAndDescribeBulletins).
-func TestOwner_BlankNameLeavesNoPointerToTheMissingSection(t *testing.T) {
-	cfg := buildtest.Config()
-	cfg.OwnerName = ""
+// editorialTeam is the phrase ADR-0019 took off the site: one person runs
+// HastCode, so no page may say a team does.
+var editorialTeam = regexp.MustCompile(`(?i)editorial\s+team`)
 
-	out, res := buildtest.Build(t, cfg, repoPagesTree(t))
+func TestOwner_NoPageSaysEditorialTeam(t *testing.T) {
+	for name, owner := range map[string]string{"with owner_name": buildtest.OwnerName, "blank owner_name": ""} {
+		t.Run(name, func(t *testing.T) {
+			cfg := buildtest.Config()
+			cfg.OwnerName = owner
 
-	if len(res.Errors) != 0 {
-		t.Fatalf("the site's own pages failed the build:\n%s", res)
-	}
-	if hits := buildtest.FilesContaining(t, out, ownerSection); len(hits) > 0 {
-		t.Errorf("pages link %s while About has no such section: %v", ownerSection, hits)
-	}
-	for page, keep := range map[string]string{
-		"/authors/mira-vance/": "Read how in the Editorial Policy",
-		"/editorial-policy/":   "The HastCode editorial team is accountable for every piece.",
-	} {
-		text := strings.Join(strings.Fields(buildtest.Page(t, out, page).Find("main").Text()), " ")
-		for _, claim := range []string{"Who is behind HastCode", "who is behind HastCode", "Who owns HastCode"} {
-			if strings.Contains(text, claim) {
-				t.Errorf("%s says %q while About names no owner", page, claim)
+			out := buildtest.MustBuild(t, cfg, withRepoBylines(t, repoPagesTree(t)))
+
+			err := filepath.WalkDir(out, func(p string, d os.DirEntry, err error) error {
+				if err != nil || d.IsDir() {
+					return err
+				}
+				data, err := os.ReadFile(p)
+				if m := editorialTeam.Find(data); m != nil {
+					t.Errorf("%s says %q", strings.TrimPrefix(p, out), m)
+				}
+				return err
+			})
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
-		if !strings.Contains(text, keep) {
-			t.Errorf("%s lost %q, which does not depend on the owner's name", page, keep)
-		}
+		})
+	}
+}
+
+func TestOwner_EditorialPolicySaysOnePersonVerifiesEveryPiece(t *testing.T) {
+	out := buildtest.MustBuild(t, buildtest.Config(), repoPagesTree(t))
+
+	text := strings.Join(strings.Fields(buildtest.Page(t, out, "/editorial-policy/").Find("main").Text()), " ")
+	if want := "One person, the Author, verifies every piece"; !strings.Contains(text, want) {
+		t.Errorf("Editorial Policy = %q, want it to say %q", text, want)
 	}
 }

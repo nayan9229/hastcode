@@ -46,11 +46,11 @@ Put the owner's name on the About page (once). Open `site.yaml`, find
 `owner_name: ""` and type the AdSense account holder's name between the
 quotes, exactly as Readers should see it, for example
 `owner_name: "First Last"`. Commit and push it like any other change;
-it reaches the live site with your next Publish. The About page then gets a short "Who is behind HastCode" section: it
-says HastCode is owned by that name and that one editor verifies every
-claim before release. Mira Vance's page and the Editorial Policy already
-link to it. Until you fill it in, every build prints an `owner-name`
-warning and About leaves the section out; nothing is blocked. Before you
+it reaches the live site with your next Publish. The About page's "Who writes HastCode" section then
+names you as the one person who researches, verifies and edits every
+piece, with your `owner_same_as` links, above the list of house bylines.
+Until you fill it in, every build prints an `owner-name` warning and the
+section lists the bylines but names nobody; nothing is blocked. Before you
 turn Bulletins on it must be filled in: with Bulletins on, `make build`
 stops on a blank name.
 
