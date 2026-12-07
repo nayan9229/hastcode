@@ -6,13 +6,17 @@ Spec: `.scratch/hastcode-bylines-and-newsletter/spec.md` (user stories 1, 2, 10,
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `site.yaml` accepts the owner links; a non-https or relative URL, or an unknown key, fails the build
-- [ ] With `owner_name` and `verified:` both set, an Explainer, a Brief and a Bulletin each show "Verified by <name> on <date>", linking to About's owner section (Build seam)
-- [ ] Their JSON-LD has `reviewedBy` as a Person with the name and the configured `sameAs` links
-- [ ] With `owner_name` blank, no page shows the line or `reviewedBy`
-- [ ] A Piece without `verified:` shows neither, even with `owner_name` set
-- [ ] The Markdown twin of a verified Piece carries the same line
-- [ ] The runbook's owner section explains the name and links in plain, copy-paste steps
-- [ ] `site.yaml` in the commit still has `owner_name: ""` and empty links; `make test` and `make lint` pass
+- [x] `site.yaml` accepts the owner links; a non-https or relative URL, or an unknown key, fails the build
+- [x] With `owner_name` and `verified:` both set, an Explainer, a Brief and a Bulletin each show "Verified by <name> on <date>", linking to About's owner section (Build seam)
+- [x] Their JSON-LD has `reviewedBy` as a Person with the name and the configured `sameAs` links
+- [x] With `owner_name` blank, no page shows the line or `reviewedBy`
+- [x] A Piece without `verified:` shows neither, even with `owner_name` set
+- [x] The Markdown twin of a verified Piece carries the same line
+- [x] The runbook's owner section explains the name and links in plain, copy-paste steps
+- [x] `site.yaml` in the commit still has `owner_name: ""` and empty links; `make test` and `make lint` pass
+
+## Comments
+
+- 2026-12-07: merged into `feat/bylines-and-newsletter` at 6f1326a; code-review fixes merged at a341cd3. `make test`, `make lint` and `make build` pass.

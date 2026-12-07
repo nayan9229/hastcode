@@ -6,13 +6,17 @@ Spec: `.scratch/hastcode-bylines-and-newsletter/spec.md` (user stories 20, 21, 2
 
 **Blocked by:** 01 (the byline Author files must exist for a skeleton to build).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The mapping covers all six Verticals, Briefs and Repo Profiles, and is defined once
-- [ ] A Concept, Case Study or Comparison picked in each Vertical gets that Vertical's byline in its skeleton (Intake seam pick tests)
-- [ ] A Brief's skeleton gets the Briefs byline
-- [ ] A Repo Profile's skeleton gets the Repo Profiles byline, whatever its Vertical
-- [ ] The kind templates carry a placeholder, not `mira-vance`, and the skeleton writer replaces it
-- [ ] A skeleton `make lead` writes still builds as a draft (pick build test)
-- [ ] The Intake User-Agent is unchanged (out of scope)
-- [ ] `make test` and `make lint` pass
+- [x] The mapping covers all six Verticals, Briefs and Repo Profiles, and is defined once
+- [x] A Concept, Case Study or Comparison picked in each Vertical gets that Vertical's byline in its skeleton (Intake seam pick tests)
+- [x] A Brief's skeleton gets the Briefs byline
+- [x] A Repo Profile's skeleton gets the Repo Profiles byline, whatever its Vertical
+- [x] The kind templates carry a placeholder, not `mira-vance`, and the skeleton writer replaces it
+- [x] A skeleton `make lead` writes still builds as a draft (pick build test)
+- [x] The Intake User-Agent is unchanged (out of scope)
+- [x] `make test` and `make lint` pass
+
+## Comments
+
+- 2026-12-07: merged into `feat/bylines-and-newsletter` at a710298; code-review fixes merged at a341cd3. `make test`, `make lint` and `make build` pass.

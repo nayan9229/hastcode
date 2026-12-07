@@ -6,13 +6,17 @@ Spec: `.scratch/hastcode-bylines-and-newsletter/spec.md` (user stories 11, 12, 1
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `/newsletter/` renders the signup form posting to the existing subscribe endpoint, with the newsletter page as its `Source` (Build seam)
-- [ ] It links the most recent roundup Brief; with no roundup yet it still builds and omits the sample
-- [ ] No wording promises a frequency (no "weekly", "daily" or "every")
-- [ ] The sponsor line links Contact
-- [ ] The page is indexable and in `sitemap.xml`
-- [ ] The footer and the menu link it on every page
-- [ ] The page passes the HTML size gate
-- [ ] `make build` on real content passes; `make test` and `make lint` pass
+- [x] `/newsletter/` renders the signup form posting to the existing subscribe endpoint, with the newsletter page as its `Source` (Build seam)
+- [x] It links the most recent roundup Brief; with no roundup yet it still builds and omits the sample
+- [x] No wording promises a frequency (no "weekly", "daily" or "every")
+- [x] The sponsor line links Contact
+- [x] The page is indexable and in `sitemap.xml`
+- [x] The footer and the menu link it on every page
+- [x] The page passes the HTML size gate
+- [x] `make build` on real content passes; `make test` and `make lint` pass
+
+## Comments
+
+- 2026-12-07: merged into `feat/bylines-and-newsletter` at 8da933e; code-review fixes merged at a341cd3. `make test`, `make lint` and `make build` pass.

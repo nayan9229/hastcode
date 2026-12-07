@@ -6,11 +6,15 @@ Spec: `.scratch/hastcode-bylines-and-newsletter/spec.md` (user stories 5, 6, 7; 
 
 **Blocked by:** 01 (the nine bylines to list), 04 (the owner links shown beside the name).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] With `owner_name` set, About's "Who writes HastCode" names the Author with their configured links and lists all nine House Bylines, each linked to its profile, with the disclosure sentence (Build seam)
-- [ ] With `owner_name` blank, the section lists the nine bylines and the disclosure and names no person
-- [ ] No built page contains "editorial team" (case-insensitive)
-- [ ] The Editorial Policy describes one person verifying every Piece
-- [ ] README's author and owner sections match
-- [ ] `make build` on real content passes; `make test` and `make lint` pass
+- [x] With `owner_name` set, About's "Who writes HastCode" names the Author with their configured links and lists all nine House Bylines, each linked to its profile, with the disclosure sentence (Build seam)
+- [x] With `owner_name` blank, the section lists the nine bylines and the disclosure and names no person
+- [x] No built page contains "editorial team" (case-insensitive)
+- [x] The Editorial Policy describes one person verifying every Piece
+- [x] README's author and owner sections match
+- [x] `make build` on real content passes; `make test` and `make lint` pass
+
+## Comments
+
+- 2026-12-07: merged into `feat/bylines-and-newsletter` at cf88c12; code-review fixes merged at a341cd3. `make test`, `make lint` and `make build` pass.

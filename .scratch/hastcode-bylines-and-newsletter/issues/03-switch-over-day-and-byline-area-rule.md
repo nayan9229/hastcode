@@ -8,12 +8,16 @@ Spec: `.scratch/hastcode-bylines-and-newsletter/spec.md` (user stories 8, 22, 23
 
 **Merge last:** drafts on `main` change every morning (`make daily`), so rebase onto the current tip and redo the draft moves just before review.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The switch-over day is stated once and read by both the rule and Mira Vance's profile line
-- [ ] A Piece on or after the day with the wrong byline fails `byline-area`, and the message names the file, its byline and the expected byline (Build seam)
-- [ ] A Piece before the day with any valid byline passes
-- [ ] A Repo Profile on or after the day must carry the Repo Profiles byline; a Bulletin is never checked
-- [ ] Mira Vance's profile shows the switch-over line with the configured date
-- [ ] Every waiting draft is moved to its area's byline; the diff of those files touches `author:` only
-- [ ] `make build` on real content passes after the moves; `make test` and `make lint` pass
+- [x] The switch-over day is stated once and read by both the rule and Mira Vance's profile line
+- [x] A Piece on or after the day with the wrong byline fails `byline-area`, and the message names the file, its byline and the expected byline (Build seam)
+- [x] A Piece before the day with any valid byline passes
+- [x] A Repo Profile on or after the day must carry the Repo Profiles byline; a Bulletin is never checked
+- [x] Mira Vance's profile shows the switch-over line with the configured date
+- [x] Every waiting draft is moved to its area's byline; the diff of those files touches `author:` only
+- [x] `make build` on real content passes after the moves; `make test` and `make lint` pass
+
+## Comments
+
+- 2026-12-07: merged into `feat/bylines-and-newsletter` at 5c47dfa; code-review fixes merged at a341cd3. `make test`, `make lint` and `make build` pass.
