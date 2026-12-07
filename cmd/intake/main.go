@@ -8,7 +8,8 @@
 //	                                            start a draft skeleton from a Lead (a Brief names its Explainers;
 //	                                            a Bulletin takes its Source's beat, or -beat)
 //
-// The Verticals come from -config (site.yaml). The queue and the
+// The Verticals and House Bylines come from -config (site.yaml), read
+// once. The queue and the
 // seen-state live in -state, a local gitignored directory; a run and a
 // dismiss write nothing else, and nothing under -content. A pick writes
 // one draft skeleton under -content, from the kind's template in
@@ -31,6 +32,7 @@ import (
 	"strings"
 	"time"
 
+	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/intake"
 )
 
@@ -103,20 +105,15 @@ func run(o options) int {
 			o.pickOptions.Explainers = append(o.pickOptions.Explainers, slug)
 		}
 	}
-	verticals, err := intake.LoadVerticals(o.config)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		return exitUsage
-	}
-	bylines, err := intake.LoadBylines(o.config)
+	cfg, err := builder.LoadConfig(o.config)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return exitUsage
 	}
 	in := &intake.Intake{
 		Watchlist:  o.watchlist,
-		Verticals:  verticals,
-		Bylines:    bylines,
+		Verticals:  intake.Verticals(cfg),
+		Bylines:    cfg.Bylines,
 		StateDir:   o.stateDir,
 		ContentDir: o.contentDir,
 		Templates:  o.templates,

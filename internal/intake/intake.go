@@ -16,7 +16,7 @@
 //
 // The rest, also one concern per file:
 //
-//	verticals.go   Vertical and LoadVerticals (site.yaml's Verticals in display order), LoadBylines (its House Bylines)
+//	verticals.go   Vertical, Verticals and LoadVerticals (site.yaml's Verticals in display order)
 //	watchlist.go   the Watchlist file: Source, Kinds, Beats, JSONFormats, LoadWatchlist and its validation (discovery-only hosts refused)
 //	fetch.go       the per-Source-type fetcher registry (registerFetcher) and Entry
 //	fetch_feed.go  feed Sources: RSS 2.0 and Atom, the format read from the root element

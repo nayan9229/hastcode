@@ -2,18 +2,20 @@ package views
 
 // NewsletterPage is /newsletter/: what the newsletter is, the signup form
 // the Pieces end with, the latest roundup Brief as a sample and one line
-// for sponsors. Its copy promises no frequency (spec user story 13): issues
-// go out by hand, when there is something worth sending.
+// for sponsors. An issue is the roundup Brief (ADR-0005), which links the
+// new Explainers the form's heading offers. Its copy promises no frequency
+// (spec user story 13): issues go out by hand, when there is one worth
+// sending.
 templ NewsletterPage(p NewsletterPageView) {
 	@Layout(p.Page) {
 		<article class="static-page">
 			<h1>The HastCode newsletter</h1>
-			<p>New Explainers on how real systems are built, and Briefs on what just happened in tech and why it matters, sent to your inbox when there is something worth reading.</p>
+			<p>Each issue is a roundup Brief: what trended in tech and why it matters, with the new Explainers on how real systems are built. Issues go out by hand, when there is one worth sending.</p>
 			if p.Sample.URL != "" {
 				<p>Read a recent issue: <a href={ templ.SafeURL(p.Sample.URL) }>{ p.Sample.Name }</a>.</p>
 			}
 			@NewsletterForm(p.Newsletter)
-			<p>Interested in sponsoring? See <a href="/contact/">Contact</a>.</p>
+			<p>Interested in sponsoring? See <a href={ templ.SafeURL(p.ContactURL) }>Contact</a>.</p>
 		</article>
 	}
 }

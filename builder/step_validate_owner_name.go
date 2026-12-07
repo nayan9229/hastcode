@@ -14,8 +14,13 @@ func init() {
 // names nobody, so a daily release is never blocked.
 const ruleOwnerName = "owner-name"
 
+// ownerName is site.yaml's owner_name, "" while it is blank: About's
+// owner section, the verifier and this rule all read it here, so a name of
+// only spaces counts as blank everywhere.
+func (s *site) ownerName() string { return strings.TrimSpace(s.cfg.OwnerName) }
+
 func checkOwnerName(s *site) error {
-	if strings.TrimSpace(s.cfg.OwnerName) != "" {
+	if s.ownerName() != "" {
 		return nil
 	}
 	if s.cfg.BulletinsEnabled && s.cfg.Mode == Production {

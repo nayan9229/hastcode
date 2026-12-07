@@ -37,20 +37,31 @@ func TestBylines_SiteYAMLCreditsEveryVerticalAndBriefsTheirByline(t *testing.T) 
 	}
 	for _, v := range cfg.Verticals {
 		for _, kind := range []content.Kind{content.CaseStudy, content.Concept, content.Comparison} {
-			if got := cfg.Bylines.Explainer(kind, v.Slug); got != want[v.Slug] {
+			if got := cfg.Bylines.For(string(kind), v.Slug); got != want[v.Slug] {
 				t.Errorf("a %s in %s is credited to %q, want %q", kind, v.Slug, got, want[v.Slug])
 			}
 		}
 	}
-	if cfg.Bylines.Briefs != "selin-ardent" {
-		t.Errorf("Briefs are credited to %q, want selin-ardent", cfg.Bylines.Briefs)
+	if got := cfg.Bylines.For(builder.BriefKind, ""); got != "selin-ardent" {
+		t.Errorf("Briefs are credited to %q, want selin-ardent", got)
+	}
+}
+
+// A Bulletin is credited to the Publisher (ADR-0015), so no area byline,
+// whatever its Vertical.
+func TestBylines_ABulletinTakesNoByline(t *testing.T) {
+	cfg := siteConfig(t)
+	for _, v := range append(cfg.Verticals, builder.Vertical{}) {
+		if got := cfg.Bylines.For(builder.BulletinKind, v.Slug); got != "" {
+			t.Errorf("a Bulletin in %q is credited to %q, want no byline", v.Slug, got)
+		}
 	}
 }
 
 func TestBylines_ARepoProfileTakesTheRepoProfilesBylineWhateverItsVertical(t *testing.T) {
 	cfg := siteConfig(t)
 	for _, v := range cfg.Verticals {
-		if got := cfg.Bylines.Explainer(content.RepoProfile, v.Slug); got != "elio-brandt" {
+		if got := cfg.Bylines.For(string(content.RepoProfile), v.Slug); got != "elio-brandt" {
 			t.Errorf("a Repo Profile in %s is credited to %q, want the Repo Profiles byline elio-brandt", v.Slug, got)
 		}
 	}

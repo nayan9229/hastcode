@@ -11,6 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/content"
 )
 
@@ -22,12 +23,13 @@ const DefaultWatchlist = "sources.yaml"
 // other means (docs/editorial/repo-profile-selection.md).
 var Kinds = []string{string(content.CaseStudy), string(content.Concept), string(content.Comparison), briefKind, bulletinKind}
 
-// briefKind is the kind a Lead becomes when it is picked as a Brief.
-const briefKind = "brief"
+// briefKind is the kind a Lead becomes when it is picked as a Brief: the
+// builder's, so Bylines.For reads the same word.
+const briefKind = builder.BriefKind
 
 // bulletinKind is the kind a Lead becomes when it is picked as a Bulletin
 // (ADR-0015).
-const bulletinKind = "bulletin"
+const bulletinKind = builder.BulletinKind
 
 // Beats are the five beats of a Bulletin (ADR-0015): content.BulletinBeats,
 // the one list the build checks a Bulletin's first tag against. A bulletin

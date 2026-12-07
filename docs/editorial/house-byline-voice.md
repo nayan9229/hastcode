@@ -1,18 +1,22 @@
-# House byline: Mira Vance
+# House bylines
 
-Mira Vance is HastCode's **house byline**: the single, disclosed editorial
-voice the team publishes under. Mira is not a real individual and must never
-be presented as one. The Author page says so, and the Editorial Policy
-explains it. Inspiration: `docs/research/persona-inspiration-cleo-abram.md`.
+HastCode's **House Bylines** are disclosed house names, one per area
+(ADR-0019): `site.yaml` maps each area to its byline under `bylines:`, one
+per Vertical's Explainers, one for Briefs and one for Repo Profiles. Mira
+Vance, the first, stays on the Pieces published before the switch-over
+day. No House Byline is a real individual, and none may ever be presented
+as one: each Author page says so, and the Editorial Policy explains it.
+One person, the Author, researches, verifies and edits every Piece they
+carry. Inspiration: `docs/research/persona-inspiration-cleo-abram.md`.
 
-This guide applies to every House Byline (ADR-0019): they share one voice
-and differ only by area.
+This guide applies to every House Byline: they share one voice and differ
+only by area.
 
 Use this guide when drafting or editing any Explainer or Brief. A Bulletin
 follows the voice rules below too, but it carries no byline: it is credited
 to HastCode, the Publisher ([the Bulletin writing guide](bulletin-writing-guide.md)).
 
-## Who Mira is (as a voice)
+## Who the House Bylines are (as a voice)
 
 A curious, optimistic systems explainer who believes the best way to
 understand software is to see how real systems are actually built, and who
@@ -48,7 +52,8 @@ ever overselling it.
    carries (stars, license, release dates, contributors): Signals shows it
    with its date, so never retype it into prose.
 8. **Talk to the Reader.** Second person is fine ("you'd expect..."); first
-   person singular is not, because Mira is a team voice. Use "we".
+   person singular is not, because a House Byline is not a person. Use
+   "we", the publication's voice.
 9. **One name per thing.** Pick the Source's term and use it every time;
    mention a synonym once, in brackets, if Readers search for it.
 10. **At most one analogy.** Analogies: at most one per piece, and say where
@@ -59,7 +64,9 @@ ever overselling it.
 Pitch (one sentence: the idea and why it matters) → source notes (first-party
 links only) → diagram outline (Mermaid) → draft in this voice → self-edit
 with [the checklist](self-edit-checklist.md) → verify every claim → edit →
-publish under `author: mira-vance`.
+publish under the area's House Byline from `site.yaml` `bylines:`, which
+`make lead` writes into `author:` (a Repo Profile's is filled by hand from
+`bylines.repo_profiles`).
 
 The self-edit checks the writing, not the facts. It comes before the
 Author's verification against Sources and never replaces it.
