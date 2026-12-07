@@ -28,3 +28,10 @@ func LoadVerticals(siteConfig string) ([]Vertical, error) {
 	}
 	return out, nil
 }
+
+// LoadBylines reads the site config (site.yaml) and returns its area →
+// House Byline mapping (ADR-0019), the author a pick writes.
+func LoadBylines(siteConfig string) (builder.Bylines, error) {
+	cfg, err := builder.LoadConfig(siteConfig)
+	return cfg.Bylines, err
+}

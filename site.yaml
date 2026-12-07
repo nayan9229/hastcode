@@ -54,6 +54,22 @@ owner_name: ""
 # search engines use them to tell who the person is. Any other form fails
 # the build (owner-links). Only the Author fills them in; empty is fine.
 owner_same_as: []
+# House Bylines (ADR-0019): the Author file (content/authors/<slug>.md) a
+# new Piece is credited to, by area. make lead writes it into a skeleton's
+# author. Each Vertical's Explainers take its byline; every Brief takes
+# briefs; every Repo Profile takes repo_profiles, whatever its Vertical.
+# Bulletins are credited to HastCode, the Publisher (ADR-0015). Adding a
+# Vertical adds its line under verticals.
+bylines:
+  verticals:
+    distributed-systems: idris-calloway
+    databases-storage: noor-halvorsen
+    apis-networking: callum-rook
+    infrastructure-cloud: kofi-lindqvist
+    ai-ml-systems: priya-castellan
+    languages-runtimes: lennart-ise
+  briefs: selin-ardent
+  repo_profiles: elio-brandt
 # Images (hero variants and crops, Author photos, the OG badge).
 # store is the one switch for every build, local and CI (ADR-0004 as
 # amended 2026-10-25). local writes them under /assets/ in the output and

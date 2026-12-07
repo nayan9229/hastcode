@@ -16,7 +16,7 @@
 //
 // The rest, also one concern per file:
 //
-//	verticals.go   Vertical and LoadVerticals (site.yaml's Verticals in display order)
+//	verticals.go   Vertical and LoadVerticals (site.yaml's Verticals in display order), LoadBylines (its House Bylines)
 //	watchlist.go   the Watchlist file: Source, Kinds, Beats, JSONFormats, LoadWatchlist and its validation (discovery-only hosts refused)
 //	fetch.go       the per-Source-type fetcher registry (registerFetcher) and Entry
 //	fetch_feed.go  feed Sources: RSS 2.0 and Atom, the format read from the root element
@@ -45,6 +45,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"hastcode.com/site/builder"
 )
 
 // Intake holds what every entry point needs. Tests build one directly;
@@ -56,6 +58,9 @@ type Intake struct {
 	// Verticals are the known Verticals in display order: a Source must
 	// name one, and the queue groups Leads in this order.
 	Verticals []Vertical
+	// Bylines is site.yaml's area → House Byline mapping (ADR-0019): Pick
+	// writes the skeleton's area's byline in its author.
+	Bylines builder.Bylines
 	// StateDir is the local, gitignored directory holding the seen-state
 	// (StateFile) and the queue (QueueFile). Run and Dismiss write nowhere
 	// else.

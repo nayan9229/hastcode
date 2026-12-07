@@ -30,6 +30,7 @@ var templateFrontmatter = map[string]string{
 	"tags":        `["streaming", "rust"]`,
 	"published":   `"2026-10-21T09:00:00Z"`,
 	"reviewed":    `"2026-10-21T09:00:00Z"`,
+	"author":      `elio-brandt`, // site.yaml's Repo Profiles byline, whatever the Vertical (ADR-0019)
 }
 
 // templatePlaceholders fills the tokens the template's prose hints use.
@@ -106,11 +107,11 @@ func copyTemplate(t *testing.T, fillBody bool) []byte {
 }
 
 // templateTree holds the filled template as the apache/iggy Profile with
-// its Fact Pack beside it, and the house byline it names.
+// its Fact Pack beside it, and the Repo Profiles House Byline it names.
 func templateTree(md []byte) buildtest.Tree {
 	fp := buildtest.ValidFactPack()
 	return buildtest.NewTree().
-		WithAuthor(buildtest.Author{Slug: "mira-vance", Kind: "organization", Name: "Mira Vance", Body: "HastCode's house byline.\n"}).
+		WithAuthor(buildtest.Author{Slug: "elio-brandt", Kind: "organization", Name: "Elio Brandt", Body: "HastCode's house byline for Repo Profiles.\n"}).
 		With(repoProfileFile, md).
 		With(strings.TrimSuffix(repoProfileFile, ".md")+".json", fp.JSON())
 }
