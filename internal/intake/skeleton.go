@@ -48,13 +48,15 @@ func (p pick) frontmatter(fm string) (string, error) {
 		"title":     quote(p.lead.Title),
 		"published": published,
 	}
+	if !p.isBulletin() { // a Bulletin's template has no author: it is credited to the Publisher
+		values["author"] = p.byline
+	}
 	lines := []string{
 		fmt.Sprintf("# Skeleton from Lead %s (%s), picked %s.", p.lead.ID, p.lead.Source, p.now.Format(time.DateOnly)),
 		fmt.Sprintf("# Follow docs/editorial/%s-writing-guide.md and replace every", p.kind),
 	}
 	switch {
 	case p.isBrief():
-		values["author"] = p.byline
 		values["source_url"] = quote(p.lead.Link)
 		values["explainers"] = "[" + strings.Join(p.explainers, ", ") + "]"
 		lines = append(lines,
@@ -70,7 +72,6 @@ func (p pick) frontmatter(fm string) (string, error) {
 			"# moved to a Gap Day (ADR-0015). Keep draft: true while bulletins_enabled",
 			"# is off. verified: is the Author's alone (ADR-0007).")
 	default:
-		values["author"] = p.byline
 		values["vertical"] = p.vertical
 		values["reviewed"] = published
 		lines = append(lines,

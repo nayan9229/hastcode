@@ -141,11 +141,11 @@ func exampleWatchlist(t *testing.T, f *feedServer) string {
 // one make lead writes from.
 func siteBylines(t *testing.T) builder.Bylines {
 	t.Helper()
-	b, err := intake.LoadBylines(filepath.Join("..", "..", "site.yaml"))
+	cfg, err := builder.LoadConfig(filepath.Join("..", "..", "site.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return b
+	return cfg.Bylines
 }
 
 // newIntake is an Intake over watchlist with a temp state directory, the

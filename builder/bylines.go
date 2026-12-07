@@ -23,11 +23,25 @@ type Bylines struct {
 	RepoProfiles string `yaml:"repo_profiles"`
 }
 
-// Explainer is the byline of an Explainer of kind in vertical: the Repo
-// Profiles byline for a Repo Profile, else the Vertical's; "" when
-// site.yaml maps none.
-func (b Bylines) Explainer(kind content.Kind, vertical string) string {
-	if kind == content.RepoProfile {
+// The kinds of Piece that are not Explainers, as For takes them beside
+// the Explainer kinds (content.Kind).
+const (
+	BriefKind    = "brief"
+	BulletinKind = "bulletin"
+)
+
+// For is the one answer to which House Byline a Piece of kind in vertical
+// takes, for `make lead` and rule byline-area alike: the Briefs byline
+// for a Brief, the Repo Profiles byline for a Repo Profile, else the
+// Vertical's. It is "" for a Bulletin, credited to the Publisher, and
+// for an area site.yaml maps to none.
+func (b Bylines) For(kind, vertical string) string {
+	switch kind {
+	case BulletinKind:
+		return ""
+	case BriefKind:
+		return b.Briefs
+	case string(content.RepoProfile):
 		return b.RepoProfiles
 	}
 	return b.Verticals[vertical]

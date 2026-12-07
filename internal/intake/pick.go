@@ -67,9 +67,10 @@ type PickOptions struct {
 //
 // It refuses a Lead that is not open (so a Lead becomes at most one
 // Piece), an unknown kind, Vertical or beat, an area site.yaml gives no
-// byline, a slug that a Piece already uses, a Brief from a Lead older than BriefMaxAge, a Brief without
-// Explainers or naming one the content tree lacks, and a Bulletin from an
-// undated Lead, from one older than BulletinMaxAge, or with no beat.
+// byline, a slug that a Piece already uses, a Brief from a Lead older
+// than BriefMaxAge, a Brief without Explainers or naming one the content
+// tree lacks, and a Bulletin from an undated Lead, from one older than
+// BulletinMaxAge, or with no beat.
 // Nothing is written when it refuses.
 func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string, error) {
 	id = strings.ToLower(strings.TrimSpace(id))
@@ -135,20 +136,19 @@ type pick struct {
 }
 
 // byline is the House Byline p's skeleton is credited to (site.yaml
-// bylines, ADR-0019): none for a Bulletin, credited to the Publisher
-// (ADR-0015). It refuses an area site.yaml maps to no byline.
+// bylines, ADR-0019), the same answer rule byline-area checks: none for a
+// Bulletin, credited to the Publisher (ADR-0015). It refuses an area
+// site.yaml maps to no byline.
 func (in *Intake) byline(p pick) (string, error) {
-	if p.isBulletin() {
-		return "", nil
+	byline := in.Bylines.For(p.kind, p.vertical)
+	if byline != "" || p.isBulletin() {
+		return byline, nil
 	}
-	area, byline := "Briefs", in.Bylines.Briefs
-	if !p.isBrief() {
-		area, byline = "Vertical "+p.vertical, in.Bylines.Explainer(content.Kind(p.kind), p.vertical)
+	area := "Vertical " + p.vertical
+	if p.isBrief() {
+		area = "Briefs"
 	}
-	if byline == "" {
-		return "", fmt.Errorf("intake: site.yaml bylines names no House Byline for %s; add it (ADR-0019)", area)
-	}
-	return byline, nil
+	return "", fmt.Errorf("intake: site.yaml bylines names no House Byline for %s; add it (ADR-0019)", area)
 }
 
 // isBrief and isBulletin report whether p makes a Brief or a Bulletin

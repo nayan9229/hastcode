@@ -120,3 +120,60 @@ func TestBylineArea_MiraVancesProfileSaysItCoversPiecesBeforeTheSwitchOverDay(t 
 		t.Errorf("Mira Vance's profile = %q, want it to say %q", text, want)
 	}
 }
+
+// A Piece whose Vertical site.yaml maps to no byline cannot be fixed in
+// the Piece: the message names site.yaml's bylines.verticals, not an
+// empty `author:`.
+func TestBylineArea_APieceInAVerticalWithNoBylineNamesTheSiteYAMLFix(t *testing.T) {
+	cfg := bylinesConfig()
+	delete(cfg.Bylines.Verticals, "distributed-systems")
+	raft := buildtest.ValidExplainer()
+	raft.Published = "2026-12-08T09:00:00Z"
+
+	_, res := buildtest.Build(t, cfg, withRepoBylines(t, buildtest.ValidTree().WithExplainer(raft)))
+
+	buildtest.RequireErrorRule(t, res, raftFile, "byline-area", "add distributed-systems under bylines.verticals in site.yaml")
+	for _, p := range res.Errors {
+		if p.File == raftFile && strings.Contains(p.Message, "set `author: `") {
+			t.Errorf("error %q tells the Author to set an empty author", p.Message)
+		}
+	}
+}
+
+// Every key under site.yaml's bylines.verticals is a known Vertical, and
+// every known Vertical has a byline: a typo or a missing line fails the
+// build, naming the key or the Vertical.
+func TestBylineArea_AnUnknownVerticalKeyOrAVerticalWithNoBylineIsABuildError(t *testing.T) {
+	t.Run("unknown key", func(t *testing.T) {
+		cfg := bylinesConfig()
+		cfg.Bylines.Verticals["distributed-sytems"] = "idris-calloway"
+		_, res := buildtest.Build(t, cfg, withRepoBylines(t, buildtest.ValidTree()))
+		buildtest.RequireErrorRule(t, res, "", "byline-area", `bylines.verticals names "distributed-sytems", which is not a Vertical`)
+	})
+	t.Run("no byline", func(t *testing.T) {
+		cfg := bylinesConfig()
+		delete(cfg.Bylines.Verticals, "databases-storage")
+		_, res := buildtest.Build(t, cfg, withRepoBylines(t, buildtest.ValidTree()))
+		buildtest.RequireErrorRule(t, res, "", "byline-area", "Vertical databases-storage has no House Byline: add databases-storage under bylines.verticals in site.yaml")
+	})
+}
+
+// A bad slug named in several areas is one mistake, reported once.
+func TestBylineArea_ABadSlugNamedInSeveralAreasIsReportedOnce(t *testing.T) {
+	cfg := bylinesConfig()
+	cfg.Bylines.Verticals["distributed-systems"] = "ada"
+	cfg.Bylines.Briefs = "ada"
+	cfg.Bylines.RepoProfiles = "ada"
+
+	_, res := buildtest.Build(t, cfg, withRepoBylines(t, buildtest.ValidTree()))
+
+	n := 0
+	for _, p := range res.Errors {
+		if p.File == "" && p.Rule == "byline-area" && strings.Contains(p.Message, `"ada"`) {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("found %d byline-area errors for \"ada\", want 1:\n%s", n, res)
+	}
+}
