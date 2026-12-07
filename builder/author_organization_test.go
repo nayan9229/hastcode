@@ -7,11 +7,13 @@ import (
 )
 
 // organizationAuthor is the default fixture Author (same slug, so every
-// default Explainer names it) published under a team byline.
+// default Explainer names it) published under a team byline, which has no
+// profile links (rule house-byline).
 func organizationAuthor() buildtest.Author {
 	a := buildtest.DefaultAuthor()
 	a.Kind = "organization"
 	a.Name = "HastCode"
+	a.SameAs = nil
 	return a
 }
 
