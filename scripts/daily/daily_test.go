@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -208,7 +209,7 @@ echo "intake: stand-in run, no network"
 `, 0o755)
 	cmd := exec.Command("bash", append([]string{filepath.Join(root, "scripts", "daily.sh")}, args...)...)
 	cmd.Dir = root
-	cmd.Env = append(append(os.Environ(), "PATH="+stubs+string(os.PathListSeparator)+os.Getenv("PATH"),
+	cmd.Env = append(append(withoutGitVariables(os.Environ()), "PATH="+stubs+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"CLAUDE="+filepath.Join(stubs, "claude"), "STUB_LOG="+log,
 		"BRIEFS=", "EXPLAINERS=", "BACKLOG=", "PARALLEL=", "LOOKBACK=", "TOTAL="), env...)
 	out, err := cmd.CombinedOutput()
@@ -216,6 +217,16 @@ echo "intake: stand-in run, no network"
 		t.Fatalf("scripts/daily.sh %s: %v\n%s", strings.Join(args, " "), err, out)
 	}
 	return string(out), log
+}
+
+// withoutGitVariables is env without its GIT_* variables. Inside a Git hook
+// GIT_DIR and GIT_INDEX_FILE point at the real repository, so a scratch
+// repo's git would otherwise init over it (setting core.bare) and commit
+// onto the checked-out branch. Callers add back the identity they need.
+func withoutGitVariables(env []string) []string {
+	return slices.DeleteFunc(slices.Clone(env), func(kv string) bool {
+		return strings.HasPrefix(kv, "GIT_")
+	})
 }
 
 // prompt is the n-th Claude session's prompt ("" when there was none).
@@ -533,6 +544,12 @@ func TestDryRun_SaysWhichHeldExplainerItWouldMoveAndMovesNothing(t *testing.T) {
 // nothing picked today, so the move is the run's whole commit.
 func TestRun_CommitsTheMovedHeldExplainerEvenWhenNothingIsPicked(t *testing.T) {
 	release := releaseCommand(t)
+	// A Git hook (lefthook's pre-push make test) runs this with GIT_DIR and
+	// GIT_INDEX_FILE set to the real repository; the scratch repo's git must
+	// never follow them there.
+	hookRepo := t.TempDir()
+	t.Setenv("GIT_DIR", filepath.Join(hookRepo, ".git"))
+	t.Setenv("GIT_INDEX_FILE", filepath.Join(hookRepo, ".git", "index"))
 	root := scratchRoot(t)
 	site, err := os.ReadFile(filepath.Join("..", "..", "site.yaml"))
 	if err != nil {
@@ -553,6 +570,7 @@ func TestRun_CommitsTheMovedHeldExplainerEvenWhenNothingIsPicked(t *testing.T) {
 		t.Helper()
 		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com"}, args...)...)
 		cmd.Dir = root
+		cmd.Env = withoutGitVariables(os.Environ())
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
@@ -579,5 +597,8 @@ func TestRun_CommitsTheMovedHeldExplainerEvenWhenNothingIsPicked(t *testing.T) {
 	got, _ := os.ReadFile(filepath.Join(root, "content", "explainers", "databases-storage", "c.md"))
 	if !strings.Contains(string(got), `published: "`+gap+`T10:00:00+05:30"`) || !strings.Contains(string(got), "draft: true") {
 		t.Errorf("the held Explainer wants published on %s at its own clock time, still a draft:\n%s", gap, got)
+	}
+	if _, err := os.Stat(filepath.Join(hookRepo, ".git")); !os.IsNotExist(err) {
+		t.Errorf("the scratch repo's git wrote to the hook's GIT_DIR %s (stat: %v)", hookRepo, err)
 	}
 }
