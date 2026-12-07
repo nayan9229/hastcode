@@ -21,6 +21,8 @@ type Bylines struct {
 	Briefs string `yaml:"briefs"`
 	// RepoProfiles is every Repo Profile's byline, whatever its Vertical.
 	RepoProfiles string `yaml:"repo_profiles"`
+	// Comparisons is every Comparison's byline, whatever its Vertical.
+	Comparisons string `yaml:"comparisons"`
 }
 
 // The kinds of Piece that are not Explainers, as For takes them beside
@@ -32,8 +34,8 @@ const (
 
 // For is the one answer to which House Byline a Piece of kind in vertical
 // takes, for `make lead` and rule byline-area alike: the Briefs byline
-// for a Brief, the Repo Profiles byline for a Repo Profile, else the
-// Vertical's. It is "" for a Bulletin, credited to the Publisher, and
+// for a Brief, the Repo Profiles byline for a Repo Profile, the
+// Comparisons byline for a Comparison, else the Vertical's. It is "" for a Bulletin, credited to the Publisher, and
 // for an area site.yaml maps to none.
 func (b Bylines) For(kind, vertical string) string {
 	switch kind {
@@ -43,6 +45,8 @@ func (b Bylines) For(kind, vertical string) string {
 		return b.Briefs
 	case string(content.RepoProfile):
 		return b.RepoProfiles
+	case string(content.Comparison):
+		return b.Comparisons
 	}
 	return b.Verticals[vertical]
 }

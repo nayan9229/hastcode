@@ -36,7 +36,7 @@ func TestBylines_SiteYAMLCreditsEveryVerticalAndBriefsTheirByline(t *testing.T) 
 		t.Fatalf("site.yaml has %d Verticals, this test knows %d", len(cfg.Verticals), len(want))
 	}
 	for _, v := range cfg.Verticals {
-		for _, kind := range []content.Kind{content.CaseStudy, content.Concept, content.Comparison} {
+		for _, kind := range []content.Kind{content.CaseStudy, content.Concept} {
 			if got := cfg.Bylines.For(string(kind), v.Slug); got != want[v.Slug] {
 				t.Errorf("a %s in %s is credited to %q, want %q", kind, v.Slug, got, want[v.Slug])
 			}
@@ -63,6 +63,17 @@ func TestBylines_ARepoProfileTakesTheRepoProfilesBylineWhateverItsVertical(t *te
 	for _, v := range cfg.Verticals {
 		if got := cfg.Bylines.For(string(content.RepoProfile), v.Slug); got != "elio-brandt" {
 			t.Errorf("a Repo Profile in %s is credited to %q, want the Repo Profiles byline elio-brandt", v.Slug, got)
+		}
+	}
+}
+
+// Mira Vance covers every Comparison, whatever its Vertical (ADR-0019,
+// amended 2026-12-07), the way Elio Brandt covers every Repo Profile.
+func TestBylines_AComparisonTakesTheComparisonsBylineWhateverItsVertical(t *testing.T) {
+	cfg := siteConfig(t)
+	for _, v := range cfg.Verticals {
+		if got := cfg.Bylines.For(string(content.Comparison), v.Slug); got != "mira-vance" {
+			t.Errorf("a Comparison in %s is credited to %q, want the Comparisons byline mira-vance", v.Slug, got)
 		}
 	}
 }

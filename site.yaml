@@ -57,14 +57,16 @@ owner_same_as: []
 # House Bylines (ADR-0019): the Author file (content/authors/<slug>.md) a
 # new Piece is credited to, by area. make lead writes it into a skeleton's
 # author. Each Vertical's Explainers take its byline; every Brief takes
-# briefs; every Repo Profile takes repo_profiles, whatever its Vertical.
+# briefs; every Repo Profile takes repo_profiles and every Comparison takes
+# comparisons, whatever its Vertical.
 # Bulletins are credited to HastCode, the Publisher (ADR-0015). Adding a
 # Vertical adds its line under verticals.
 bylines:
   # The switch-over day (YYYY-MM-DD): every Explainer and Brief whose
   # Publication Day is on or after it must carry its area's byline below,
   # or the build fails (byline-area). Pieces published before it keep
-  # mira-vance, and Mira Vance's profile says so with this date. Every
+  # mira-vance, which from this day covers Comparisons; Mira Vance's
+  # profile says so with this date. Every
   # slug below must be an organization-kind Author file.
   switch_over_day: 2026-12-08
   verticals:
@@ -76,6 +78,7 @@ bylines:
     languages-runtimes: lennart-ise
   briefs: selin-ardent
   repo_profiles: elio-brandt
+  comparisons: mira-vance
 # Images (hero variants and crops, Author photos, the OG badge).
 # store is the one switch for every build, local and CI (ADR-0004 as
 # amended 2026-10-25). local writes them under /assets/ in the output and

@@ -31,7 +31,7 @@ func TestPick_AnExplainerSkeletonCarriesItsVerticalsByline(t *testing.T) {
 		{"ai-ml-systems", "priya-castellan"},
 		{"languages-runtimes", "lennart-ise"},
 	} {
-		kind := []string{"concept", "case-study", "comparison"}[i%3]
+		kind := []string{"concept", "case-study"}[i%2]
 		t.Run(c.vertical+"/"+kind, func(t *testing.T) {
 			in := newPickIntake(t)
 			withSiteVerticals(t, in)
@@ -40,6 +40,23 @@ func TestPick_AnExplainerSkeletonCarriesItsVerticalsByline(t *testing.T) {
 
 			if got := s.Frontmatter["author"]; got != c.byline {
 				t.Errorf("a %s in %s has author %#v, want its Vertical's byline %q", kind, c.vertical, got, c.byline)
+			}
+		})
+	}
+}
+
+// Mira Vance covers every Comparison, whatever its Vertical (ADR-0019,
+// amended 2026-12-07).
+func TestPick_AComparisonSkeletonCarriesTheComparisonsByline(t *testing.T) {
+	for _, vertical := range []string{"apis-networking", "languages-runtimes"} {
+		t.Run(vertical, func(t *testing.T) {
+			in := newPickIntake(t)
+			withSiteVerticals(t, in)
+
+			s := readSkeleton(t, in, mustPick(t, in, regionOutage, intake.PickOptions{Kind: "comparison", Vertical: vertical}))
+
+			if got := s.Frontmatter["author"]; got != "mira-vance" {
+				t.Errorf("a comparison in %s has author %#v, want the Comparisons byline mira-vance", vertical, got)
 			}
 		})
 	}

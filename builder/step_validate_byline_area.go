@@ -38,7 +38,7 @@ func validateBylineAreas(s *site) error {
 // several areas is one mistake, reported once.
 func (s *site) checkMappedBylines() {
 	b := s.cfg.Bylines
-	slugs := append(slices.Collect(maps.Values(b.Verticals)), b.Briefs, b.RepoProfiles)
+	slugs := append(slices.Collect(maps.Values(b.Verticals)), b.Briefs, b.RepoProfiles, b.Comparisons)
 	slices.Sort(slugs)
 	for _, slug := range slices.Compact(slugs) {
 		if a := s.authors[slug]; slug != "" && (a == nil || !a.IsOrganization()) {
