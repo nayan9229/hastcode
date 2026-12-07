@@ -79,6 +79,8 @@ type Config struct {
 	// BulletinsEnabled, a blank name fails a Production build (rule
 	// owner-name).
 	OwnerName string `yaml:"owner_name"`
+	// Bylines is the area → House Byline mapping (ADR-0019).
+	Bylines Bylines `yaml:"bylines"`
 	// Mode is set by the caller (CLI flag), not the config file.
 	Mode Mode `yaml:"-"`
 	// Now is the build's clock for date rules (Review age, news windows).

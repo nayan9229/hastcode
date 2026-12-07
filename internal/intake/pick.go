@@ -53,7 +53,8 @@ type PickOptions struct {
 //
 // The skeleton is the kind's template (Templates/<kind>-template.md) with
 // the Lead filled in and nothing written for the Author: the title from
-// the Lead, the kind, the Vertical, a provisional `published` (and, for an
+// the Lead, the kind, the Vertical, the area's House Byline in `author`
+// (Bylines; a Bulletin has none), a provisional `published` (and, for an
 // Explainer, `reviewed`) at the pick time in India time (content.India,
 // +05:30, so a pick just after midnight in India carries the India day),
 // the Lead's link in Sources (a
@@ -65,8 +66,8 @@ type PickOptions struct {
 // It is `draft: true` and never sets `verified` or `hero`.
 //
 // It refuses a Lead that is not open (so a Lead becomes at most one
-// Piece), an unknown kind, Vertical or beat, a slug that a Piece already
-// uses, a Brief from a Lead older than BriefMaxAge, a Brief without
+// Piece), an unknown kind, Vertical or beat, an area site.yaml gives no
+// byline, a slug that a Piece already uses, a Brief from a Lead older than BriefMaxAge, a Brief without
 // Explainers or naming one the content tree lacks, and a Bulletin from an
 // undated Lead, from one older than BulletinMaxAge, or with no beat.
 // Nothing is written when it refuses.
@@ -92,6 +93,9 @@ func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string
 	now := in.now().In(content.India).Truncate(time.Second)
 	p, err := in.planPick(lead, opts, now)
 	if err != nil {
+		return "", err
+	}
+	if p.byline, err = in.byline(p); err != nil {
 		return "", err
 	}
 	tmpl, err := os.ReadFile(filepath.Join(in.templates(), p.kind+"-template.md"))
@@ -126,7 +130,25 @@ type pick struct {
 	slug       string
 	path       string // content-relative, slash-separated
 	explainers []string
+	byline     string // the area's House Byline; empty for a Bulletin
 	now        time.Time
+}
+
+// byline is the House Byline p's skeleton is credited to (site.yaml
+// bylines, ADR-0019): none for a Bulletin, credited to the Publisher
+// (ADR-0015). It refuses an area site.yaml maps to no byline.
+func (in *Intake) byline(p pick) (string, error) {
+	if p.isBulletin() {
+		return "", nil
+	}
+	area, byline := "Briefs", in.Bylines.Briefs
+	if !p.isBrief() {
+		area, byline = "Vertical "+p.vertical, in.Bylines.Explainer(content.Kind(p.kind), p.vertical)
+	}
+	if byline == "" {
+		return "", fmt.Errorf("intake: site.yaml bylines names no House Byline for %s; add it (ADR-0019)", area)
+	}
+	return byline, nil
 }
 
 // isBrief and isBulletin report whether p makes a Brief or a Bulletin

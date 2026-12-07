@@ -12,7 +12,7 @@ who_for: "TODO(author): who should adopt it, in one line"
 tags: ["TODO(author): two to four lower-case tags"]
 published: "TODO(author): RFC 3339 with offset, e.g. 2026-10-23T09:00:00Z"
 reviewed: "TODO(author): the same as published"
-author: mira-vance
+author: "TODO(author): the Repo Profiles House Byline slug, from site.yaml bylines, whatever the Vertical"
 # Optional: a sourced hero beside this file replaces the generated card.
 # hero: owner-name.png
 # hero_alt: "What the image shows"

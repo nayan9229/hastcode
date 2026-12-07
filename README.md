@@ -1345,7 +1345,8 @@ skeleton is the kind's template (`docs/editorial/<kind>-template.md`,
 the Lead, `kind` and `vertical` (the Source's, or `KIND=`/`VERTICAL=`), a
 `published` (and `reviewed` for an Explainer) at the pick time in India
 time (`+05:30`, `content.India`; spec "India day", 2026-11-24), which
-`make daily` may move to a Gap Day and `make release` keeps, `author: mira-vance`,
+`make daily` may move to a Gap Day and `make release` keeps, `author`
+set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; none for a Bulletin),
 `draft: true`, no `verified` and no `hero` (the build draws the title card),
 every template heading in order, the template's `TODO(author)` hints left
 for the Author, and the Lead's link as the one line in `## Sources`. An

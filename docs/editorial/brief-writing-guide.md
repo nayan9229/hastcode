@@ -48,7 +48,7 @@ These are the template's H2s, in order, and exactly what `make lead KIND=brief` 
 ## Why it matters
 ```
 
-Frontmatter: `title`, `description`, `tags`, `published`, `author: mira-vance`, `source_url`, `explainers`, `draft: true`; `hero`, `hero_alt`, `related` and `sources` optional and commented out. No `kind`, `vertical` or `reviewed` (a Brief rejects them), and no `verified`.
+Frontmatter: `title`, `description`, `tags`, `published`, `author` (the area's House Byline from `site.yaml` `bylines`, which `make lead` writes), `source_url`, `explainers`, `draft: true`; `hero`, `hero_alt`, `related` and `sources` optional and commented out. No `kind`, `vertical` or `reviewed` (a Brief rejects them), and no `verified`.
 
 ## Section by section
 

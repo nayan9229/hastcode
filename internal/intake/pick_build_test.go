@@ -32,9 +32,7 @@ func pickedTree(t *testing.T) (buildtest.Tree, []string) {
 		{walLead, intake.PickOptions{Kind: "brief", Explainers: []string{linked.Slug}}},
 		{advisoryLead, intake.PickOptions{}}, // bulletin
 	}
-	tree := buildtest.NewTree().
-		WithAuthor(buildtest.Author{Slug: "mira-vance", Kind: "organization", Name: "Mira Vance", Body: "HastCode's house byline.\n"}).
-		WithExplainer(linked)
+	tree := buildtest.NewTree().WithExplainer(linked)
 	var paths []string
 	for _, p := range picks {
 		s := readSkeleton(t, in, mustPick(t, in, p.title, p.opts))
@@ -44,8 +42,23 @@ func pickedTree(t *testing.T) (buildtest.Tree, []string) {
 		}
 		tree.With(s.Path, data)
 		paths = append(paths, s.Path)
+		if byline, ok := s.Frontmatter["author"].(string); ok {
+			withRepoAuthor(t, tree, byline)
+		}
 	}
 	return tree, paths
+}
+
+// withRepoAuthor adds the repository's Author file for slug
+// (content/authors/<slug>.md) to tree: the House Byline profile a
+// skeleton's author names.
+func withRepoAuthor(t *testing.T, tree buildtest.Tree, slug string) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(buildtest.RepoRoot(), "content", "authors", slug+".md"))
+	if err != nil {
+		t.Fatalf("skeleton author %q: %v", slug, err)
+	}
+	tree.With("authors/"+slug+".md", data)
 }
 
 func TestPick_SkeletonOfEveryKindBuildsInPreviewWithOnlyTheTODOWarning(t *testing.T) {

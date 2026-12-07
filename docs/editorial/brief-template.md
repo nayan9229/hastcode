@@ -10,7 +10,7 @@ title: "TODO(author): {company}'s {event}: the architectural lesson, in a few wo
 description: "TODO(author): one sentence, 150 characters at most: what happened and the lesson."
 tags: ["TODO(author): two to four lower-case tags"]
 published: "TODO(author): RFC 3339 with offset, at most 3 days after the Lead, e.g. 2026-10-26T18:00:00Z"
-author: mira-vance
+author: "TODO(author): the Briefs House Byline slug, from site.yaml bylines (make lead writes it)"
 source_url: "TODO(author): the Lead's link, the first-party page the Brief is about"
 explainers: ["TODO(author): the slug of every Explainer the body links, and no other"]
 # Optional: an image HastCode may use, beside this file, replaces the

@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/intake"
 )
 
@@ -136,8 +137,19 @@ func exampleWatchlist(t *testing.T, f *feedServer) string {
 	return writeWatchlist(t, f, string(data))
 }
 
+// siteBylines is the repository's site.yaml House Byline mapping, the
+// one make lead writes from.
+func siteBylines(t *testing.T) builder.Bylines {
+	t.Helper()
+	b, err := intake.LoadBylines(filepath.Join("..", "..", "site.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
 // newIntake is an Intake over watchlist with a temp state directory, the
-// fixed clock and the test Verticals. Its repository Sources go to a fake
+// fixed clock, the test Verticals and the site's House Bylines. Its repository Sources go to a fake
 // GitHub where every repository has no releases, with a test token
 // (newIntakeWithGitHub gives a test the fake).
 func newIntake(t *testing.T, watchlist string) *intake.Intake {
@@ -145,6 +157,7 @@ func newIntake(t *testing.T, watchlist string) *intake.Intake {
 	return &intake.Intake{
 		Watchlist: watchlist,
 		Verticals: testVerticals,
+		Bylines:   siteBylines(t),
 		StateDir:  filepath.Join(t.TempDir(), ".intake"),
 		Now:       func() time.Time { return testNow },
 		GitHubURL: newFakeGitHub(t).srv.URL,

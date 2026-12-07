@@ -46,7 +46,7 @@ These are the template's H2s, in order, and exactly what `make lead` writes for 
 ## Sources
 ```
 
-Frontmatter: `title`, `description`, `kind: concept`, `vertical`, `tags`, `published`, `reviewed`, `author: mira-vance`, `draft: true`; `hero`, `hero_alt`, `related` and `sources` optional and commented out. No `verified`.
+Frontmatter: `title`, `description`, `kind: concept`, `vertical`, `tags`, `published`, `reviewed`, `author` (the area's House Byline from `site.yaml` `bylines`, which `make lead` writes), `draft: true`; `hero`, `hero_alt`, `related` and `sources` optional and commented out. No `verified`.
 
 ## Section by section
 

@@ -12,7 +12,7 @@ vertical: "TODO(author): the one Vertical slug it fits, e.g. apis-networking"
 tags: ["TODO(author): two to five lower-case tags"]
 published: "TODO(author): RFC 3339 with offset, e.g. 2026-10-23T09:00:00Z"
 reviewed: "TODO(author): the same as published"
-author: mira-vance
+author: "TODO(author): the Vertical's House Byline slug, from site.yaml bylines (make lead writes it)"
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: option-a-vs-option-b.png
