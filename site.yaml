@@ -61,6 +61,12 @@ owner_same_as: []
 # Bulletins are credited to HastCode, the Publisher (ADR-0015). Adding a
 # Vertical adds its line under verticals.
 bylines:
+  # The switch-over day (YYYY-MM-DD): every Explainer and Brief whose
+  # Publication Day is on or after it must carry its area's byline below,
+  # or the build fails (byline-area). Pieces published before it keep
+  # mira-vance, and Mira Vance's profile says so with this date. Every
+  # slug below must be an organization-kind Author file.
+  switch_over_day: 2026-12-08
   verticals:
     distributed-systems: idris-calloway
     databases-storage: noor-halvorsen

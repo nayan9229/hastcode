@@ -1,0 +1,10 @@
+package views
+
+import "time"
+
+// SwitchOverLine is the line the builder adds to the former House Byline's
+// profile (ADR-0019): it covers the Pieces published before the
+// switch-over day, after which each area has its own byline.
+templ SwitchOverLine(name string, day time.Time) {
+	<p>{ name } is the byline of Pieces published before { humanDate(day) }. From that day, each area has its own house byline.</p>
+}
