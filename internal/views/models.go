@@ -138,7 +138,9 @@ type ExplainerPage struct {
 	Author    Link
 	Published time.Time
 	Reviewed  time.Time
-	Hero      Hero
+	// Verifier is who checked the Piece; nil shows no line (VerifiedBy).
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered intro and TL;DR, before the first ad slot;
 	// BodyHTML is the rest of the Markdown body (both trusted: built from
 	// content).
@@ -253,7 +255,9 @@ type BriefPage struct {
 	// Author is the byline: the Author's name and Author page.
 	Author    Link
 	Published time.Time
-	Hero      Hero
+	// Verifier: see ExplainerPage.Verifier.
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered body through "What happened", before the
 	// first ad slot; BodyHTML is the rest (both trusted: built from content).
 	LeadHTML string
@@ -274,7 +278,9 @@ type BulletinPage struct {
 	// byline: HastCode, linking the About page.
 	Credit    Link
 	Published time.Time
-	Hero      Hero
+	// Verifier: see ExplainerPage.Verifier.
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered body through "What changed", before the
 	// first ad slot; BodyHTML is the rest (both trusted: built from content).
 	LeadHTML string

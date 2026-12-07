@@ -54,6 +54,24 @@ warning and About leaves the section out; nothing is blocked. Before you
 turn Bulletins on it must be filled in: with Bulletins on, `make build`
 stops on a blank name.
 
+The same name also signs every Piece you verified. With `owner_name`
+filled in, each Piece that has a `verified:` date shows "Verified by
+First Last on <that date>" under its dates, linking the About section,
+and tells search engines you are the person who checked it. Pieces with
+no `verified:` date show no such line. To let search engines match that
+name to you, list your public profile pages under it in `site.yaml`,
+one full `https://` address per line, replacing `owner_same_as: []`:
+
+```yaml
+owner_same_as:
+  - https://github.com/your-name
+  - https://www.linkedin.com/in/your-name/
+```
+
+Leave it as `owner_same_as: []` if you would rather not link any. An
+address that does not start with `https://` stops `make build` with
+`owner-links`. Commit and push it with the name.
+
 Getting found by search engines (one time, by hand, about 40 minutes):
 follow "Runbook: get indexed, in order" in
 `docs/research/indexing-submission-channels.md`. In short: let
@@ -342,6 +360,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | `ai-note` | A piece or page says AI made it ("drafted with AI", "written with the help of AI", "this piece is AI-generated") | Delete that line or those words. No AI note is ever published. Writing about AI as a topic is fine |
 | `review-overdue` | An Explainer's `reviewed:` date is old | Re-read it, update `reviewed:` |
 | `owner-name` | `owner_name` in `site.yaml` is blank while Bulletins are on (with Bulletins off it is only a warning) | Type the AdSense account holder's name into `owner_name` (section 3) |
+| `owner-links` | An `owner_same_as` line in `site.yaml` is not a full `https://` address | Write it as `https://...`, or delete the line (section 3) |
 
 **Only want the errors?** Every build also prints hundreds of writing
 warnings (below), and the errors come first, so they scroll off the top.

@@ -39,6 +39,9 @@ type Article struct {
 	MainEntityOfPage WebPageRef   `json:"mainEntityOfPage"`
 	ArticleSection   string       `json:"articleSection,omitempty"`
 	Keywords         []string     `json:"keywords,omitempty"`
+	// ReviewedBy is the Person who checked every claim (ADR-0019); nil
+	// when no verifier is named.
+	ReviewedBy *Author `json:"reviewedBy,omitempty"`
 }
 
 // WebPageRef points at the page an article is the main entity of.

@@ -49,6 +49,7 @@ func briefPage(s *site, b *content.Brief, lead, body string) views.BriefPage {
 		Published:   b.Published,
 		Modified:    b.Published, // a Brief is never revised in place
 		Author:      s.author(author),
+		Verified:    b.Verified,
 		Keywords:    b.Tags,
 		Breadcrumbs: []views.Link{
 			{Name: "Home", URL: homeURL},
@@ -63,6 +64,7 @@ func briefPage(s *site, b *content.Brief, lead, body string) views.BriefPage {
 		Description: b.Description,
 		Author:      views.Link{Name: author.Name, URL: authorURL(author.Slug)},
 		Published:   b.Published,
+		Verifier:    s.verifier(b.Verified),
 		Hero:        hero,
 		LeadHTML:    lead,
 		BodyHTML:    body,

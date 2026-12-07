@@ -18,6 +18,7 @@ templ ExplainerArticle(e ExplainerPage) {
 				}
 				@Byline(e.Author)
 				@PieceDates(e.Published, e.Reviewed)
+				@VerifiedBy(e.Verifier)
 			</header>
 			@HeroPicture(e.Hero)
 			<div class="e-content">
