@@ -116,7 +116,10 @@ type Chrome struct {
 	// the section is live (switch on, at least one live Bulletin).
 	Bulletins Link
 	Search    Link
-	// Pages are the transparency pages (About, Contact, Editorial Policy).
+	// Newsletter is the menu link to /newsletter/.
+	Newsletter Link
+	// Pages are the footer's page links: the transparency pages (About,
+	// Contact, Editorial Policy, Privacy) and the newsletter page.
 	Pages []Link
 	// Agents are the Agent Surface files (llms.txt, sitemap.md) in the
 	// footer's "For agents" row, which also lists Feeds.
@@ -135,7 +138,9 @@ type ExplainerPage struct {
 	Author    Link
 	Published time.Time
 	Reviewed  time.Time
-	Hero      Hero
+	// Verifier is who checked the Piece; nil shows no line (VerifiedBy).
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered intro and TL;DR, before the first ad slot;
 	// BodyHTML is the rest of the Markdown body (both trusted: built from
 	// content).
@@ -250,7 +255,9 @@ type BriefPage struct {
 	// Author is the byline: the Author's name and Author page.
 	Author    Link
 	Published time.Time
-	Hero      Hero
+	// Verifier: see ExplainerPage.Verifier.
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered body through "What happened", before the
 	// first ad slot; BodyHTML is the rest (both trusted: built from content).
 	LeadHTML string
@@ -271,7 +278,9 @@ type BulletinPage struct {
 	// byline: HastCode, linking the About page.
 	Credit    Link
 	Published time.Time
-	Hero      Hero
+	// Verifier: see ExplainerPage.Verifier.
+	Verifier *Verifier
+	Hero     Hero
 	// LeadHTML is the rendered body through "What changed", before the
 	// first ad slot; BodyHTML is the rest (both trusted: built from content).
 	LeadHTML string

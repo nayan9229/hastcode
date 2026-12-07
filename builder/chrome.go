@@ -71,13 +71,15 @@ func (s *site) sortedVerticals() []Vertical {
 
 func (s *site) chrome() views.Chrome {
 	c := views.Chrome{
-		Briefs: views.Link{Name: "Briefs", URL: briefsIndexURL},
-		Search: views.Link{Name: "Search", URL: searchURL},
+		Briefs:     views.Link{Name: "Briefs", URL: briefsIndexURL},
+		Search:     views.Link{Name: "Search", URL: searchURL},
+		Newsletter: views.Link{Name: "Newsletter", URL: newsletterURL},
 		Pages: []views.Link{
 			{Name: "About", URL: aboutURL},
 			{Name: "Contact", URL: contactURL},
 			{Name: "Editorial Policy", URL: editorialPolicyURL},
 			{Name: "Privacy", URL: privacyURL},
+			{Name: "Newsletter", URL: newsletterURL},
 		},
 		Agents: []views.Link{
 			{Name: "llms.txt", URL: llmsTxtURL},

@@ -79,6 +79,10 @@ type Config struct {
 	// BulletinsEnabled, a blank name fails a Production build (rule
 	// owner-name).
 	OwnerName string `yaml:"owner_name"`
+	// OwnerSameAs are the owner's public profiles (absolute https URLs,
+	// rule owner-links): the sameAs of every verified Piece's reviewedBy
+	// Person (ADR-0019). Only the Author supplies them.
+	OwnerSameAs []string `yaml:"owner_same_as"`
 	// Bylines is the area → House Byline mapping (ADR-0019).
 	Bylines Bylines `yaml:"bylines"`
 	// Mode is set by the caller (CLI flag), not the config file.

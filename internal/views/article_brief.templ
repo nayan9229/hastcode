@@ -16,6 +16,7 @@ templ BriefArticle(b BriefPage) {
 				<p class="dates">
 					Published <time class="dt-published" datetime={ b.Published.Format(time.RFC3339) }>{ humanDate(b.Published) }</time>
 				</p>
+				@VerifiedBy(b.Verifier)
 			</header>
 			@HeroPicture(b.Hero)
 			<div class="e-content">

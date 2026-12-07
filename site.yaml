@@ -44,6 +44,16 @@ bulletins_enabled: false
 # every build warns (owner-name) and About leaves the section out; with
 # bulletins_enabled true, a blank name fails a Production build.
 owner_name: ""
+# The verifier (ADR-0019): with owner_name filled in, every Piece with a
+# verified: date shows "Verified by <owner_name> on <that date>", and its
+# structured data names that person as reviewedBy. owner_same_as are their
+# public profile pages (GitHub, LinkedIn, a personal site), one full
+# https:// address per line, e.g.
+#   owner_same_as:
+#     - https://github.com/your-name
+# search engines use them to tell who the person is. Any other form fails
+# the build (owner-links). Only the Author fills them in; empty is fine.
+owner_same_as: []
 # House Bylines (ADR-0019): the Author file (content/authors/<slug>.md) a
 # new Piece is credited to, by area. make lead writes it into a skeleton's
 # author. Each Vertical's Explainers take its byline; every Brief takes

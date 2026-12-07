@@ -42,6 +42,9 @@ type articleHead struct {
 	Keywords []string // tags
 	// Breadcrumbs is the trail from Home to this page (site-relative).
 	Breadcrumbs []views.Link
+	// Verified is the Piece's `verified` day (zero when unset): with
+	// owner_name set, the article gains reviewedBy (s.reviewedBy).
+	Verified time.Time
 }
 
 // articlePage returns an article's views.Page: s.page plus hero preload,
@@ -72,6 +75,7 @@ func (s *site) articlePage(a articleHead) views.Page {
 			DatePublished:    a.Published.Format(time.RFC3339),
 			DateModified:     a.Modified.Format(time.RFC3339),
 			Author:           a.Author,
+			ReviewedBy:       s.reviewedBy(a.Verified),
 			Publisher:        s.organization(),
 			MainEntityOfPage: schema.Page(p.Canonical),
 			ArticleSection:   a.Section,

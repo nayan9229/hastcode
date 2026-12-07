@@ -39,3 +39,12 @@ type StaticPageView struct {
 	// BodyHTML is the page's rendered Markdown (trusted: built from content).
 	BodyHTML string
 }
+
+// NewsletterPageView is the view model for /newsletter/.
+type NewsletterPageView struct {
+	Page       Page
+	Newsletter Newsletter
+	// Sample is the most recent roundup Brief, linked as a recent issue;
+	// zero (no sample) until one is published.
+	Sample Link
+}

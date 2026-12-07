@@ -70,9 +70,10 @@ func TestStaticPages_MissingTitleIsABuildError(t *testing.T) {
 }
 
 // A static page lives at /<slug>/, so its slug must not take a path the
-// site already uses (a Vertical hub, authors, briefs, bulletins, search…).
+// site already uses (a Vertical hub, authors, briefs, bulletins, search,
+// newsletter…).
 func TestStaticPages_SlugThatTakesAnotherPagesPathIsABuildError(t *testing.T) {
-	for _, slug := range []string{"databases-storage", "authors", "briefs", "bulletins", "search"} {
+	for _, slug := range []string{"databases-storage", "authors", "briefs", "bulletins", "search", "newsletter"} {
 		p := buildtest.TransparencyPages()[0]
 		p.Slug = slug
 
