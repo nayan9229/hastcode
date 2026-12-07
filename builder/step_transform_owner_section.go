@@ -1,10 +1,6 @@
 package builder
 
-import (
-	"strings"
-
-	"hastcode.com/site/internal/views"
-)
+import "hastcode.com/site/internal/views"
 
 // The About page's "Who writes HastCode" section (ADR-0015, ADR-0019,
 // spec "About"), rendered by views.OwnerSection and inserted after About's
@@ -37,15 +33,11 @@ func insertOwnerSection(s *site) error {
 // aboutOwner is the Author as About names them, or nil while owner_name
 // is blank.
 func (s *site) aboutOwner() *views.Owner {
-	name := strings.TrimSpace(s.cfg.OwnerName)
+	name := s.ownerName()
 	if name == "" {
 		return nil
 	}
-	owner := &views.Owner{Name: name}
-	for _, u := range s.cfg.OwnerSameAs {
-		owner.Profiles = append(owner.Profiles, views.Link{Name: profileLabel(u), URL: u})
-	}
-	return owner
+	return &views.Owner{Name: name, Profiles: profileLinks(s.cfg.OwnerSameAs)}
 }
 
 // houseBylines are the House Bylines with a profile page, in slug order,

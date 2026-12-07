@@ -47,4 +47,6 @@ type NewsletterPageView struct {
 	// Sample is the most recent roundup Brief, linked as a recent issue;
 	// zero (no sample) until one is published.
 	Sample Link
+	// ContactURL is the Contact page the sponsor line points to.
+	ContactURL string
 }

@@ -68,17 +68,13 @@ func authorPage(s *site, a *content.Author, bio string) views.AuthorPage {
 	}
 	page.StructuredData = []any{entity, s.breadcrumbs(page.Breadcrumbs)}
 
-	profiles := make([]views.Link, len(a.SameAs))
-	for i, u := range a.SameAs {
-		profiles[i] = views.Link{Name: profileLabel(u), URL: u}
-	}
 	return views.AuthorPage{
 		Page:     page,
 		Name:     a.Name,
 		Photo:    photo,
 		PhotoAlt: cmp.Or(a.PhotoAlt, a.Name),
 		BioHTML:  bio,
-		Profiles: profiles,
+		Profiles: profileLinks(a.SameAs),
 		Latest:   s.authorPieces(a.Slug),
 	}
 }
@@ -102,6 +98,16 @@ func (s *site) authorPieces(slug string) []views.AuthorPiece {
 	}
 	slices.SortStableFunc(pieces, func(a, b views.AuthorPiece) int { return b.Published.Compare(a.Published) })
 	return pieces[:min(len(pieces), authorLatestPieces)]
+}
+
+// profileLinks link each profile URL (an Author's same_as, site.yaml's
+// owner_same_as) under its profileLabel.
+func profileLinks(urls []string) []views.Link {
+	links := make([]views.Link, len(urls))
+	for i, u := range urls {
+		links[i] = views.Link{Name: profileLabel(u), URL: u}
+	}
+	return links
 }
 
 // profileLabel is a profile URL's host without "www." (github.com,

@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"strings"
 	"time"
 
 	"hastcode.com/site/internal/schema"
@@ -17,16 +16,17 @@ import (
 // verifier is who checked a Piece verified on the given day, linking
 // About's owner section, or nil when nobody is to be named.
 func (s *site) verifier(verified time.Time) *views.Verifier {
-	owner := strings.TrimSpace(s.cfg.OwnerName)
+	owner := s.ownerName()
 	if owner == "" || verified.IsZero() {
 		return nil
 	}
 	return &views.Verifier{Name: owner, URL: ownerSectionURL, On: verified}
 }
 
-// reviewedBy is the same verifier as the article's reviewedBy: a Person
-// with the owner's public profiles (owner_same_as) as sameAs, or nil. The
-// article's author stays its House Byline or the Publisher.
+// reviewedBy is the Piece's verifier for its structured data (the
+// article's schema.org reviewedBy): a Person with the owner's public
+// profiles (owner_same_as) as sameAs, or nil when verifier names nobody.
+// The article's author stays its House Byline or the Publisher.
 func (s *site) reviewedBy(verified time.Time) *schema.Author {
 	v := s.verifier(verified)
 	if v == nil {
