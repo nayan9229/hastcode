@@ -326,7 +326,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_write_unlist_later_listing_pages.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
-| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who is behind HastCode"; blank warns with `owner-name` and leaves the section out, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions). |
+| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who is behind HastCode"; blank warns with `owner-name` and leaves the section out, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions), `owner_same_as` (the owner's public profiles, absolute https URLs or the build fails with `owner-links`; the sameAs of every verified Piece's `reviewedBy`; only the Author enters them). |
 | `package.json` | Pinned Node build tools (`beautiful-mermaid`, `pagefind`). Not a JS app. |
 
 Planned homes for parallel tickets: editorial gates -> `builder/step_validate_*.go`;
@@ -346,7 +346,7 @@ the build with rule `build-step`. Phases run in order: `phaseLoad` -> `phaseVali
 load fact packs 22 (Repo Profiles), load static pages 25, load briefs 25,
 load bulletins 26, exclude drafts (production only; Explainers, Briefs
 and Bulletins) 30, draw hero cards 35 (every Explainer, Brief and Bulletin without
-`hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, owner name 8 (`owner-name`), references 10, Brief references 12,
+`hero`: the card is drawn, cached and registered as the hero source); validate ads config 5, analytics config 7, owner name 8 (`owner-name`), owner links 9 (`owner-links`), references 10, Brief references 12,
 no AI note 13 (`ai-note`), Fact Packs 15, unique slugs 20, static page paths 25, Explainer skeleton 30, Repo Profile
 skeleton 32, Brief skeleton 35, Bulletin shape 36 (`bulletin-*`), section-length warning 40, prose warnings 41
 (`sentence-length`, `banned-word`, `question-heading`), Bulletins switch 44 (`bulletins-off`), verified gate 45, Review-overdue warning 50, validate heroes 50
@@ -537,6 +537,18 @@ blank name fails a Production build (a Preview still only warns). Tests:
 `ai-note`, no "News", no human-only claim). `buildtest.Config()` carries
 `buildtest.OwnerName`, so fixture builds with Bulletins on pass; tests of
 a blank name clear it.
+
+**The verifier** (ADR-0019). With `owner_name` set, every Explainer, Brief
+and Bulletin with a `verified` date shows "Verified by <owner_name> on
+<date>" in its header (`views.VerifiedBy`, `partial_verified_by.templ`),
+the name linking `/about/#who-is-behind-hastcode`; its Markdown twin
+carries the same line, and its Article or NewsArticle gains `reviewedBy`, a
+Person with `owner_same_as` as `sameAs` (`builder/verifier.go`). The
+`author` stays the House Byline or, on a Bulletin, the Publisher. Blank
+`owner_name` or no `verified` date: no line, no `reviewedBy`. Rule
+`owner-links` (`step_validate_owner_links.go`) fails any `owner_same_as`
+entry that is not an absolute https URL. Tests:
+`builder/verified_by_test.go`.
 
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown

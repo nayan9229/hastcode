@@ -46,6 +46,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Published:   b.Published,
 		Modified:    b.Published, // a Bulletin is never revised in place
 		Author:      s.publisherCredit(),
+		Verified:    b.Verified,
 		Keywords:    b.Tags,
 		Breadcrumbs: bulletinTrail(s, b),
 	})
@@ -56,6 +57,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Description: b.Description,
 		Credit:      views.Link{Name: views.PublicationName, URL: aboutURL},
 		Published:   b.Published,
+		Verifier:    s.verifier(b.Verified),
 		Hero:        hero,
 		LeadHTML:    lead,
 		BodyHTML:    body,

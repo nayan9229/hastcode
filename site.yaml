@@ -44,6 +44,16 @@ bulletins_enabled: false
 # every build warns (owner-name) and About leaves the section out; with
 # bulletins_enabled true, a blank name fails a Production build.
 owner_name: ""
+# The verifier (ADR-0019): with owner_name filled in, every Piece with a
+# verified: date shows "Verified by <owner_name> on <that date>", and its
+# structured data names that person as reviewedBy. owner_same_as are their
+# public profile pages (GitHub, LinkedIn, a personal site), one full
+# https:// address per line, e.g.
+#   owner_same_as:
+#     - https://github.com/your-name
+# search engines use them to tell who the person is. Any other form fails
+# the build (owner-links). Only the Author fills them in; empty is fine.
+owner_same_as: []
 # Images (hero variants and crops, Author photos, the OG badge).
 # store is the one switch for every build, local and CI (ADR-0004 as
 # amended 2026-10-25). local writes them under /assets/ in the output and

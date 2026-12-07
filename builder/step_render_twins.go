@@ -45,19 +45,19 @@ func writeMarkdownTwins(s *site) error {
 	var twins []twin
 	for _, e := range s.publishedExplainers() {
 		lines := []string{"Kind: " + kindOf(e.Kind).name + " · Vertical: " + s.verticals[e.Vertical].Name}
-		lines = append(lines, twinDates(e.Published, e.Reviewed, e.Verified)...)
+		lines = append(lines, s.twinDates(e.Published, e.Reviewed, e.Verified)...)
 		lines = append(lines, "Author: "+s.authors[e.Author].Name)
 		twins = append(twins, twin{pageURL: explainerURL(e), title: e.Title, lines: lines, body: e.Body})
 	}
 	for _, b := range s.publishedBriefs() {
 		lines := []string{"Kind: " + briefLabel}
-		lines = append(lines, twinDates(b.Published, time.Time{}, b.Verified)...)
+		lines = append(lines, s.twinDates(b.Published, time.Time{}, b.Verified)...)
 		lines = append(lines, "Author: "+s.authors[b.Author].Name, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: briefURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
 	for _, b := range s.publishedBulletins() {
 		lines := []string{"Kind: " + bulletinLabel}
-		lines = append(lines, twinDates(b.Published, time.Time{}, b.Verified)...)
+		lines = append(lines, s.twinDates(b.Published, time.Time{}, b.Verified)...)
 		lines = append(lines, "Author: "+views.PublicationName, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: bulletinURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
@@ -73,14 +73,18 @@ func writeMarkdownTwins(s *site) error {
 }
 
 // twinDates is the Published line and, when set, Reviewed and Verified,
-// each a calendar day in the Piece's own offset.
-func twinDates(published, reviewed, verified time.Time) []string {
+// each a calendar day in the Piece's own offset, then the page's verifier
+// line when it has one.
+func (s *site) twinDates(published, reviewed, verified time.Time) []string {
 	lines := []string{"Published: " + published.Format(time.DateOnly)}
 	if !reviewed.IsZero() {
 		lines = append(lines, "Reviewed: "+reviewed.Format(time.DateOnly))
 	}
 	if !verified.IsZero() {
 		lines = append(lines, "Verified: "+verified.Format(time.DateOnly))
+	}
+	if v := s.verifier(verified); v != nil {
+		lines = append(lines, v.Line())
 	}
 	return lines
 }

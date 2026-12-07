@@ -18,6 +18,7 @@ templ BulletinArticle(b BulletinPage) {
 				<p class="dates">
 					Published <time class="dt-published" datetime={ b.Published.Format(time.RFC3339) }>{ indiaDateTime(b.Published) }</time>
 				</p>
+				@VerifiedBy(b.Verifier)
 			</header>
 			@HeroPicture(b.Hero)
 			<div class="e-content">
