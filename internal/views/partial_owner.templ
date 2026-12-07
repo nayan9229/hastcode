@@ -1,14 +1,41 @@
 package views
 
-// OwnerSectionID is the About page's "Who is behind HastCode" anchor:
-// Mira Vance's page and the Editorial Policy link /about/#<id>.
+// OwnerSectionID is the About page's "Who writes HastCode" anchor: Mira
+// Vance's page, the Editorial Policy and every "Verified by" line link
+// /about/#<id>. It keeps the section's first id, so links already out
+// there still land on it.
 const OwnerSectionID = "who-is-behind-hastcode"
 
-// OwnerSection is the About page's "Who is behind HastCode" section
-// (ADR-0015), inserted by the builder from site.yaml's owner_name: it
-// names the owner and says one editor verifies every claim before
-// release. It never says who writes the Pieces (ADR-0014's honesty guard).
-templ OwnerSection(owner string) {
-	<h2 id={ OwnerSectionID }>Who is behind HastCode</h2>
-	<p>HastCode is owned by { owner }, who is accountable for everything it publishes. One editor verifies every claim against its first-party source before release.</p>
+// Owner is the Author as About names them: site.yaml's owner_name and
+// their public profiles (owner_same_as).
+type Owner struct {
+	Name     string
+	Profiles []Link
+}
+
+// OwnerSection is the About page's "Who writes HastCode" section (ADR-0015,
+// ADR-0019), inserted by the builder: the Author as the one person behind
+// HastCode, when owner is non-nil, then every House Byline and the
+// sentence saying they are house names. It never says the Pieces are made
+// by people alone (ADR-0014's honesty guard).
+templ OwnerSection(owner *Owner, bylines []Link) {
+	<h2 id={ OwnerSectionID }>Who writes HastCode</h2>
+	if owner != nil {
+		<p>HastCode is run by one person, { owner.Name }, who researches, verifies and edits every piece, checks every claim against its first-party source before release, and is accountable for everything HastCode publishes.</p>
+		if len(owner.Profiles) > 0 {
+			<p>{ owner.Name } elsewhere:</p>
+			<ul>
+				for _, p := range owner.Profiles {
+					<li><a href={ templ.SafeURL(p.URL) }>{ p.Name }</a></li>
+				}
+			</ul>
+		}
+	}
+	<p>Every Explainer and Brief is credited to one of HastCode's house bylines:</p>
+	<ul>
+		for _, b := range bylines {
+			<li><a href={ templ.SafeURL(b.URL) }>{ b.Name }</a></li>
+		}
+	</ul>
+	<p>These bylines are house names, not real individuals.</p>
 }

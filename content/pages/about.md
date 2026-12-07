@@ -1,6 +1,6 @@
 ---
 title: "About HastCode"
-description: "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, checked by the HastCode editorial team."
+description: "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, researched, verified and edited by one person."
 ---
 
 HastCode explains how real systems are built. It is written for mid-to-senior
@@ -24,16 +24,11 @@ Explainers are grouped into six Verticals: Distributed Systems, Databases &
 Storage, APIs & Networking, Infrastructure & Cloud, AI/ML Systems, and
 Languages & Runtimes.
 
-## Editorial team and independence
+## Independence
 
-HastCode is edited by the HastCode editorial team, which is accountable for
-every piece published here. Every Explainer and Brief carries our house
-byline, [Mira Vance](/authors/mira-vance/): one consistent editorial voice,
-openly disclosed as a house name rather than a real individual.
-
-HastCode is an independent publication, run by its editorial team and
-published at hastcode.com. It is not owned by, or affiliated with, any of the
-companies it writes about.
+HastCode is an independent publication, run by one person and published at
+hastcode.com. It is not owned by, or affiliated with, any of the companies it
+writes about.
 
 ## How we work
 

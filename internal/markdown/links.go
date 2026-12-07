@@ -48,24 +48,3 @@ func (d *Document) AppendLinkList(links []Link) {
 	}
 	d.Root.AppendChild(d.Root, list)
 }
-
-// RemoveBlocksLinking removes every top-level block (a paragraph, say)
-// that holds a link to dest, exactly as written, and reports how many it
-// removed: the builder drops a sentence that points at a section it did
-// not write. A sentence meant to go this way sits in a paragraph of its
-// own.
-func (d *Document) RemoveBlocksLinking(dest string) int {
-	var drop []ast.Node
-	for n := d.Root.FirstChild(); n != nil; n = n.NextSibling() {
-		for _, got := range d.LinkDestinations([]ast.Node{n}) {
-			if got == dest {
-				drop = append(drop, n)
-				break
-			}
-		}
-	}
-	for _, n := range drop {
-		d.Root.RemoveChild(d.Root, n)
-	}
-	return len(drop)
-}

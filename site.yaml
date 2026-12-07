@@ -38,10 +38,10 @@ same_as: []
 bulletins_enabled: false
 # Owner (ADR-0015): enter the AdSense account holder's name here, as it
 # should appear to Readers, e.g. owner_name: "First Last". The About page
-# then shows "Who is behind HastCode", naming the owner and saying one
-# editor verifies every claim before release; Mira Vance's page and the
-# Editorial Policy link to it. Only the Author fills it in. While blank,
-# every build warns (owner-name) and About leaves the section out; with
+# then names the owner under "Who writes HastCode" as the one person who
+# researches, verifies and edits every piece, above the list of house
+# bylines. Only the Author fills it in. While blank, every build warns
+# (owner-name) and the section lists the bylines but names nobody; with
 # bulletins_enabled true, a blank name fails a Production build.
 owner_name: ""
 # The verifier (ADR-0019): with owner_name filled in, every Piece with a
