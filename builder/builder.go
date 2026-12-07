@@ -74,8 +74,8 @@ type Config struct {
 	// it on only after the lawyer's written answer and Phase 0.
 	BulletinsEnabled bool `yaml:"bulletins_enabled"`
 	// OwnerName is who owns HastCode (the AdSense account holder), named
-	// on the About page under "Who is behind HastCode" (ADR-0015). Only
-	// the Author supplies it. Blank omits that section and warns; while
+	// on the About page under "Who writes HastCode" (ADR-0015). Only
+	// the Author supplies it. Blank names nobody there and warns; while
 	// BulletinsEnabled, a blank name fails a Production build (rule
 	// owner-name).
 	OwnerName string `yaml:"owner_name"`
