@@ -323,7 +323,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `internal/deploy/`, `cmd/adapt/` | The deploy-adapter rule: `Apply(out, target)` (remove the other Target's files in place, write the Target's overlays); `make adapt TARGET=cloudflare\|vercel` runs it. Also the one map of Target spellings: `ParseTarget` reads a name (`cloudflare`), short code (`cf`) or Publish tag (`PUBCF-…`); `Target.Code()`, `Target.TagPrefix()`. |
 | `cmd/target/` | `go run ./cmd/target <name\|code\|tag>` prints `target=`, `code=`, `tag_prefix=`: how `scripts/publish.sh` and `scripts/publish-gate.sh` spell a Target. |
 | `builder/step_write_page_index.go`, `step_write_page_manifest.go` | Reads every written HTML page back (canonical, noindex, `<time>`s, hash of `<main>`) and diffs it against the previous build's page manifest in the build cache; the last write step saves the new manifest when the build passed. |
-| `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
+| `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_write_unlist_later_listing_pages.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
 | `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who is behind HastCode"; blank warns with `owner-name` and leaves the section out, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions). |
@@ -1793,7 +1793,10 @@ actually wrote (a page the gate removed is in no feed or sitemap).
   head.
 - **`/sitemap.xml`**: the canonical URL of every written page that is not
   noindex, once, except a Bulletin that is not live (a draft a Preview
-  renders). `lastmod`: an Explainer's Review date (or publication, if
+  renders) and page 2 and up of a paginated listing (`…/page/N/`: still
+  written, indexable and linked by rel prev/next, but its Pieces are listed
+  on their own and its contents shift on almost every Release;
+  `step_write_unlist_later_listing_pages.go`). `lastmod`: an Explainer's Review date (or publication, if
   later), a Brief's or Bulletin's publication, else the newest `<time
   datetime>` on the page (listings, Author pages), else when the page's
   `<main>` last changed between builds (static pages).
@@ -1817,7 +1820,7 @@ actually wrote (a page the gate removed is in no feed or sitemap).
   `make crawl-check` checks the live file and the edge ("Crawl check").
 - **IndexNow**: `indexnow_key` in `site.yaml` (public by design; keep it
   stable) is served as `/<key>.txt`. The build diffs every indexable page's
-  (the sitemap's pages: a Bulletin and `/bulletins/` only while live)
+  (the sitemap's pages: a Bulletin and `/bulletins/` only while live, never a `…/page/N/`, changed or gone)
   `<main>` hash against the previous successful build's manifest
   (`<cache>/pages/<mode>.json`, default `node_modules/.cache/hastcode/`,
   which CI persists; never in `static/`) and, when anything is new,

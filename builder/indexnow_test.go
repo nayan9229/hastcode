@@ -139,3 +139,26 @@ func TestIndexNow_MalformedKeyFailsTheBuild(t *testing.T) {
 
 	buildtest.RequireErrorRule(t, res, "", "indexnow-key", "8 to 128")
 }
+
+// A later listing page changes or disappears on almost every Release; it
+// is never pinged, neither as changed nor as gone.
+func TestIndexNow_NeverListsLaterListingPages(t *testing.T) {
+	cfg := indexNowConfig(t)
+	cfg.CacheDir = t.TempDir()
+
+	for i, n := range []int{21, 22, 19} { // page 2 appears, shifts, then disappears
+		out := buildtest.MustBuild(t, cfg, manyExplainers(n))
+		body, ok := readIndexNow(t, out)
+		if !ok {
+			t.Fatalf("build %d (%d Explainers) wrote no IndexNow artefact", i+1, n)
+		}
+		for _, u := range body.URLList {
+			if strings.Contains(u, "/page/") {
+				t.Errorf("build %d (%d Explainers) pings later listing page %s", i+1, n, u)
+			}
+		}
+		if i > 0 && !slices.Contains(body.URLList, siteURL+"/databases-storage/") {
+			t.Errorf("build %d: the hub's first page changed but is not pinged: %v", i+1, body.URLList)
+		}
+	}
+}

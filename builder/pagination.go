@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"regexp"
 	"strconv"
 
 	"hastcode.com/site/internal/views"
@@ -54,3 +55,11 @@ func pageURL(base string, n int) string {
 	}
 	return base + "page/" + strconv.Itoa(n) + "/"
 }
+
+// laterListingPage matches the URL pageURL gives page n ≥ 2 (page 1 is the
+// listing's base URL, so "page/1/" is never written).
+var laterListingPage = regexp.MustCompile(`/page/[0-9]+/$`)
+
+// isLaterListingPage reports whether u, site-relative or absolute, is
+// page 2 or later of a paginated listing.
+func isLaterListingPage(u string) bool { return laterListingPage.MatchString(u) }
