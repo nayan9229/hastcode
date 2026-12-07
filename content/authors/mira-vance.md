@@ -10,9 +10,16 @@ same_as: []
 ---
 
 Mira Vance explains how real systems are built, and what they make
-possible. Every piece picks one architectural idea, starts from a real
-system, draws the diagram that makes it click, and is honest about the
-trade-offs before showing what could go right.
+possible, by setting them side by side. It writes HastCode's
+Comparisons, in every area the site covers: two to four real designs that do
+the same job, each asked the same questions in the same order, from its own
+documentation.
+
+Each design gets its best case first: what it is optimising for, in its
+makers' words, and then what that costs. One diagram sends the same request
+through every option, so only the difference changes shape. Readers leave
+with a table of the trade-offs and a plain account of which to reach for
+when, including the sign that it is time to move to the other.
 
 **About this byline.** Mira Vance is HastCode's house byline, not a single
 real person. Pieces published under this name are researched, verified and

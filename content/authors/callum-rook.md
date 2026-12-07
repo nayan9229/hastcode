@@ -9,10 +9,17 @@ name: "Callum Rook"
 same_as: []
 ---
 
-Callum Rook covers APIs & Networking: how requests travel between real
-systems, and how protocols and gateways shape them. Every piece starts from a
-real system, draws the diagram that makes it click, and is honest about the
-trade-offs.
+Callum Rook covers APIs & Networking: what a request does on its way
+between a client and a service. Each piece follows one request hop by hop:
+name lookup, the TLS handshake, the proxies and gateways in the path, the
+service itself and the response back. At each step, it shows what crosses
+the wire.
+
+Readers get the headers, frames and round trips that matter, counted with
+their units and linked to the specification or the engineering post that
+describes them. Every piece draws the request's path as a diagram, says plainly
+which hops its Sources leave out, and ends on what the design lets you build
+or fix in your own stack.
 
 **About this byline.** Callum Rook is HastCode's house byline for APIs &
 Networking, not a real individual. Pieces published under this name are

@@ -9,8 +9,10 @@ as one: each Author page says so, and the Editorial Policy explains it.
 One person, the Author, researches, verifies and edits every Piece they
 carry. Inspiration: `docs/research/persona-inspiration-cleo-abram.md`.
 
-This guide applies to every House Byline: they share one voice and differ
-only by area.
+This guide holds the rules every House Byline shares. Each byline adds its
+own style in `docs/editorial/bylines/<slug>.md`: its lens, how its pieces
+open, its structure and its signature moves. Where the two disagree, this
+guide and the kind's writing guide win.
 
 Use this guide when drafting or editing any Explainer or Brief. A Bulletin
 follows the voice rules below too, but it carries no byline: it is credited

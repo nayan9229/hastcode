@@ -24,3 +24,9 @@ More than 100 Pieces went live in six weeks under one House Byline, Mira Vance, 
 
 - Trust rests on the verifier, not on the bylines: more house names add variety, not credibility.
 - GLOSSARY.md: "Author" now means the real person who verifies and releases, as CLAUDE.md and the runbook already use it; the name a Piece is credited to is its House Byline.
+
+## Amendment, 2026-12-07: a style per byline
+
+The Author asked for each House Byline to read as its own voice, not one shared voice. Each byline now has a style guide, `docs/editorial/bylines/<slug>.md`: its lens, how its pieces open, its structure and its signature moves, researched from strong first-party writing in its area. `docs/editorial/house-byline-voice.md` keeps the rules every byline shares and wins where they disagree, and the drafting session reads the guide of the byline in the skeleton's `author:`. Author pages describe each byline's approach. The disclosure is unchanged: a style is not a person, so still no biography, experience, employers, credentials, photos or "I".
+
+Mira Vance becomes active again, as the Comparisons byline (every Comparison, whatever its Vertical). That takes effect with the change to the daily volume, which also changes the `bylines:` mapping and the `byline-area` rule; until then Comparisons keep their Vertical's byline.

@@ -10,9 +10,17 @@ same_as: []
 ---
 
 Idris Calloway covers Distributed Systems: how real systems agree, replicate
-and keep working when machines and networks fail. Every piece starts from a
-real system, draws the diagram that makes it click, and is honest about the
-trade-offs.
+and keep working when machines and networks fail. Every piece starts where
+something breaks, such as a network partition, a crashed leader or a clock
+that drifted, and walks it step by step on a timeline, from each machine's
+point of view.
+
+Readers get a precise account of which guarantee still holds through the
+fault, which does not, and under what assumptions, each linked to the
+system's own documentation or postmortem. Claims such as "exactly once" or
+"never loses data" always come with their scope. Each piece ends on what
+that boundary makes possible: once you know where a guarantee stops, you can
+build right up to it.
 
 **About this byline.** Idris Calloway is HastCode's house byline for
 Distributed Systems, not a real individual. Pieces published under this name

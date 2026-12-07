@@ -2,7 +2,7 @@ You are drafting one HastCode {{KIND}} into its existing skeleton (ADR-0009). Re
 
 The editor's angle: {{ANGLE}}
 
-Read first: docs/editorial/{{KIND}}-writing-guide.md, docs/editorial/{{KIND}}-template.md, docs/editorial/house-byline-voice.md, docs/editorial/self-edit-checklist.md, and the published examples {{EXAMPLES}}. Match their depth, structure and tone.
+Read first: docs/editorial/{{KIND}}-writing-guide.md, docs/editorial/{{KIND}}-template.md, docs/editorial/house-byline-voice.md, the style guide of the byline in the skeleton's author: field (docs/editorial/bylines/<that slug>.md; a Bulletin has none), docs/editorial/self-edit-checklist.md, and the published examples {{EXAMPLES}}. Match their depth and structure; write in the byline's own style, inside the shared rules.
 
 Bulletin or Brief (ADR-0015): a Bulletin when the Reader must act (patch, upgrade, migrate, or meet a deadline); a Brief when the value is an architecture lesson a live Explainer teaches. One Lead becomes at most one Piece. Deals, layoffs, funding, earnings and gadgets are neither. A Bulletin reports its one first-party document and nothing else: if that document is not first-party, gives the Reader nothing to do, or is one of those, it cannot carry a Bulletin.
 

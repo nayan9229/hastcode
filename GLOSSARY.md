@@ -69,7 +69,7 @@ The real person who verifies every Piece against its Sources and releases it; to
 _Avoid_: Writer, contributor, editor, byline
 
 **House Byline**:
-A disclosed editorial voice an Explainer or Brief is credited to, with its own name and author page, never presented as a real individual. Each covers one area: a Vertical, Briefs or Repo Profiles. Mira Vance, the first, stays on the Pieces published under it.
+A disclosed editorial voice an Explainer or Brief is credited to, with its own name, author page and writing style, never presented as a real individual. Each covers one area: a Vertical, Briefs, Repo Profiles or Comparisons. Mira Vance, the first, keeps the Pieces published under it and covers Comparisons.
 _Avoid_: Persona, pen name, ghostwriter, fake author
 
 **Publisher**:

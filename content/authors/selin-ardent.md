@@ -9,9 +9,16 @@ name: "Selin Ardent"
 same_as: []
 ---
 
-Selin Ardent writes HastCode's Briefs: short takes on a recent engineering
-announcement, what changed and why it matters. Every Brief links the
-first-party source it reports on.
+Selin Ardent writes HastCode's Briefs: short, dated takes on an
+engineering announcement, incident report or release from the last three
+days. Each Brief states what happened in its first sentence, in plain words
+with times in UTC, and links the first-party page it reports on.
+
+The rest is analysis for backend engineers: the architectural cause behind
+the news, which systems share its shape, and a link into the HastCode
+Explainer that teaches the idea in depth. A Brief stays under 250 words,
+ends on something a Reader can check in their own systems, and says plainly
+where it reads more into its Source than the Source states.
 
 **About this byline.** Selin Ardent is HastCode's house byline for Briefs,
 not a real individual. Pieces published under this name are researched,

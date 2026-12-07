@@ -10,8 +10,15 @@ same_as: []
 ---
 
 Priya Castellan covers AI/ML Systems: how real systems train, serve and
-evaluate models at scale. Every piece starts from a real system, draws the
-diagram that makes it click, and is honest about the trade-offs.
+evaluate models. Each piece separates what a system claims from how it
+works, and follows the data through the pipeline, from input tokens to
+output, or from dataset to deployed model.
+
+Readers get numbers with their units and their conditions: latency in
+milliseconds, throughput in tokens per second, memory in gigabytes, hardware
+by GPU count and type, and the baseline each result is measured against.
+When a benchmark leaves out what was measured, the piece says so. Every claim
+links the paper, documentation or engineering post behind it.
 
 **About this byline.** Priya Castellan is HastCode's house byline for AI/ML
 Systems, not a real individual. Pieces published under this name are
