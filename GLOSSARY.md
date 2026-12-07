@@ -65,11 +65,11 @@ The person the site is written for: a mid-to-senior backend engineer. Juniors ar
 _Avoid_: User, visitor, audience
 
 **Author**:
-The named person, or the team publishing under one byline, who has an author page and is accountable for an Explainer or Brief. At launch the only Author is the House Byline.
-_Avoid_: Writer, contributor, editor
+The real person who verifies every Piece against its Sources and releases it; today also the Owner. Never the name a Piece is credited to: that is its House Byline.
+_Avoid_: Writer, contributor, editor, byline
 
 **House Byline**:
-A disclosed editorial voice the team publishes under, with its own name and author page, never presented as a real individual. HastCode's is Mira Vance.
+A disclosed editorial voice an Explainer or Brief is credited to, with its own name and author page, never presented as a real individual. Each covers one area: a Vertical, Briefs or Repo Profiles. Mira Vance, the first, stays on the Pieces published under it.
 _Avoid_: Persona, pen name, ghostwriter, fake author
 
 **Publisher**:
@@ -77,7 +77,7 @@ HastCode itself, as the organisation accountable for the site. Bulletins are cre
 _Avoid_: News desk, staff, newsroom
 
 **Owner**:
-The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode". Only the Author supplies the name. Not a byline, and never credited on a Piece.
+The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode". Only the Author supplies the name. Never a byline; credited on every Piece as the person who verified it.
 _Avoid_: Founder, proprietor, admin
 
 ### Agents
