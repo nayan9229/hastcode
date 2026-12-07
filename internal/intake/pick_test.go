@@ -176,7 +176,7 @@ func TestPick_CaseStudySkeletonHasFrontmatterHeadingsAndTheLeadInSources(t *test
 		"title":     regionOutage,
 		"kind":      "case-study",
 		"vertical":  "distributed-systems",
-		"author":    "mira-vance",
+		"author":    "idris-calloway", // the Distributed Systems byline (ADR-0019)
 		"draft":     true,
 		"published": "2026-10-26T14:30:00+05:30", // provisional: the pick time, in India
 		"reviewed":  "2026-10-26T14:30:00+05:30",
@@ -342,7 +342,7 @@ func TestPick_BriefSkeletonLinksTheLeadAndTheNamedExplainers(t *testing.T) {
 	for key, want := range map[string]any{
 		"title":      regionOutage,
 		"published":  "2026-10-26T14:30:00+05:30",
-		"author":     "mira-vance",
+		"author":     "selin-ardent", // the Briefs byline (ADR-0019)
 		"source_url": "https://engineering.example.com/posts/region-outage",
 		"draft":      true,
 	} {

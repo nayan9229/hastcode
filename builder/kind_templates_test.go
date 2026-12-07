@@ -31,7 +31,8 @@ type kindTemplate struct {
 	links *strings.Replacer
 	rules []string // the kind's structural gates
 	// publisher marks a kind credited to the Publisher (a Bulletin): no
-	// `author` key, where every other kind names the house byline.
+	// `author` key, where every other kind's is a TODO(author) placeholder
+	// for its area's House Byline, which make lead fills (ADR-0019).
 	publisher bool
 }
 
@@ -45,6 +46,7 @@ var kindTemplates = []kindTemplate{
 			"title":       `"Single-tenant hosts: how Example Co gives one task its own VM"`,
 			"description": `"How Example Co gives a few noisy workloads a dedicated instance under the same container API, and what that costs."`,
 			"vertical":    `infrastructure-cloud`,
+			"author":      `kofi-lindqvist`,
 			"tags":        `["containers", "isolation"]`,
 			"published":   `"2026-10-21T09:00:00Z"`,
 			"reviewed":    `"2026-10-21T09:00:00Z"`,
@@ -59,6 +61,7 @@ var kindTemplates = []kindTemplate{
 			"title":       `"Retry storms: why a brief blip can keep a service down"`,
 			"description": `"A retry storm outlives its trigger because retries keep the service overloaded. How the loop works and what breaks it."`,
 			"vertical":    `distributed-systems`,
+			"author":      `idris-calloway`,
 			"tags":        `["retries", "overload"]`,
 			"published":   `"2026-10-21T09:00:00Z"`,
 			"reviewed":    `"2026-10-21T09:00:00Z"`,
@@ -73,6 +76,7 @@ var kindTemplates = []kindTemplate{
 			"title":       `"HTTP/1.1 vs HTTP/2: how each reuses a connection"`,
 			"description": `"How HTTP/1.1 and HTTP/2 reuse connections, where each breaks, and which to use between services."`,
 			"vertical":    `apis-networking`,
+			"author":      `callum-rook`,
 			"tags":        `["http", "http2"]`,
 			"published":   `"2026-10-21T09:00:00Z"`,
 			"reviewed":    `"2026-10-21T09:00:00Z"`,
@@ -89,6 +93,7 @@ var kindTemplates = []kindTemplate{
 			"tags":        `["queues", "incidents"]`,
 			"published":   `"2026-10-21T09:00:00Z"`,
 			"source_url":  `https://status.example.com/incidents/1`,
+			"author":      `selin-ardent`,
 			"explainers":  `[retry-storms]`,
 		},
 		tokens: strings.NewReplacer("{company}", "Example Co", "{event}", "queue backlog"),
@@ -157,16 +162,11 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 			t.Errorf("%s frontmatter has no %s placeholder", k.file, key)
 		}
 	}
-	want := []string{"\ndraft: true\n"}
-	if !k.publisher {
-		want = append(want, "\nauthor: mira-vance\n")
-	} else if regexp.MustCompile(`(?m)^author:`).MatchString(fm) {
+	if k.publisher && regexp.MustCompile(`(?m)^author:`).MatchString(fm) {
 		t.Errorf("%s names an author: this kind is credited to the Publisher", k.file)
 	}
-	for _, w := range want {
-		if !strings.Contains("\n"+fm+"\n", w) {
-			t.Errorf("%s frontmatter lacks %q", k.file, strings.TrimSpace(w))
-		}
+	if !strings.Contains("\n"+fm+"\n", "\ndraft: true\n") {
+		t.Errorf("%s frontmatter lacks draft: true", k.file)
 	}
 	if !regexp.MustCompile(`(?m)^# hero: `).MatchString(fm) || !regexp.MustCompile(`(?m)^# hero_alt: `).MatchString(fm) {
 		t.Errorf("%s does not offer the optional hero and hero_alt as comments", k.file)
@@ -193,10 +193,9 @@ func kindTemplateConfig() builder.Config {
 }
 
 // kindTemplateTree holds every filled template (the Brief links the
-// Concept) and the house byline they name.
+// Concept) and the area House Bylines they name.
 func kindTemplateTree(t *testing.T, fillBody bool) buildtest.Tree {
-	tree := buildtest.NewTree().
-		WithAuthor(buildtest.Author{Slug: "mira-vance", Kind: "organization", Name: "Mira Vance", Body: "HastCode's house byline.\n"})
+	tree := withRepoBylines(t, buildtest.NewTree())
 	for _, k := range kindTemplates {
 		tree.With(k.contentPath, k.fill(t, fillBody))
 	}

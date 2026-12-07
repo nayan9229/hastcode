@@ -16,7 +16,7 @@ const rulePagePath = "page-path"
 // route) already uses, besides the Vertical hubs.
 func reservedTopLevel() []string {
 	var reserved []string
-	for _, u := range []string{authorURL(""), briefsIndexURL, bulletinsIndexURL, searchURL, subscribe.SubscribedPath, assetsDir, kindPagesURL, subscribe.Path, pagefindBundleURL, homeAliasURL} {
+	for _, u := range []string{authorURL(""), briefsIndexURL, bulletinsIndexURL, searchURL, newsletterURL, subscribe.SubscribedPath, assetsDir, kindPagesURL, subscribe.Path, pagefindBundleURL, homeAliasURL} {
 		reserved = append(reserved, strings.Split(strings.Trim(u, "/"), "/")[0])
 	}
 	return append(reserved, retiredSections...)

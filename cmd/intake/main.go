@@ -108,9 +108,15 @@ func run(o options) int {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return exitUsage
 	}
+	bylines, err := intake.LoadBylines(o.config)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		return exitUsage
+	}
 	in := &intake.Intake{
 		Watchlist:  o.watchlist,
 		Verticals:  verticals,
+		Bylines:    bylines,
 		StateDir:   o.stateDir,
 		ContentDir: o.contentDir,
 		Templates:  o.templates,

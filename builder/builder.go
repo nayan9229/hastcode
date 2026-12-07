@@ -83,6 +83,8 @@ type Config struct {
 	// rule owner-links): the sameAs of every verified Piece's reviewedBy
 	// Person (ADR-0019). Only the Author supplies them.
 	OwnerSameAs []string `yaml:"owner_same_as"`
+	// Bylines is the area → House Byline mapping (ADR-0019).
+	Bylines Bylines `yaml:"bylines"`
 	// Mode is set by the caller (CLI flag), not the config file.
 	Mode Mode `yaml:"-"`
 	// Now is the build's clock for date rules (Review age, news windows).
