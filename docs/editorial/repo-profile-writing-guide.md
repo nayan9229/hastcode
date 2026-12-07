@@ -54,4 +54,4 @@ The description is one sentence of 150 characters or fewer that names the reposi
 
 ## The Friday roundup
 
-The week's roundup is an ordinary Brief, and that Brief is the newsletter issue (sent by hand from Buttondown). "What happened" lists the week's repositories, one line each, linking each Profile by its bare slug (`[Apache Iggy](apache-iggy)`). "Why it matters" is the commentary. `source_url` is the trending page you read (e.g. `https://github.com/trending?since=weekly`), and `explainers` lists every Profile slug you linked. The Brief gates apply as usual: 250 words at most.
+The week's roundup is an ordinary Brief, and that Brief is the newsletter issue (sent by hand from Buttondown). "What happened" lists the week's repositories, one line each, linking each Profile by its bare slug (`[Apache Iggy](apache-iggy)`). "Why it matters" is the commentary. `source_url` is the trending page you read (e.g. `https://github.com/trending?since=weekly`), and `explainers` lists every Profile slug you linked. Give it the tag `roundup`: the newest roundup is the sample issue on `/newsletter/`. The Brief gates apply as usual: 250 words at most.

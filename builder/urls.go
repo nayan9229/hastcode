@@ -55,6 +55,7 @@ const (
 	contactURL         = "/contact/"
 	editorialPolicyURL = "/editorial-policy/"
 	privacyURL         = "/privacy/"
+	newsletterURL      = "/newsletter/"
 	siteFeedURL        = "/feed.xml"
 	briefsFeedURL      = "/briefs/feed.xml"
 	bulletinsFeedURL   = "/bulletins/feed.xml" // only while the section is live

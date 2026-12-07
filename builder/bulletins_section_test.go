@@ -140,7 +140,7 @@ func TestBulletinsMenu_EveryPageLinksTheSectionNamedBulletins(t *testing.T) {
 		buildtest.Page(t, out, u).Find(`header nav.site-nav a`).Each(func(_ int, a *goquery.Selection) {
 			nav = append(nav, a.Text()+" "+a.AttrOr("href", ""))
 		})
-		if got, want := strings.Join(nav, ", "), "Briefs /briefs/, Bulletins /bulletins/, Search /search/"; got != want {
+		if got, want := strings.Join(nav, ", "), "Briefs /briefs/, Bulletins /bulletins/, Search /search/, Newsletter /newsletter/"; got != want {
 			t.Errorf("%s menu = %q, want %q", u, got, want)
 		}
 	}

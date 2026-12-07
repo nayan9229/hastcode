@@ -116,7 +116,10 @@ type Chrome struct {
 	// the section is live (switch on, at least one live Bulletin).
 	Bulletins Link
 	Search    Link
-	// Pages are the transparency pages (About, Contact, Editorial Policy).
+	// Newsletter is the menu link to /newsletter/.
+	Newsletter Link
+	// Pages are the footer's page links: the transparency pages (About,
+	// Contact, Editorial Policy, Privacy) and the newsletter page.
 	Pages []Link
 	// Agents are the Agent Surface files (llms.txt, sitemap.md) in the
 	// footer's "For agents" row, which also lists Feeds.
