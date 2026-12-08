@@ -7,6 +7,7 @@ title: "Copilot Fusion's routing: a judge decides when the big model runs"
 description: "GitHub's Copilot Fusion routes each turn by a versioned table. In a cascade, an efficient model drafts and a stronger one runs only if a judge rejects it."
 tags: [llm, ai-agents, model-routing, github]
 published: "2026-12-08T09:57:43+05:30"
+verified: 2026-12-08
 author: selin-ardent
 source_url: "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/"
 explainers: [github-copilot-code-review-ensemble, meta-thin-orchestrator]
@@ -17,7 +18,6 @@ explainers: [github-copilot-code-review-ensemble, meta-thin-orchestrator]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

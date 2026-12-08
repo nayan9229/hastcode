@@ -8,14 +8,14 @@ kind: concept
 vertical: apis-networking
 tags: ["ntp", "time-synchronization", "roughtime", "nts", "protocols"]
 published: "2026-12-07T09:57:45+05:30"
-reviewed: "2026-12-07T09:57:45+05:30"
+verified: 2026-12-08
+reviewed: "2026-12-08T11:33:25+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [dnssec-root-key-rollover]
-draft: true
 ---
 
 At 2:50am on 8 July 2026, a [Network Time Protocol server](https://www.telstra.com.au/exchange/triple-zero-senate-inquiry--opening-statement-from-vicki-brady) that keeps Telstra's mobile network in time was brought back online after maintenance and began progressively supplying incorrect timing. A [software update had not been applied to the GPS card inside it](https://www.telstra.com.au/exchange/triple-zero-senate-inquiry--opening-statement-from-vicki-brady). The card supplied a date [1,024 weeks in the past, in November 2006](https://blog.apnic.net/2026/12/08/network-time-at-ietf-127/), the server adopted it, and loops in the timing hierarchy let every source agree with it. As the wrong date spread, calls and data failed. At its peak the fault hit ["approximately 45% of all calls and data sessions"](https://www.telstra.com.au/exchange/triple-zero-senate-inquiry--opening-statement-from-vicki-brady) on Telstra's mobile network. The clock was wrong by exactly 1,024 weeks. This is how a fixed-width time counter wraps, why NTPv4's own counter wraps in 2036, and the two IETF designs that let a clock tell 2036 from 1900.

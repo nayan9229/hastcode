@@ -9,7 +9,8 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["autoscaling", "capacity-planning", "ai-agents", "inference", "meta"]
 published: "2026-12-08T09:57:43+05:30"
-reviewed: "2026-12-08T09:57:43+05:30"
+verified: 2026-12-08
+reviewed: "2026-12-08T11:33:25+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: kofi-lindqvist
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 A new ads ranking model at Meta needed [about twice the compute per request](https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta/) of the one it replaced, and launched with no additional inference capacity. Part of the room came from a setting that looked harmless. The model's autoscaling policy held capacity for six hours after each daily peak. Historical traffic showed that kept capacity high after demand fell, and a one-hour window let it follow demand down. This piece shows how Meta's Ads Serving Efficiency Agent (ASEA) and its encoded skills help engineers find capacity like that. It also shows why every change ASEA drafts still waits for an engineer and a canary, and what that gate costs.

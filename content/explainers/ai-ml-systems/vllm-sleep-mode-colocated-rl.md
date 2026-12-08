@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["vllm", "reinforcement-learning", "gpu-memory", "cuda", "llm-inference"]
 published: "2026-12-07T09:57:45+05:30"
-reviewed: "2026-12-07T09:57:45+05:30"
+verified: 2026-12-08
+reviewed: "2026-12-08T11:33:25+05:30"
 author: priya-castellan
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: priya-castellan
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 vLLM's December post takes a sleeping engine's busiest GPU [from 16,730 MiB down to 3 MiB](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu), and says that after the first cycle ["accuracy doesn't change"](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu). Measured on which model and how many GPUs? With code on vLLM's main branch, or with patches still in review? And how much faster does the trainer run with the memory back? The post answers all three, and the last answer is smaller than the headline suggests. We follow one GPU's memory through the three steps that empty it, then count the seconds each sleep and wake cost.

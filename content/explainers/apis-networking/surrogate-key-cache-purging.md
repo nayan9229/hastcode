@@ -9,14 +9,14 @@ kind: concept
 vertical: apis-networking
 tags: ["surrogate-keys", "cdn", "cache-invalidation", "fastly", "http-caching"]
 published: "2026-12-05T09:57:44+05:30"
-reviewed: "2026-12-05T09:57:44+05:30"
+verified: 2026-12-08
+reviewed: "2026-12-08T11:33:25+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [metastable-failures]
-draft: true
 ---
 
 A deploy goes out, and one in every thousand responses comes back as invalid JSON. That is the imagined scenario Thom Shutt opens with in a [Fastly post of 3 December 2026](https://www.fastly.com/blog/harnessing-power-of-surrogate-keys-development-workflows/). The team rolls back. The bad responses are not gone, though: they sit in a cache tuned to a ["99%+ cache hit ratio"](https://www.fastly.com/blog/harnessing-power-of-surrogate-keys-development-workflows/), and they will keep being served until they expire. Purging everything would send traffic for a cache that [may hold terabytes](https://www.fastly.com/blog/harnessing-power-of-surrogate-keys-development-workflows/) straight to the origin. Purging URL by URL means knowing every URL the bad build touched. The post's answer is one header on each response, with a value like `git-sha-a401338d245961323815e32c94b9ca831c21e07b`, and one purge call that names it. We follow that header from the origin through the edge to the purge, and count what each step costs.
