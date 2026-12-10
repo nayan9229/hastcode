@@ -6,6 +6,7 @@ title: "GitHub's proxy outage: a pool that waits instead of failing fast"
 description: "A write pause drained a GitHub database proxy's pool, and held requests kept it overloaded. Refuse early, or a short stall outlives its trigger."
 tags: [incidents, connection-pooling, retries, github]
 published: "2026-12-10T22:04:59+05:30"
+verified: 2026-12-10
 author: selin-ardent
 source_url: "https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/"
 explainers: [metastable-failures]
@@ -16,7 +17,6 @@ explainers: [metastable-failures]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

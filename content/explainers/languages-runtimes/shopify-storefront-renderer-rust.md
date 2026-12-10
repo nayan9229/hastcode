@@ -9,7 +9,8 @@ kind: case-study
 vertical: languages-runtimes
 tags: ["rust", "ruby", "migration", "load-shedding", "shopify"]
 published: "2026-12-10T22:05:00+05:30"
-reviewed: "2026-12-10T22:05:00+05:30"
+verified: 2026-12-10
+reviewed: "2026-12-10T23:17:14+05:30"
 author: lennart-ise
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: lennart-ise
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 On Black Friday 2026, Shopify's Storefront Renderer [served 80 billion requests from Rust](https://shopify.engineering/rust), twelve weeks after the Rust version passed its first 20 specs. Its core job is rendering merchants' Liquid themes, a few lines like these (written for this piece):

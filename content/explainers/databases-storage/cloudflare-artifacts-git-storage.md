@@ -9,14 +9,14 @@ kind: case-study
 vertical: databases-storage
 tags: ["git", "sqlite", "durable-objects", "streaming", "cloudflare"]
 published: "2026-12-09T22:05:00+05:30"
-reviewed: "2026-12-09T22:05:00+05:30"
+verified: 2026-12-10
+reviewed: "2026-12-10T23:17:14+05:30"
 author: noor-halvorsen
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [cloudflare-d1, github-agent-scale-git]
-draft: true
 ---
 
 One `git push` to a Cloudflare Artifacts repo is parsed a chunk at a time inside a server with a [128 MB memory limit](https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/). It lands in SQLite as hidden rows, made visible only after every object verifies. Artifacts does this for [more than 40 million repositories, with over 500,000 new ones a day](https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/). This piece follows that one push down from the packfile to SQLite rows, then back up as a file read, and counts what each stop costs.
