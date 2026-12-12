@@ -6,6 +6,7 @@ title: "GitHub's database failover: recovery work as the overload"
 description: "On 10 December, slow disks, reconnecting workers and a deploy backed up a GitHub database proxy. Recovery work can be the load that blocks recovery."
 tags: [incidents, connection-pooling, databases, github]
 published: "2026-12-12T21:25:38+05:30"
+verified: 2026-12-12
 author: selin-ardent
 source_url: "https://www.githubstatus.com/incidents/07jlls0lbzmr"
 explainers: [metastable-failures]
@@ -16,7 +17,6 @@ explainers: [metastable-failures]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

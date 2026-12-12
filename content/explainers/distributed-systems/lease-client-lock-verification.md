@@ -8,14 +8,14 @@ kind: case-study
 vertical: distributed-systems
 tags: ["distributed-locks", "leases", "formal-verification", "rust", "testing"]
 published: "2026-12-09T21:25:38+05:30"
-reviewed: "2026-12-09T21:25:38+05:30"
+verified: 2026-12-12
+reviewed: "2026-12-12T21:46:44+05:30"
 author: idris-calloway
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [lease-fenced-writes, deterministic-simulation-testing]
-draft: true
 ---
 
 On 5 December 2026, [issue #11](https://github.com/marcbrooker/lease-client/issues/11) reported that Marc Brooker's lease-client let two processes hold one lock. A parent built a client, forked two workers, and both acquired the same lock at fence 1, in [13 of 13 runs](https://github.com/marcbrooker/lease-client/issues/11). This piece walks that fault through the client's layers, and shows which guarantees the proofs kept, which the driver lost, and what Brooker added.

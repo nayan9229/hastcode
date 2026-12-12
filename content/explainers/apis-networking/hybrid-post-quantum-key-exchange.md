@@ -8,14 +8,14 @@ kind: concept
 vertical: apis-networking
 tags: ["post-quantum", "tls", "ml-kem", "key-exchange", "wireguard"]
 published: "2026-12-12T21:25:38+05:30"
-reviewed: "2026-12-12T21:25:38+05:30"
+verified: 2026-12-12
+reviewed: "2026-12-12T21:46:44+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [http-connection-reuse, fly-io-6pn-routing]
-draft: true
 ---
 
 On 7 December, Fly.io [turned on post-quantum key exchange](https://fly.io/blog/post-quantum-blue-collar-security/) in two places: TLS at its edge, and the traffic its proxies pass to each other between regions. From that day, a new connection between two of those proxies opens differently. The key share in its opening message goes ["from 32 bytes to about 1,200 each way"](https://fly.io/blog/post-quantum-blue-collar-security/), so the message no longer fits in one packet. Between proxies, Fly.io says, that costs [one extra round trip on a new connection](https://fly.io/blog/post-quantum-blue-collar-security/). We follow that one handshake hop by hop: what the larger share carries, and how two secrets become one key. Then we count what the bytes cost, and why key exchange moved before certificates.
