@@ -9,7 +9,8 @@ kind: case-study
 vertical: ai-ml-systems
 tags: ["llm-inference", "disaggregated-inference", "kv-cache", "rdma", "cloudflare"]
 published: "2026-12-13T19:05:30+05:30"
-reviewed: "2026-12-13T19:05:30+05:30"
+verified: 2026-12-13
+reviewed: "2026-12-13T19:26:18+05:30"
 author: priya-castellan
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: priya-castellan
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [disaggregated-inference, decode-context-parallelism]
-draft: true
 ---
 
 Cloudflare's benchmark has its Rust inference engine, Infire, running [up to ~44% faster prefill and ~14% faster decode than SGLang 0.5.18](https://blog.cloudflare.com/open-sourcing-infire/#tuning-for-newer-models-and-gpus) at higher concurrency. In the same post, Cloudflare writes ["we don’t currently plan to use it for new model deployments."](https://blog.cloudflare.com/open-sourcing-infire/) Faster under which load, against which setup, and why step back from it? We follow one request through Infire's split prefill and decode servers to see what each GPU computes and moves, and what the design costs.
