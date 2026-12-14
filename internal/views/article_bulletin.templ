@@ -4,8 +4,9 @@ import "time"
 
 // BulletinArticle is the Bulletin page (ADR-0015): what changed, who is
 // affected and what to do, why it matters, and the one first-party
-// document it reports. It is credited to the Publisher, not a byline, and
-// its date and time read in India time. Markup follows microformats2
+// document it reports. It carries its beat's House Byline, labelled as
+// one, or else the Publisher's credit; its date and time read in India
+// time. Markup follows microformats2
 // h-entry like BriefArticle; tests select on those classes, so keep them.
 templ BulletinArticle(b BulletinPage) {
 	@Layout(b.Page) {
@@ -14,7 +15,11 @@ templ BulletinArticle(b BulletinPage) {
 				<p class="article-label">Bulletin</p>
 				<h1 class="p-name">{ b.Title }</h1>
 				<p class="p-summary">{ b.Description }</p>
-				@PublisherCredit(b.Credit)
+				if b.Byline != nil {
+					@HouseByline(*b.Byline)
+				} else {
+					@PublisherCredit(b.Credit)
+				}
 				<p class="dates">
 					Published <time class="dt-published" datetime={ b.Published.Format(time.RFC3339) }>{ indiaDateTime(b.Published) }</time>
 				</p>

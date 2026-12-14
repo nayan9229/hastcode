@@ -79,3 +79,30 @@ func TestSiteYAMLAsksTheAuthorForTheAdSenseAccountHoldersName(t *testing.T) {
 		t.Errorf("the comment above owner_name = %q, want it to tell the Author to enter the AdSense account holder's name", got)
 	}
 }
+
+// Nadia Okafor's style guide (ADR-0021) has the nine sections every
+// byline guide has, plus its beat's query templates and artifact, and
+// says the version table counts toward a Bulletin's 250 words.
+func TestNadiaOkaforsStyleGuideHasTheBylineSectionsQueriesAndTableBudget(t *testing.T) {
+	const doc = "docs/editorial/bylines/nadia-okafor.md"
+	guide := readRepo(t, doc)
+	for _, h := range []string{
+		"## Area", "## Lens", "## Voice", "## How a piece opens", "## Structure and the artifact",
+		"## Query templates", "## Signature moves", "## What this byline avoids",
+		"## How it differs from the other bylines", "## Research basis",
+	} {
+		if !strings.Contains(guide, "\n"+h+"\n") {
+			t.Errorf("%s has no %q section", doc, h)
+		}
+	}
+	for _, want := range []string{
+		"Am I affected, and what do I change today?",
+		"`<CVE> am I affected`", "`<product> <CVE> fixed version`", "`<CVE> <distro>`", "`<CVE> how to check if compromised`",
+		"| Release line | Affected | Fixed in |", "not affected if",
+		"The table counts toward the 250 words", "counts every table cell (`bulletin-length`)",
+	} {
+		if !strings.Contains(guide, want) {
+			t.Errorf("%s does not say %q", doc, want)
+		}
+	}
+}

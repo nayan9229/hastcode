@@ -26,9 +26,11 @@ var areaBylines = []houseByline{
 	{"lennart-ise", "Lennart Ise", "Languages & Runtimes"},
 	{"selin-ardent", "Selin Ardent", "Briefs"},
 	{"elio-brandt", "Elio Brandt", "Repo Profiles"},
+	{"nadia-okafor", "Nadia Okafor", "security Bulletins"},
 }
 
-// withRepoBylines adds the repository's eight area byline profiles to tree.
+// withRepoBylines adds the repository's area and beat byline profiles to
+// tree.
 func withRepoBylines(t *testing.T, tree buildtest.Tree) buildtest.Tree {
 	t.Helper()
 	for _, b := range areaBylines {

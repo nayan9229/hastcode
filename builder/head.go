@@ -35,8 +35,9 @@ type articleHead struct {
 	// Published and Modified keep the frontmatter's offset; they are
 	// written as RFC 3339 so they match the visible <time> values.
 	Published, Modified time.Time
-	// Author is s.author(byline) for an Explainer or a Brief, and
-	// s.publisherCredit() for a Bulletin.
+	// Author is s.author(byline) for an Explainer, a Brief or a Bulletin
+	// with its beat's byline, and s.publisherCredit() for a Bulletin
+	// without one.
 	Author   schema.Author
 	Section  string   // articleSection: the Vertical name for Explainers
 	Keywords []string // tags

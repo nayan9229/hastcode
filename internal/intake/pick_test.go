@@ -383,9 +383,9 @@ func TestPick_BulletinSkeletonCarriesTheLeadsLinkBeatAndDate(t *testing.T) {
 	if want := "bulletins/example-runtime-4-2-1-fixes-a-header-parsing-flaw.md"; s.Path != want {
 		t.Errorf("skeleton at %s, want %s", s.Path, want)
 	}
-	wantKeys := []string{"title", "description", "tags", "published", "lead_published", "source_url", "draft"}
+	wantKeys := []string{"title", "description", "tags", "published", "lead_published", "author", "source_url", "draft"}
 	if !slices.Equal(s.Keys, wantKeys) {
-		t.Errorf("frontmatter keys %q, want %q (no author, kind, vertical, reviewed, verified or hero)", s.Keys, wantKeys)
+		t.Errorf("frontmatter keys %q, want %q (the security byline; no kind, vertical, reviewed, verified or hero)", s.Keys, wantKeys)
 	}
 	for key, want := range map[string]any{
 		"title":          advisoryLead,

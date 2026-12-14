@@ -35,7 +35,8 @@ type twin struct {
 	pageURL string
 	title   string
 	// lines are the header lines between Canonical and the attribution:
-	// kind, dates, author (a Bulletin's is the Publisher), a Brief's or
+	// kind, dates, author (a Bulletin's is its House Byline or the
+	// Publisher), a Brief's or
 	// Bulletin's Source.
 	lines []string
 	body  *markdown.Document
@@ -58,7 +59,11 @@ func writeMarkdownTwins(s *site) error {
 	for _, b := range s.publishedBulletins() {
 		lines := []string{"Kind: " + bulletinLabel}
 		lines = append(lines, s.twinDateAndVerifierLines(b.Published, time.Time{}, b.Verified)...)
-		lines = append(lines, "Author: "+views.PublicationName, "Source: "+b.SourceURL)
+		credit := views.PublicationName
+		if a := s.authors[b.Author]; a != nil {
+			credit = a.Name + " (house byline)"
+		}
+		lines = append(lines, "Author: "+credit, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: bulletinURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
 	for _, t := range twins {
