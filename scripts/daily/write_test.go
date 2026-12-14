@@ -533,12 +533,13 @@ func TestWrite_TheDraftCountsAgainstTheDailyCaps(t *testing.T) {
 	}
 }
 
-// The Makefile passes the Author's values to make write and to the
-// skeleton writer through the environment: make never expands them and no
-// recipe's text holds them, so neither make nor a shell evaluates them.
-// It runs the repo's Makefile in a scratch directory, with stand-ins for
-// scripts/write.sh and go that print what they were given.
-func TestMake_TheAuthorsValuesReachWriteAndLeadUnevaluated(t *testing.T) {
+// The Makefile passes the Author's values to make write, to the skeleton
+// writer and to the release step through the environment: make never
+// expands them and no recipe's text holds them, so neither make nor a
+// shell evaluates them. It runs the repo's Makefile in a scratch
+// directory, with stand-ins for scripts/write.sh, scripts/release.sh and
+// go that print what they were given.
+func TestMake_TheAuthorsValuesReachWriteLeadAndReleaseUnevaluated(t *testing.T) {
 	if _, err := exec.LookPath("make"); err != nil {
 		t.Skip("make is not on PATH")
 	}
@@ -546,6 +547,9 @@ func TestMake_TheAuthorsValuesReachWriteAndLeadUnevaluated(t *testing.T) {
 	copyInto(t, dir, filepath.Join("..", "..", "Makefile"), 0o644)
 	writeFile(t, filepath.Join(dir, "scripts", "write.sh"), `#!/usr/bin/env bash
 for v in LINK KEYWORD TOPIC KIND VERTICAL BEAT EXPLAINER SLUG DRY; do printf '%s=%s\n' "$v" "${!v}"; done
+`, 0o755)
+	writeFile(t, filepath.Join(dir, "scripts", "release.sh"), `#!/usr/bin/env bash
+for v in FILES REVIEWER DRY; do printf '%s=%s\n' "$v" "${!v}"; done
 `, 0o755)
 	stubs := filepath.Join(dir, "stubs")
 	writeFile(t, filepath.Join(stubs, "go"), "#!/usr/bin/env bash\nprintf 'arg=%s\\n' \"$@\"\n", 0o755)
@@ -579,6 +583,13 @@ for v in LINK KEYWORD TOPIC KIND VERTICAL BEAT EXPLAINER SLUG DRY; do printf '%s
 	for _, n := range []string{"id", "kind", "vertical", "explainer", "beat", "slug"} {
 		if !strings.Contains(out, "arg="+evil(n)+"\n") {
 			t.Errorf("make lead did not pass %s to the skeleton writer as given (want %q):\n%s", n, evil(n), out)
+		}
+	}
+	// The Author's release step: FILES and REVIEWER are typed by hand too.
+	out = run("release", "FILES="+evil("files"), "REVIEWER="+evil("reviewer"), "DRY="+evil("dry"))
+	for _, n := range []string{"FILES", "REVIEWER", "DRY"} {
+		if want := n + "=" + evil(strings.ToLower(n)); !strings.Contains(out, want+"\n") {
+			t.Errorf("the release step did not get %s as given (want %q):\n%s", n, want, out)
 		}
 	}
 	entries, _ := os.ReadDir(dir)

@@ -160,9 +160,10 @@ INTAKE_STATE ?= .intake
 WATCHLIST    ?= sources.yaml
 INTAKE_FLAGS  = -watchlist $(WATCHLIST) -config $(CONFIG) -content $(CONTENT) -state $(INTAKE_STATE)
 # The Author's values are untrusted text (a link, a title, a keyword
-# pasted from the web). They reach cmd/intake and scripts/write.sh through
-# the environment, as given: $(value) stops make expanding a $ in them
-# (a variable set on make's command line is exported, and expanded, by
+# pasted from the web, a file list or a Reviewer id typed by hand). They
+# reach cmd/intake, scripts/write.sh and scripts/release.sh through the
+# environment, as given: $(value) stops make expanding a $ in them (a
+# variable set on make's command line is exported, and expanded, by
 # default), and the recipes name them only as "$$LINK", never in their
 # own text, so no shell evaluates them either.
 override ID        := $(value ID)
@@ -177,7 +178,9 @@ override PUBLISHED := $(value PUBLISHED)
 override KEYWORD   := $(value KEYWORD)
 override TOPIC     := $(value TOPIC)
 override DRY       := $(value DRY)
-export ID KIND VERTICAL BEAT EXPLAINER LINK TITLE SLUG PUBLISHED KEYWORD TOPIC DRY
+override FILES     := $(value FILES)
+override REVIEWER  := $(value REVIEWER)
+export ID KIND VERTICAL BEAT EXPLAINER LINK TITLE SLUG PUBLISHED KEYWORD TOPIC DRY FILES REVIEWER
 # MAX_AGE=30d widens the age cutoff for one run (default 14 days: older
 # entries are recorded as seen, never listed).
 MAX_AGE  ?=
@@ -234,10 +237,9 @@ write: generate
 # Reviewer who verified the drafts (site.yaml reviewers:, ADR-0021): written
 # beside verified: and in the commit; required once a Reviewer is listed.
 # Then git push origin main and scripts/publish.sh cf. An agent never runs it.
-FILES ?=
-REVIEWER ?=
+# FILES and REVIEWER reach scripts/release.sh through the environment (above).
 release: generate
-	FILES="$(FILES)" DRY="$$DRY" REVIEWER="$(REVIEWER)" scripts/release.sh
+	FILES="$$FILES" DRY="$$DRY" REVIEWER="$$REVIEWER" scripts/release.sh
 
 # `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
 # spent:" lines (the Author fills one per draft) and print the minutes per
