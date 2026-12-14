@@ -28,10 +28,9 @@ adsense_slots:
 indexnow_key: 465f05c90b9917457c1ad83b8df48051
 # The publication's own profiles elsewhere (home Organization sameAs).
 same_as: []
-# Bulletins (ADR-0015): the switch for the third kind of Piece. Leave it
-# false until a lawyer has answered in writing whether India's IT Rules
-# 2021 Part III apply and the Author has logged 14 days of verification
-# time (Phase 0). While false, a Production build fails on any Bulletin
+# Bulletins (ADR-0015, ADR-0020): the switch for the third kind of Piece.
+# Runbook section 7 says what to do first. While false, a Production
+# build fails on any Bulletin
 # that is not a draft (rule bulletins-off) and nothing links to Bulletins;
 # Previews and make dev still show draft Bulletins. Only the Author turns
 # it on.

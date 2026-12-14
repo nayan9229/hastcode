@@ -232,10 +232,12 @@ Explainer, or two of one kind when the other has none.
 until you turn them on, section 7), or today already has a Bulletin draft
 or a live one. Then a Bulletin the Claude session picks anyway is listed
 with a `✗` and is not drafted. `Bulletins: up to 1` means it may draft
-one. It picks a Bulletin only when the reader must act (patch, upgrade,
-migrate, or meet a deadline). A lesson about how a system is built is a
-Brief instead, and one Lead never becomes two pieces. It never picks
-deals, layoffs, funding, earnings or gadgets.
+one. The rule (ADR-0020): a Brief when a live Explainer teaches the
+event's lesson, otherwise a Bulletin when the Lead is a technical change
+(a release, deprecation, advisory, root-cause report or RFC), even one
+the reader has nothing to do about. One Lead never becomes two pieces. It
+never picks funding, layoffs, earnings, acquisitions, court rulings,
+government policy, people stories, deals or gadgets.
 
 ### Step 2: verify
 
@@ -451,9 +453,9 @@ day. (ADR-0012, ADR-0015)
 
 ### Phase 0: log your minutes for 14 days
 
-Before any Bulletin (a new short kind of piece, still switched off,
-section 7) goes live, you log how long your checking takes, for 14 days (ADR-0015). That shows whether you have time for one more piece a
-day. Each morning, fill every draft's `Minutes spent: __` line and commit
+For 14 days you log how long your checking takes (ADR-0015). It no
+longer holds Bulletins back (ADR-0020, section 7); it shows whether you
+have time for one more piece a day. Each morning, fill every draft's `Minutes spent: __` line and commit
 it (Step 2). Then, any time, see your totals. It only reads; it changes
 nothing:
 
@@ -505,7 +507,7 @@ the backlog growing. Clear it by releasing two Explainers a day.
 **And why no Bulletin?** Look at the first line it printed. `Bulletins: 0`
 means Bulletins are switched off (until you turn them on), or today
 already has one, drafted or live. `Bulletins: up to 1` with no Bulletin
-picked means no fresh Lead needed the reader to act; the check list's
+picked means no fresh Lead was a technical change in scope; the check list's
 "Leads the editor rejected" says why for each one it looked at.
 
 ## 6. How to get the other kinds
@@ -586,16 +588,19 @@ not run them).
 ## 7. Bulletins: turning them on and running them
 
 A **Bulletin** is a short report (250 words at most) of one first-party
-document, such as a release, a security advisory or a regulator's
-decision: what changed, who is affected and what to do. It is credited to
+document, such as a release, a security advisory, a deprecation notice
+or an RFC: what changed in a product, platform or specification, who is
+affected, and what to do when there is anything to do. It is credited to
 HastCode, not to a byline, and at most one goes live a day, on top of the
-two Explainers and Briefs (ADR-0015).
+two Explainers and Briefs (ADR-0015, ADR-0020).
 
 Everything for Bulletins is built and switched off. Until you turn them
 on, `make daily` drafts none, `make release` releases none, and the live
-site has no Bulletins section. Turn them on only after both gates below.
+site has no Bulletins section. Nothing else has to happen first: ADR-0020
+dropped the two conditions ADR-0015 set (a lawyer's answer and Phase 0's
+14 days). The two notes below are advice.
 
-### Gate 1: a lawyer's written answer
+### Advice: ask a lawyer about India's IT Rules
 
 India's IT Rules 2021, Part III, set duties for publishers of "news and
 current affairs content". Whether they reach HastCode is a legal
@@ -611,30 +616,34 @@ Send section 4.7 of `docs/research/tech-news-section.md` with the
 question as background. It quotes the rules and court orders we read,
 and it says it is not legal advice.
 
+You need not wait for the answer to turn Bulletins on: you publish with
+the question open and accept that risk (ADR-0020). Keeping Bulletins
+technical (never funding, layoffs, earnings, acquisitions, court rulings,
+government policy or people stories) lowers the chance that Part III
+applies; it does not settle it.
+
 When the answer comes, record it in ticket 13
 (`.scratch/hastcode-bulletins/issues/13-turn-bulletins-on.md`): at the
 bottom, under `## Comments`, write the date of the answer and, in one or
 two lines, what it says. Keep the letter itself with your own papers. If
 it says Part III applies, do each duty it lists, or give each one its own
-ticket, before you go on.
+ticket.
 
-### Gate 2: Phase 0 has ended
+### Advice: look at your checking time
 
-Phase 0 is your 14 days of `Minutes spent` lines (section 4, "Phase 0:
-log your minutes for 14 days"). See where it stands (read-only):
+Your `Minutes spent` lines (section 4, "Phase 0: log your minutes for 14
+days") no longer hold Bulletins back (ADR-0020), but they still show
+whether one more short piece a day fits your mornings. See them
+(read-only):
 
 ```sh
 make minutes
 ```
 
-The gate is passed when its last line says `the 14 days ended on
-<date>` and nothing is listed under "Not filled in". Copy its `14-day
-average` line into ticket 13, under `## Comments`.
-
-Then look at what one Brief costs you (its `Minutes spent` lines in the
-check lists): a Bulletin is the same size, one Source and 250 words at
-most. If your average plus one more Brief does not fit the time you have
-each morning, leave Bulletins off and write that in ticket 13.
+A Bulletin costs about what a Brief does (its `Minutes spent` lines in
+the check lists): one Source and 250 words at most. If your average plus
+one more Brief does not fit the time you have each morning, you may
+leave Bulletins off for now.
 
 ### Turn them on
 
@@ -675,8 +684,8 @@ A Bulletin goes through the normal morning (section 4). Only this
 differs:
 
 - **Drafted.** `make daily` drafts at most one, only for today, and only
-  when the reader must act (section 4, "When does `make daily` draft a
-  Bulletin?"). To start one from a Lead yourself:
+  for a technical change no live Explainer teaches as a Brief (section 4,
+  Step 1). To start one from a Lead yourself:
   `make lead ID=<id> KIND=bulletin` (section 6, Option B). The rules are
   in `docs/editorial/bulletin-writing-guide.md`.
 - **Verified.** Like a Brief, against its one Source (section 4,
@@ -814,5 +823,5 @@ well (research §3.8).
 - **Draft**: `draft: true` in the file; shows locally and in previews, never in production.
 - **Verified**: `verified: YYYY-MM-DD`; your record that every claim was checked.
 - **Reviewer**: a real, named person who verified a draft; `reviewer:` records who, beside `verified:`.
-- **Phase 0**: the first 14 days you log your checking minutes (`make minutes`), before any Bulletin goes live.
+- **Phase 0**: the first 14 days you log your checking minutes (`make minutes`); a record, no longer a condition for Bulletins (ADR-0020).
 - **Publish**: a git tag made by `scripts/publish.sh`; `cf` is production, `vl` is QA.
