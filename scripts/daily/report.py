@@ -60,6 +60,10 @@ def self_edit(kind):
 CHECKLIST_ITEMS = checklist()
 # One per drafted Piece; scripts/daily/minutes.py reads it back.
 MINUTES = "Minutes spent: __"
+# One per drafted Piece (ADR-0021): the Reviewer who takes the draft writes
+# their id from site.yaml's reviewers here, so the Author releases it under
+# the right name. Nothing reads it back: the release takes REVIEWER=.
+REVIEWER = "Reviewer: __"
 picked = json.load(open(run / "picked.json"))
 select = json.load(open(run / "select.json"))
 
@@ -134,7 +138,7 @@ for p in picked:
     if c.get("unconfirmed"):
         lines += ["**Fact-checker could not confirm:**"] + [f"- [ ] {x}" for x in c["unconfirmed"]] + [""]
     lines += self_edit(p["kind"])
-    lines += [MINUTES, ""]  # Phase 0 (ADR-0015): the Author fills it in; make minutes totals it
+    lines += [MINUTES, REVIEWER, ""]  # Phase 0 (ADR-0015): make minutes totals the minutes
     if c.get("fixed") or c.get("removed"):
         lines += ["<details><summary>What the fact-checker changed</summary>", ""] \
             + [f"- Fixed: {x}" for x in c.get("fixed", [])] + [f"- Removed: {x}" for x in c.get("removed", [])] + ["", "</details>", ""]
@@ -147,7 +151,10 @@ head = [] if q.exists() else [f"# Daily review queue, {day}", "",
         "Drafted by `make daily` (ADR-0009). Every Piece is `draft: true` and unverified. "
         f"First tick each draft's self-edit boxes while you read it, before you verify ([the checklist]({CHECKLIST_LINK})): "
         "they check the writing, not the facts, and the self-edit does not replace verification. "
-        "Then verify every claim against its Source, then `make release` (ADR-0012): it sets `verified:`, removes `draft: true` and keeps each Publication Day. "
+        "Then a Reviewer verifies every claim against its Source and writes their id (site.yaml's `reviewers`) in the draft's `Reviewer: __` line, "
+        "and the Author releases the drafts each Reviewer verified with `make release REVIEWER=<that id>` (ADR-0012, ADR-0021; "
+        "while site.yaml lists no Reviewer, the Author verifies and releases without `REVIEWER=`): "
+        "it sets `verified:`, removes `draft: true` and keeps each Publication Day. "
         "Ticked self-edit boxes never stand in for `verified:`. "
         "When you finish a draft, replace the `__` in its `Minutes spent: __` line with the whole minutes you spent on it, "
         "reading and checking included (Phase 0, ADR-0015; `make minutes` totals them). "

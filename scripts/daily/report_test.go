@@ -233,6 +233,43 @@ func TestEachDraftGetsOneBlankMinutesLineAfterItsSelfEditBoxes(t *testing.T) {
 	}
 }
 
+// Named Reviewers (ADR-0021): every drafted Piece gets one blank
+// "Reviewer" line, straight after its Minutes spent line, for the person
+// who takes it, so the Author sees who verified what before releasing.
+const reviewerLine = "Reviewer: __"
+
+func TestEachDraftGetsOneBlankReviewerLineBesideItsMinutesLine(t *testing.T) {
+	q := writeQueue(t)
+	for _, title := range []string{"Retry storms", "Acme's queue outage"} {
+		e := entry(t, q, title)
+		if n := strings.Count(e, reviewerLine); n != 1 {
+			t.Errorf("%q entry: want one %q line, got %d:\n%s", title, reviewerLine, n, e)
+			continue
+		}
+		if !strings.Contains(e, "\n"+minutesLine+"\n"+reviewerLine+"\n") {
+			t.Errorf("%q entry: the %q line does not follow the %q line:\n%s", title, reviewerLine, minutesLine, e)
+		}
+	}
+	if n := strings.Count(q, "\nReviewer:"); n != 2 {
+		t.Errorf("want 2 Reviewer lines (one per drafted Piece, none for the Lead not drafted), got %d:\n%s", n, q)
+	}
+}
+
+func TestOpeningSaysAReviewerVerifiesAndTheAuthorReleases(t *testing.T) {
+	q := writeQueue(t)
+	open := q[:strings.Index(q, "\n## Run ")]
+	for _, want := range []string{
+		"a Reviewer verifies every claim against its Source",
+		"`Reviewer: __` line",
+		"the Author releases",
+		"REVIEWER=",
+	} {
+		if !strings.Contains(open, want) {
+			t.Errorf("opening paragraph lacks %q:\n%s", want, open)
+		}
+	}
+}
+
 func TestOpeningSaysTheMinutesLineNeverStandsInForVerified(t *testing.T) {
 	q := writeQueue(t)
 	open := q[:strings.Index(q, "\n## Run ")]
