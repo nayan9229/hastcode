@@ -13,29 +13,71 @@ type Owner struct {
 	Profiles []Link
 }
 
+// Reviewer is one of site.yaml's reviewers as About names them: their
+// name and their public profiles (same_as).
+type Reviewer struct {
+	Name     string
+	Profiles []Link
+}
+
 // OwnerSection is the About page's "Who writes HastCode" section (ADR-0015,
-// ADR-0019), inserted by the builder: the Author as the one person behind
-// HastCode, when owner is non-nil, then every House Byline and the
-// sentence saying they are house names. It never says the Pieces are made
-// by people alone (ADR-0014's honesty guard).
-templ OwnerSection(owner *Owner, bylines []Link) {
+// ADR-0019, ADR-0021), inserted by the builder: the Author, when owner is
+// non-nil, then the Reviewers, then every House Byline and the sentence
+// saying they are house names. While no Reviewer is configured the Author
+// is the one person who verifies every piece; once one is, the Reviewers
+// verify and the Author releases, and the page says so. It never says the
+// Pieces are made by people alone (ADR-0014's honesty guard), and never
+// claims a team.
+templ OwnerSection(owner *Owner, reviewers []Reviewer, bylines []Link) {
 	<h2 id={ OwnerSectionID }>Who writes HastCode</h2>
 	if owner != nil {
-		<p>HastCode is run by one person, { owner.Name }, who researches, verifies and edits every piece, checks every claim against its first-party source before release, and is accountable for everything HastCode publishes.</p>
+		if len(reviewers) > 0 {
+			<p>HastCode is run by one person, { owner.Name }, who releases every piece and is accountable for everything HastCode publishes.</p>
+		} else {
+			<p>HastCode is run by one person, { owner.Name }, who researches, verifies and edits every piece, checks every claim against its first-party source before release, and is accountable for everything HastCode publishes.</p>
+		}
 		if len(owner.Profiles) > 0 {
 			<p>{ owner.Name } elsewhere:</p>
-			<ul>
-				for _, p := range owner.Profiles {
-					<li><a href={ templ.SafeURL(p.URL) }>{ p.Name }</a></li>
-				}
-			</ul>
+			@profileList(owner.Profiles)
 		}
 	}
+	if len(reviewers) > 0 {
+		<p>These people verify HastCode's pieces as its Reviewers: each checks every claim against its first-party source before the Author releases it, and a verified piece names who checked it.</p>
+		<ul>
+			for _, r := range reviewers {
+				<li>{ r.Name }{ profileSeparator(len(r.Profiles)) }@commaList(r.Profiles)</li>
+			}
+		</ul>
+	}
 	<p>Every Explainer and Brief is credited to one of HastCode's house bylines:</p>
+	@profileList(bylines)
+	<p>These bylines are house names, not real individuals.</p>
+}
+
+// profileList lists links, one per item.
+templ profileList(links []Link) {
 	<ul>
-		for _, b := range bylines {
-			<li><a href={ templ.SafeURL(b.URL) }>{ b.Name }</a></li>
+		for _, l := range links {
+			<li><a href={ templ.SafeURL(l.URL) }>{ l.Name }</a></li>
 		}
 	</ul>
-	<p>These bylines are house names, not real individuals.</p>
+}
+
+// profileSeparator puts a colon between a name and its profiles, when it
+// has any.
+func profileSeparator(profiles int) string {
+	if profiles == 0 {
+		return ""
+	}
+	return ": "
+}
+
+// commaList links each link, separated by commas.
+templ commaList(links []Link) {
+	for i, l := range links {
+		if i > 0 {
+			{ ", " }
+		}
+		<a href={ templ.SafeURL(l.URL) }>{ l.Name }</a>
+	}
 }
