@@ -7,9 +7,9 @@
 # while site.yaml's bulletins_enabled is false, a production build fails
 # on any Bulletin that is not a draft (bulletins-off). A Bulletin is
 # credited to HastCode, the Publisher: it has no author, and no kind,
-# vertical or reviewed either. `verified:` is added by the Author alone,
-# after checking every claim against its Source (ADR-0007); an agent
-# never writes it.
+# vertical or reviewed either. `verified:` and `reviewer:` are written by
+# the Author's Release alone, once a Reviewer has checked every claim
+# against its Source (ADR-0007, ADR-0021); an agent never writes them.
 title: "TODO(author): {product} {version or change}: what changed, in a few words"
 description: "TODO(author): one sentence, 150 characters at most: what changed and what the Reader should do."
 tags: ["TODO(author): the beat tag (security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-regulation), then one to three lower-case tags"]

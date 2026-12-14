@@ -60,7 +60,10 @@ summary, then runs Lighthouse CI against it. Production builds never
 contain drafts.
 
 **Publish flow.** Verify the draft, then `make release` (ADR-0012: lifts
-`draft: true`, sets `verified`, keeps `published`, builds, commits); merge
+`draft: true`, sets `verified` and, with `REVIEWER=`, the Reviewer who
+verified it (ADR-0021, "Reviewers" under Conventions), keeps `published`,
+builds, commits; two Reviewers on one day release separately, each with
+its own `FILES=`); merge
 to `main` if on a branch (that only runs the tests). Then, on an up-to-date, clean `main`:
 `scripts/publish.sh vl` deploys that commit to the QA Target
 (https://qa.hastcode.com/); check it; `scripts/publish.sh cf` deploys the
@@ -316,7 +319,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `api/subscribe.go` | Vercel Go function entry (package `handler`, `func Handler`). Wiring only. No other `.go` files here: each becomes a function. |
 | `cmd/subscribe/` | Local run of the subscribe function plus the built site, behind the built `config.json` routes. |
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
-| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015, ADR-0016): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Today` (today's open slots by the split, for `make daily`), `NewPlacement`/`Apply` (moves the Explainer drafts a release would hold to an open day, for `make daily`), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; with no files it releases what fits each day by the split and `Plan.OverCap` lists the rest, `Hold` says what to do with each; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-today`, `-place`, `-site`), and reads `bulletins_enabled` from `-site` through `builder.LoadConfig`; the script runs it, then the production build, then commits. See "Intake". |
+| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015, ADR-0016): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Today` (today's open slots by the split, for `make daily`), `NewPlacement`/`Apply` (moves the Explainer drafts a release would hold to an open day, for `make daily`), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; with no files it releases what fits each day by the split and `Plan.OverCap` lists the rest, `Hold` says what to do with each; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `ChooseReviewer` and `Plan.Reviewer` (the Reviewer a release records, from the configured ones passed in, ADR-0021). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-today`, `-place`, `-site`, `-reviewer`), and reads `bulletins_enabled` and `reviewers` from `-site` through `builder.LoadConfig`; its tests (`cmd/release/main_test.go`) build it and run it over fixture content; the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
 | `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical, then Briefs, then live Bulletins). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
@@ -326,7 +329,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_write_unlist_later_listing_pages.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
-| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who writes HastCode"; blank warns with `owner-name` and the section names nobody, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions), `owner_same_as` (the owner's public profiles, absolute https URLs or the build fails with `owner-links`; the sameAs of every verified Piece's `reviewedBy`; only the Author enters them). |
+| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who writes HastCode"; blank warns with `owner-name` and the section names nobody, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions), `owner_same_as` (the owner's public profiles, absolute https URLs or the build fails with `owner-links`; the sameAs of the `reviewedBy` of every verified Piece without a Reviewer; only the Author enters them), `reviewers` (the Reviewers, ADR-0021: `id`, `name`, `same_as`; ships empty; see "Reviewers" under Conventions). |
 | `package.json` | Pinned Node build tools (`beautiful-mermaid`, `pagefind`). Not a JS app. |
 
 Planned homes for parallel tickets: editorial gates -> `builder/step_validate_*.go`;
@@ -554,6 +557,29 @@ Person with `owner_same_as` as `sameAs` (`builder/verifier.go`). The
 `owner-links` (`step_validate_owner_links.go`) fails any `owner_same_as`
 entry that is not an absolute https URL. Tests:
 `builder/verified_by_test.go`.
+
+**Reviewers** (ADR-0021). `site.yaml`'s `reviewers` lists the real people
+who verify drafts (`builder.Reviewer`: `id`, `name`, `same_as`); it ships
+empty and only the Author fills it. The release names one with
+`REVIEWER=<id>` (`cmd/release -reviewer`): it writes `reviewer: <id>`
+under `verified:` on every Piece it releases, the plan's lines end with
+the Reviewer's name, and the commit reads "Release <day>: <titles>,
+verified by <name>". With no Reviewers configured the release takes none
+and behaves as before; once one is, a release without `REVIEWER=`, or
+with an id not listed, is refused with the usage (exit 2) before any file
+changes. Two Reviewers on one day are two releases, each with its own
+`FILES=`. A Piece with a `reviewer` shows "Verified by <their name> on
+<date>", linking their first profile, in its header and twin, and its
+`reviewedBy` is that Person with their `same_as`; a Piece without one
+keeps the owner (above). Rules: `reviewer-unknown`
+(`step_validate_reviewer_known.go`, a Piece's id not in the list),
+`reviewers` (an entry without an id or a name, or an id twice),
+`reviewer-links` (a profile that is not an absolute https URL) and
+`reviewer-not-byline` (an id or name that is an Author file's: a Reviewer
+is never a House Byline and never gets an Author page), the last three in
+`step_validate_reviewers.go`. Agents never write `reviewer:`, as they
+never write `verified:`. Tests: `builder/reviewer_test.go`,
+`internal/release/reviewer_test.go`, `cmd/release/main_test.go`.
 
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown
