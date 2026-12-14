@@ -13,6 +13,7 @@
 - [ ] A slug already used by any Piece is refused, as in `make daily`
 - [ ] The draft counts against the daily caps: the release step holds it like any other draft over the cap
 - [ ] The Author's inputs reach the script through the environment and are quoted everywhere; nothing from them is evaluated by a shell; the security-audit skill's checklist is run and its result noted in the comments
+- [ ] Every value `make write` passes on to the skeleton writer (link, kind, Vertical, beat, Explainers, slug) reaches it through the environment or is validated against its closed set first: today the skeleton target writes `ID`, `KIND`, `VERTICAL`, `EXPLAINER` and `BEAT` into its recipe text (ticket 03's comments)
 - [ ] The review packet lists what the daily review queue lists for a draft, plus the Author's original input
 - [ ] The command refuses to start with uncommitted tracked changes, as `make daily` does
 - [ ] The drafting and fact-checking instructions are the daily ones, read from the same files; none is copied
