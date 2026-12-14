@@ -14,7 +14,7 @@ MODE    ?= production
 # Extra builder flags, e.g. FLAGS=-skip-search-index with MODE=preview.
 FLAGS   ?=
 
-.PHONY: generate build test vet check dev adapt prune-images lint-workflows lint lint-scripts vuln secrets hooks-install fetch refresh intake lead lead-dismiss daily release crawl-check minutes
+.PHONY: generate build test vet check dev adapt prune-images lint-workflows lint lint-scripts vuln secrets hooks-install fetch refresh intake lead lead-dismiss daily write release crawl-check minutes
 
 # `make dev`: build (preview mode by default, so drafts show) and serve the
 # output plus the subscribe function behind the built config.json routes
@@ -159,18 +159,25 @@ refresh:
 INTAKE_STATE ?= .intake
 WATCHLIST    ?= sources.yaml
 INTAKE_FLAGS  = -watchlist $(WATCHLIST) -config $(CONFIG) -content $(CONTENT) -state $(INTAKE_STATE)
-ID       ?=
-KIND     ?=
-VERTICAL ?=
-BEAT     ?=
-# A link and its title are untrusted text. They reach cmd/intake through
-# the environment, as given: $(value) stops make expanding a $ in them,
-# and the recipe names them only as "$$LINK", never in its own text.
+# The Author's values are untrusted text (a link, a title, a keyword
+# pasted from the web). They reach cmd/intake and scripts/write.sh through
+# the environment, as given: $(value) stops make expanding a $ in them
+# (a variable set on make's command line is exported, and expanded, by
+# default), and the recipes name them only as "$$LINK", never in their
+# own text, so no shell evaluates them either.
+override ID        := $(value ID)
+override KIND      := $(value KIND)
+override VERTICAL  := $(value VERTICAL)
+override BEAT      := $(value BEAT)
+override EXPLAINER := $(value EXPLAINER)
 override LINK      := $(value LINK)
 override TITLE     := $(value TITLE)
 override SLUG      := $(value SLUG)
 override PUBLISHED := $(value PUBLISHED)
-export LINK TITLE SLUG PUBLISHED
+override KEYWORD   := $(value KEYWORD)
+override TOPIC     := $(value TOPIC)
+override DRY       := $(value DRY)
+export ID KIND VERTICAL BEAT EXPLAINER LINK TITLE SLUG PUBLISHED KEYWORD TOPIC DRY
 # MAX_AGE=30d widens the age cutoff for one run (default 14 days: older
 # entries are recorded as seen, never listed).
 MAX_AGE  ?=
@@ -184,8 +191,8 @@ intake: generate
 # Both refuse to start without ID= (the command refuses an empty ID too),
 # so a forgotten ID is a usage error, never a full run.
 lead-dismiss: generate
-	@test -n "$(ID)" || { echo "usage: make lead-dismiss ID=<id> (IDs are in $(INTAKE_STATE)/queue.md)" >&2; exit 2; }
-	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -dismiss "$(ID)"
+	@test -n "$$ID" || { echo "usage: make lead-dismiss ID=<id> (IDs are in $(INTAKE_STATE)/queue.md)" >&2; exit 2; }
+	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -dismiss "$$ID"
 # `make daily` (ADR-0009): Intake, then Claude Code (claude -p) chooses,
 # picks, drafts and fact-checks today's Pieces and commits them as drafts
 # with the Author's check list. Never verifies, pushes or tags.
@@ -198,7 +205,22 @@ lead-dismiss: generate
 # open day (ADR-0016); plus at most one Bulletin, outside TOTAL, only while
 # site.yaml's bulletins_enabled is true and today has none yet (ADR-0015).
 daily: generate
-	BRIEFS="$(BRIEFS)" EXPLAINERS="$(EXPLAINERS)" BACKLOG="$(BACKLOG)" PARALLEL="$(PARALLEL)" DRY="$(DRY)" LOOKBACK="$(LOOKBACK)" TOTAL="$(TOTAL)" scripts/daily.sh
+	BRIEFS="$(BRIEFS)" EXPLAINERS="$(EXPLAINERS)" BACKLOG="$(BACKLOG)" PARALLEL="$(PARALLEL)" DRY="$$DRY" LOOKBACK="$(LOOKBACK)" TOTAL="$(TOTAL)" scripts/daily.sh
+
+# `make write` (ADR-0021): one Piece from a link, a keyword or a topic,
+# any one or several: LINK='https://…' (the document is the Source),
+# KEYWORD='…' or TOPIC='…' (a first-party Source is searched for; none
+# stops the run, writing nothing). One resolving session gives the kind,
+# beat or Vertical, slug and aim; KIND=, VERTICAL=, BEAT=, EXPLAINER= (a
+# Brief's Explainers) and SLUG= override them. The skeleton comes from
+# cmd/intake -link and make daily's own step drafts and fact-checks it;
+# the draft (draft: true, no verified:) and its review packet, in
+# .scratch/daily/<date>/review-queue.md, are committed on the current
+# branch. It counts against its day's caps like any draft. DRY=1 prints
+# the plan and writes nothing. Every value reaches scripts/write.sh
+# through the environment (above). Never pushes or tags.
+write: generate
+	LINK="$$LINK" KEYWORD="$$KEYWORD" TOPIC="$$TOPIC" KIND="$$KIND" VERTICAL="$$VERTICAL" BEAT="$$BEAT" EXPLAINER="$$EXPLAINER" SLUG="$$SLUG" DRY="$$DRY" scripts/write.sh
 
 # `make release` (ADR-0012): the Author's release step after verifying the
 # review queue. Every draft that fits its day (ADR-0016: one Brief and one
@@ -215,7 +237,7 @@ daily: generate
 FILES ?=
 REVIEWER ?=
 release: generate
-	FILES="$(FILES)" DRY="$(DRY)" REVIEWER="$(REVIEWER)" scripts/release.sh
+	FILES="$(FILES)" DRY="$$DRY" REVIEWER="$(REVIEWER)" scripts/release.sh
 
 # `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
 # spent:" lines (the Author fills one per draft) and print the minutes per
@@ -244,8 +266,8 @@ crawl-check: generate
 	go run ./cmd/crawlcheck -config $(CONFIG) $(CRAWL_FLAGS)
 
 lead: generate
-	@test -n "$(ID)$$LINK" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] [SLUG=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=), or make lead LINK=<url> KIND=… [TITLE=…] [SLUG=…] [PUBLISHED=<RFC 3339>] and the same options (a link outside the queue; KIND=bulletin needs PUBLISHED=)" >&2; exit 2; }
-	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) $(if $(ID),-pick "$(ID)") $(if $(LINK),-link "$$LINK" -title "$$TITLE" -published "$$PUBLISHED") -slug "$$SLUG" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)" -beat "$(BEAT)"
+	@test -n "$$ID$$LINK" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] [SLUG=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=), or make lead LINK=<url> KIND=… [TITLE=…] [SLUG=…] [PUBLISHED=<RFC 3339>] and the same options (a link outside the queue; KIND=bulletin needs PUBLISHED=)" >&2; exit 2; }
+	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) $(if $(ID),-pick "$$ID") $(if $(LINK),-link "$$LINK" -title "$$TITLE" -published "$$PUBLISHED") -slug "$$SLUG" -kind "$$KIND" -vertical "$$VERTICAL" -explainer "$$EXPLAINER" -beat "$$BEAT"
 
 dev:
 	$(MAKE) build MODE=$(DEV_MODE)

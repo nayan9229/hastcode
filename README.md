@@ -1139,6 +1139,7 @@ make lead ID=opu7b35z         # start a draft skeleton (KIND=… VERTICAL=… ov
 make lead ID=kp36dgi3 KIND=brief EXPLAINER=metastable-failures  # a Brief names the Explainer(s) it links
 make lead ID=q4wz7c2m KIND=bulletin   # a Bulletin takes its Source's beat (BEAT=security etc. supplies or overrides it)
 make lead LINK='https://example.com/blog/post' KIND=concept VERTICAL=distributed-systems TITLE='…'  # a link outside the queue
+make write KEYWORD='…'        # one Piece, drafted and fact-checked, from a link, keyword or topic ("Writing on request")
 # same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B] [-slug S]]
 #          go run ./cmd/intake -link URL -kind K [-title T] [-slug S] [-published RFC3339] [-vertical V] [-explainer S[,S]] [-beat B]
 #          -watchlist sources.yaml -config site.yaml -content content -state .intake [-templates docs/editorial]
@@ -1470,6 +1471,40 @@ today in India, and `make daily` names its review queue and commit after
 the India day. Every day rule reads a Piece's day in its own offset (the
 verified and publish-pace gates, `GapDays`, `make release`), so live
 Pieces keep their UTC timestamps and nothing already published moves.
+
+**Writing on request** (`make write`, ADR-0021; `scripts/write.sh`):
+one Piece from a link, a keyword or a topic, any one or several.
+
+```sh
+make write LINK='https://…' | KEYWORD='…' | TOPIC='…' [KIND=…] [VERTICAL=…] [BEAT=…] [EXPLAINER=slug[,slug]] [SLUG=…] [DRY=1]
+```
+
+The values are untrusted text: the Makefile passes them through the
+environment (`override X := $(value X)`, exported, named in recipes only
+as `"$$X"`, which also now holds for `make lead`'s `ID`, `KIND`,
+`VERTICAL`, `BEAT` and `EXPLAINER`), and `scripts/daily/resolve.py check`
+refuses, before any session, no input at all, a link that is not an
+absolute `http` or `https` address (cmd/intake's own rule, copied), a
+control character, and any override outside its closed set (the
+chooser's kinds and beats, site.yaml's Verticals, a slug's shape, live
+Explainers, a slug no Piece uses). One resolving session
+(`scripts/daily/resolve.md`, read-only tools; it judges by
+`scripts/daily/select.md`, read in place, never copied) returns one pick
+of `SELECT_SCHEMA` (now in `scripts/daily/session.sh`, shared by both
+scripts) plus the Source's address and date, or `no-source` (no link and
+no first-party document found: the run stops, writing nothing) or
+`not-viable`. `resolve.py plan` puts the overrides over its choices,
+refuses what `make daily`'s plan and the skeleton writer refuse, and
+prints the plan: what was asked, Source, kind, beat or Vertical, slug,
+angle, aim and today's caps. `DRY=1` stops there. Otherwise
+`cmd/intake -link` writes the skeleton (dated now in India, so it counts
+against the day's caps and `make release` holds it like any draft over
+them), `scripts/daily.sh __piece` drafts and fact-checks it with
+`draft.md` and `check.md`, and `report.py` appends its entry, with
+"Asked for", to `.scratch/daily/<date>/review-queue.md`; the draft and
+that file are committed on the current branch. It refuses to start with
+uncommitted tracked changes. Logs: `.intake/write/<run>/`. Tests:
+`scripts/daily/write_test.go`, with Claude Code stood in for.
 
 **The daily rhythm** (ADR-0009): run `make daily` each morning. It runs
 Intake, then a headless Claude Code session (`claude -p`, on the Author's

@@ -174,12 +174,13 @@ func dryRun(t *testing.T, s dryRunSetup) dryRunResult {
 		calls: strings.Split(strings.TrimSpace(string(calls)), "\n")}
 }
 
-// scratchRoot is a scratch repo root holding scripts/daily.sh and
-// scripts/daily/ as they are in the repo.
+// scratchRoot is a scratch repo root holding scripts/daily.sh,
+// scripts/write.sh and scripts/daily/ as they are in the repo.
 func scratchRoot(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	copyInto(t, filepath.Join(root, "scripts"), filepath.Join("..", "daily.sh"), 0o755)
+	copyInto(t, filepath.Join(root, "scripts"), filepath.Join("..", "write.sh"), 0o755)
 	for _, p := range []string{"*.py", "*.md", "*.sh"} {
 		copyInto(t, filepath.Join(root, "scripts", "daily"), p, 0o755)
 	}

@@ -570,6 +570,36 @@ queue or picked: the error names that Lead's ID, so pick it with `ID=`.
 The link is recorded as picked, so `make intake` never lists the same
 document as a new Lead.
 
+**Option B, all the way to a draft: `make write`.** Give a link, a
+keyword or a topic (any one, or several) and get one draft, drafted and
+fact-checked exactly as `make daily` does it, plus its review packet.
+
+```sh
+make write LINK='https://go.dev/doc/devel/release#go1.27.3' DRY=1   # see the plan first, writes nothing
+make write LINK='https://go.dev/doc/devel/release#go1.27.3'         # the document itself is the Source
+make write KEYWORD='go request smuggling fix'                       # finds the first-party Source
+make write TOPIC='how retry budgets stop retry storms' KIND=concept VERTICAL=distributed-systems
+make write KEYWORD='acme cache outage' EXPLAINER=metastable-failures SLUG=acme-cache-outage
+```
+
+One Claude session reads the request and chooses what `make daily`'s
+chooser would: the first-party Source, the kind, the beat or Vertical,
+the slug and the aim (the queries the page answers). With no link it
+searches for the company's or project's own document; when there is
+none it stops, says why, and writes nothing. Override any choice with
+`KIND=`, `VERTICAL=`, `BEAT=`, `EXPLAINER=` (a Brief's live Explainers)
+or `SLUG=`; a value outside its list, a used slug or a link that is not
+an `http` or `https` address is refused before any session starts.
+`DRY=1` prints the plan (Source, kind, beat or Vertical, slug, aim and
+today's open slots) and writes nothing. Without it the skeleton comes
+from the link (as with `LINK=` above), the daily drafter and
+fact-checker write it, and the draft and its review packet (an entry in
+`.scratch/daily/<date>/review-queue.md`, with what you asked for) are
+committed on your branch. It starts only with no uncommitted changes to
+tracked files. The draft keeps `draft: true` and is dated today: it
+counts against today's slots, and `make release` holds it like any other
+draft when the day is full. Keep the values in single quotes.
+
 **Option C, write from scratch, no Lead:** copy the template
 `docs/editorial/<kind>-template.md` into the right folder, keep
 `draft: true`, follow the writing guide, then self-edit with
@@ -808,6 +838,7 @@ well (research §3.8).
 | `.scratch/hastcode-bulletins/weekly-checks.md` | Your weekly Bulletins numbers, once they are live (section 7) |
 | `.intake/queue.md` | Current Leads with IDs (local, not committed) |
 | `.intake/daily/<run>/` | Logs and cost of each `make daily` run |
+| `.intake/write/<run>/` | Logs and cost of each `make write` run |
 | `docs/editorial/` | Templates and writing guides per kind, and the self-edit checklist |
 | `sources.yaml` | The watched websites; add one with a reason in the commit. The Bulletin ones are at the end, each with a `terms` note saying what its website allows |
 
