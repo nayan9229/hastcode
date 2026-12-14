@@ -53,9 +53,9 @@ type options struct {
 	// (`make lead-dismiss` without ID=) is a usage error, never a run.
 	dismiss, pick string
 	// checkLink is -check-link: make write's check before its session.
-	checkLink string
-	set           map[string]bool
-	pickOptions   intake.PickOptions
+	checkLink   string
+	set         map[string]bool
+	pickOptions intake.PickOptions
 	// link is -link, -title and -published: a document outside the queue.
 	// The link and title are untrusted text, passed on as they are.
 	link      intake.LinkLead
