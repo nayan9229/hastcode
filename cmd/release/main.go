@@ -16,9 +16,17 @@
 // draft leaves them as drafts and says so on stderr; one named in -files
 // is refused) and the allowance is 0.
 //
+// A release records the Reviewer who verified its drafts (ADR-0021):
+// -reviewer is an id from site.yaml's reviewers, written as reviewer:
+// beside each Piece's verified:. While site.yaml lists no Reviewers a
+// release takes none, as before; once one is listed, a release without
+// -reviewer, or with one not listed, is refused with the usage (exit 2)
+// before any file changes.
+//
 // A release prints one line per Piece, tab-separated: "release" (dry) or
 // "released", the content-relative path, the Publication Day, the verified
-// day it gets, the title. A release of every draft takes what fits each
+// day it gets, the title, and, with a Reviewer, their name (the release
+// commit names them). A release of every draft takes what fits each
 // day's caps by the split (ADR-0016) and prints one stderr line per draft
 // it holds, saying what to do; with -files a day over a cap is refused.
 // -bulletin-allowance prints only the number on stdout and, when it is 0,
@@ -56,6 +64,7 @@ func main() {
 	place := flag.Bool("place", false, "move each stranded Explainer draft (held for its day's cap) to an open day inside -lookback, else today, and exit; with -dry print only")
 	allowance := flag.Bool("bulletin-allowance", false, "print how many Bulletins make daily may draft today (0 or 1), write nothing, and exit")
 	nowFlag := flag.String("now", "", "the clock, RFC 3339 (default: now), read in India time")
+	reviewerID := flag.String("reviewer", "", "the id, in site.yaml's reviewers, of the Reviewer who verified the drafts released; required once one is configured")
 	flag.Parse()
 
 	// The clock is read in India time (content.India), the one make lead
@@ -137,10 +146,17 @@ func main() {
 		}
 		return
 	}
+	reviewer, err := release.ChooseReviewer(*reviewerID, reviewers(cfg))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "release:", err)
+		flag.Usage()
+		os.Exit(2)
+	}
 	plan, err := release.NewPlan(*contentDir, strings.Fields(strings.ReplaceAll(*files, ",", " ")), now, bulletins)
 	if err != nil {
 		fail(err)
 	}
+	plan.Reviewer = reviewer
 	if len(plan.Held) > 0 {
 		fmt.Fprintf(os.Stderr, "release: left as drafts, because bulletins_enabled is false in %s (ADR-0015): %s\n", *site, release.Paths(plan.Held))
 	}
@@ -154,8 +170,21 @@ func main() {
 		fail(err)
 	}
 	for _, p := range plan.Releases {
-		fmt.Printf("%s\t%s\t%s\t%s\t%s\n", verb, p.Path, p.Day(), plan.Verified(p), p.Title)
+		line := fmt.Sprintf("%s\t%s\t%s\t%s\t%s", verb, p.Path, p.Day(), plan.Verified(p), p.Title)
+		if reviewer != nil {
+			line += "\t" + reviewer.Name
+		}
+		fmt.Println(line)
 	}
+}
+
+// reviewers are site.yaml's Reviewers as the release records them.
+func reviewers(cfg builder.Config) []release.Reviewer {
+	var out []release.Reviewer
+	for _, r := range cfg.Reviewers {
+		out = append(out, release.Reviewer{ID: r.ID, Name: r.Name})
+	}
+	return out
 }
 
 func fail(err error) {

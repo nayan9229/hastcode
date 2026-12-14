@@ -283,6 +283,9 @@ type Plan struct {
 	// because their Publication Day has no slot left for them (ADR-0016),
 	// by path. Hold says what the Author can do with each.
 	OverCap []Piece
+	// Reviewer is who verified the Releases (ChooseReviewer); nil writes
+	// no reviewer line, as before the Reviewer record (ADR-0021).
+	Reviewer *Reviewer
 }
 
 // Verified is the verified day a released Piece gets: the plan's clock in
@@ -582,11 +585,15 @@ func contentRelative(contentDir, f string) (string, error) {
 
 // Apply releases every Piece in the plan: removes draft: true, sets
 // verified to Verified (one line, right after published, replacing any
-// earlier value), sets reviewed to now on an Explainer, and keeps every
-// other line, published included, exactly as written.
+// earlier value) followed by the plan's Reviewer, if any, as reviewer
+// (replacing any earlier one), sets reviewed to now on an Explainer, and
+// keeps every other line, published included, exactly as written.
 func (p *Plan) Apply() error {
 	for _, piece := range p.Releases {
 		verified := "verified: " + p.Verified(piece)
+		if p.Reviewer != nil {
+			verified += "\nreviewer: " + p.Reviewer.ID
+		}
 		reviewed := "reviewed: " + fmt.Sprintf("%q", p.now.In(piece.Published.Location()).Format(time.RFC3339))
 		err := editFrontmatter(filepath.Join(p.contentDir, filepath.FromSlash(piece.Path)), func(in []string) []string {
 			var out []string
@@ -594,8 +601,8 @@ func (p *Plan) Apply() error {
 			for _, l := range in {
 				key, _ := keyValue(l)
 				switch key {
-				case "draft", "verified":
-					continue // dropped; verified is re-added after published
+				case "draft", "verified", "reviewer":
+					continue // dropped; verified and reviewer are re-added after published
 				case "reviewed":
 					if piece.Kind == Explainer {
 						out = append(out, reviewed)

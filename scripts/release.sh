@@ -5,6 +5,14 @@
 #   make release                       # release every draft
 #   make release FILES="content/briefs/a.md content/explainers/v/b.md"
 #   make release DRY=1                 # print the plan, change nothing
+#   make release REVIEWER=pat-example  # the Reviewer who verified them
+#
+# REVIEWER is an id from site.yaml's reviewers (ADR-0021): the release
+# writes it as reviewer: beside verified: on every Piece it releases and the
+# commit names that person. While site.yaml lists no Reviewers it is left
+# out, as before; once one is listed, a release without it, or with an id
+# not listed, is refused before anything changes. Two Reviewers on one day
+# are two releases, each with its own FILES.
 #
 # Per Piece: removes draft: true, sets verified to today (in the Piece's own
 # offset: the India day for a +05:30 draft, the UTC day for an older Z
@@ -27,19 +35,21 @@
 # An agent never runs this (CLAUDE.md): verified: is the Author's record.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-FILES="${FILES:-}" DRY="${DRY:-}"
+FILES="${FILES:-}" DRY="${DRY:-}" REVIEWER="${REVIEWER:-}"
 
 if [ -n "$DRY" ]; then
-  go run ./cmd/release -content content -site site.yaml -files "$FILES" -dry
+  go run ./cmd/release -content content -site site.yaml -files "$FILES" -reviewer "$REVIEWER" -dry
   exit 0
 fi
 if ! { git diff --quiet && git diff --cached --quiet; }; then
   echo "make release commits its release: commit or stash your tracked changes first" >&2; exit 2
 fi
-out=$(go run ./cmd/release -content content -site site.yaml -files "$FILES")
+out=$(go run ./cmd/release -content content -site site.yaml -files "$FILES" -reviewer "$REVIEWER")
 printf '%s\n' "$out"
 paths=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{print "content/" $2}')
 titles=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released"{t=(t==""?"":t", ")$5} END{print t}')
+# The Reviewer's name, the sixth field; none before a Reviewer is listed.
+verifier=$(printf '%s\n' "$out" | awk -F'\t' '$1=="released" && $6!=""{v=$6} END{print v}')
 [ -n "$paths" ] || { echo "nothing released" >&2; exit 1; }
 
 echo "Production build (the gates):"
@@ -49,5 +59,5 @@ if ! make -s build; then
 fi
 day=$(TZ=Asia/Kolkata date +%Y-%m-%d) # today in India, as drafts are dated
 printf '%s\n' "$paths" | xargs git add --
-git commit -q -m "Release $day: $titles, verified by the Author" -m "Released by make release (ADR-0012); Publication Days kept as drafted."
+git commit -q -m "Release $day: $titles, verified by ${verifier:-the Author}" -m "Released by make release (ADR-0012); Publication Days kept as drafted."
 echo "Committed on $(git branch --show-current). Next: git push origin main && scripts/publish.sh cf"
