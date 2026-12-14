@@ -110,6 +110,15 @@ var bulletinBylineGuides = []bulletinBylineGuide{
 		},
 		neighbour: "Kofi Lindqvist",
 	},
+	{
+		slug: "kenji-hallberg",
+		lens: "What breaks when I upgrade?",
+		says: []string{
+			"`<runtime> <version> security fixes`", "`<runtime> <version> breaking changes`", "`<project> release schedule <year>`",
+			"| Release line | Fixed in | CVEs fixed |", "| Behaviour | Before {version} | From {version} |", "| Release line | Status | Support ends |",
+		},
+		neighbour: "Lennart Ise",
+	},
 }
 
 // bylineGuideSections are the sections every byline guide has, plus the
