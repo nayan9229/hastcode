@@ -173,6 +173,23 @@ func TestDrafterInstructionsNameTheChecklist(t *testing.T) {
 	}
 }
 
+// A Bulletin on a beat with a House Byline carries it in author
+// (ADR-0021), so the drafter reads that byline's style guide as it does
+// for every other kind, and never takes a Bulletin to have none.
+func TestDrafterInstructionsReadABulletinsBylineStyleGuide(t *testing.T) {
+	b, err := os.ReadFile("draft.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(b)
+	if !strings.Contains(prompt, "docs/editorial/bylines/<that slug>.md; a Bulletin has one when its beat has a byline") {
+		t.Errorf("scripts/daily/draft.md does not send a Bulletin's drafter to its byline's style guide")
+	}
+	if strings.Contains(prompt, "a Bulletin has none") {
+		t.Errorf("scripts/daily/draft.md still says a Bulletin has no byline")
+	}
+}
+
 // The boxes are the Author's: make daily writes every one unticked.
 func TestNoBoxIsTicked(t *testing.T) {
 	q := writeQueue(t)

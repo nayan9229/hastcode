@@ -356,7 +356,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | `broken-link` | A link in the piece is dead | Fix or remove it |
 | `brief-length` | Brief over 250 words | Cut words |
 | `brief-explainer-link` | Brief does not link a live Explainer | Link one in "Why it matters" and in `explainers:` |
-| `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link` | A Bulletin breaks its shape: over 250 words, not the three sections in order, not one `source_url`, a Lead over 3 days old, no beat tag first, an `author`/`vertical`/`kind` line, or `explainers:` not matching its Explainer links | Do what the message says; each points at `docs/editorial/bulletin-writing-guide.md` |
+| `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link` | A Bulletin breaks its shape: over 250 words, not the three sections in order, not one `source_url`, a Lead over 3 days old, no beat tag first, a `vertical`/`kind` line, or `explainers:` not matching its Explainer links | Do what the message says; each points at `docs/editorial/bulletin-writing-guide.md` |
 | `ai-note` | A piece or page says AI made it ("drafted with AI", "written with the help of AI", "this piece is AI-generated") | Delete that line or those words. No AI note is ever published. Writing about AI as a topic is fine |
 | `review-overdue` | An Explainer's `reviewed:` date is old | Re-read it, update `reviewed:` |
 | `owner-name` | `owner_name` in `site.yaml` is blank while Bulletins are on (with Bulletins off it is only a warning) | Type the AdSense account holder's name into `owner_name` (section 3) |
@@ -732,7 +732,7 @@ well (research §3.8).
 - **Lead**: a new article or incident found by Intake, not yet a piece.
 - **Piece**: one page on the site, any kind.
 - **Explainer**: Case Study, Concept, Comparison or Repo Profile.
-- **Bulletin**: a short report of one first-party document, credited to HastCode; switched off until you turn it on (section 7).
+- **Bulletin**: a short report of one first-party document, credited to its beat's House Byline (security: Nadia Okafor) or, on a beat with none, to HastCode; switched off until you turn it on (section 7).
 - **Vertical**: one of the six sections.
 - **Source**: the first-party page a claim comes from.
 - **Fact Pack**: the fetched JSON beside a Repo Profile.

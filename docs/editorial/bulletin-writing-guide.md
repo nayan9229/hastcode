@@ -1,6 +1,6 @@
 # Writing a Bulletin
 
-A Bulletin (`GLOSSARY.md`) is a short, dated report of one first-party document: a release, a security advisory, a changelog, a filing or a regulator's decision. It says what changed, who is affected and what to do. It is credited to HastCode, the Publisher, not to a byline (ADR-0015), and it is never original reporting: every fact comes from the one document it reports. Readers see the section as "Bulletins", and no other label (ADR-0015 says why). Start from [the template](bulletin-template.md), follow the voice rules in [the house byline voice](house-byline-voice.md) and hold every sentence to the [Editorial Policy](../../content/pages/editorial-policy.md).
+A Bulletin (`GLOSSARY.md`) is a short, dated report of one first-party document: a release, a security advisory, a changelog, a filing or a regulator's decision. It says what changed, who is affected and what to do. It carries its beat's House Byline where `site.yaml` maps one (ADR-0021), and is otherwise credited to HastCode, the Publisher (ADR-0015); it is never original reporting: every fact comes from the one document it reports. Readers see the section as "Bulletins", and no other label (ADR-0015 says why). Start from [the template](bulletin-template.md), follow the voice rules in [the house byline voice](house-byline-voice.md), write in the style guide of the byline in its `author` (`bylines/<slug>.md`) when it has one, and hold every sentence to the [Editorial Policy](../../content/pages/editorial-policy.md).
 
 ## Not live yet: the switch
 
@@ -31,6 +31,8 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 | AI platforms | `ai-platforms` |
 | Standards and regulation | `standards-and-regulation` |
 
+**Bylines by beat.** `site.yaml`'s `bylines.bulletins` maps a beat to its House Byline. Today it maps one: `security` to Nadia Okafor ([style guide](bylines/nadia-okafor.md)). A Bulletin on a mapped beat takes that byline; a Bulletin on any other beat is credited to HastCode until its beat gets one.
+
 **Out of scope:** deals, layoffs, funding, earnings and gadgets. They rarely have a first-party document a Reader must act on.
 
 ## The rules a Bulletin adds
@@ -40,13 +42,13 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 - **At most 250 words**, the headings included.
 - **Exactly three sections**, in this order: `## What changed`, `## Who is affected and what to do`, `## Why it matters`. Nothing comes before `## What changed`.
 - **"Why it matters" is HastCode's own analysis**, never the document restated: what the change means for a Reader's systems. It may link an Explainer that teaches the idea; then list that Explainer's slug in `explainers`, and link it by its path (`[the idea](/distributed-systems/raft-leader-election/)`).
-- **Credited to HastCode.** No `author` and no byline: the page says "By HastCode" and links the About page. No `kind`, `vertical` or `reviewed` either (the build rejects them).
+- **Its beat's byline.** On a mapped beat, `author` is that byline's slug (`make lead` writes it) and the page shows the name, linked to its page, with "(house byline)" beside it. On any other beat there is no `author`: the page says "By HastCode" and links the About page. No `kind`, `vertical` or `reviewed` either (the build rejects them).
 - **India time.** `published` carries the `+05:30` offset (`2026-11-24T09:30:00+05:30`); the page shows the date and time in India time.
 
 ## The flow
 
-1. **Pick a Lead** the Reader must act on (see "Bulletin or Brief"). `make lead ID=<id> KIND=bulletin` writes the skeleton at `content/bulletins/<slug>.md`: the Lead's link in `source_url`, its Source's beat as the first tag (`BEAT=` supplies one when the Source names none, or replaces it), the Lead's date in `lead_published`, and `published` at the pick time in India time. It refuses an undated Lead and one more than 3 days old, and a Lead already picked as any kind. To start by hand, copy [the template](bulletin-template.md) there on a branch. The slug names the product and the change (`go-net-http-request-smuggling`); rename the file to change it. Keep `draft: true`. While `bulletins_enabled` is on, `make daily` does steps 1 to 3 for at most one Lead a day, never for a Gap Day, drafts it by this guide and lists it in the review queue with its Source, beat and 72-hour deadline.
-2. **Draft** into the template. AI assistance is fine; it is a draft, not a source.
+1. **Pick a Lead** the Reader must act on (see "Bulletin or Brief"). `make lead ID=<id> KIND=bulletin` writes the skeleton at `content/bulletins/<slug>.md`: the Lead's link in `source_url`, its Source's beat as the first tag (`BEAT=` supplies one when the Source names none, or replaces it), the Lead's date in `lead_published`, the beat's House Byline in `author` (none on a beat `site.yaml` maps to none), and `published` at the pick time in India time. It refuses an undated Lead and one more than 3 days old, and a Lead already picked as any kind. To start by hand, copy [the template](bulletin-template.md) there on a branch. The slug names the product and the change (`go-net-http-request-smuggling`); rename the file to change it. Keep `draft: true`. While `bulletins_enabled` is on, `make daily` does steps 1 to 3 for at most one Lead a day, never for a Gap Day, drafts it by this guide and lists it in the review queue with its Source, beat and 72-hour deadline.
+2. **Draft** into the template, in the style guide of the byline in `author` when it has one. AI assistance is fine; it is a draft, not a source.
 3. **Self-edit** with [the self-edit checklist](self-edit-checklist.md), as for a Brief: no hook, nut graf, TL;DR, diagram or worked example, and the 250-word cap replaces the per-H2 line.
 4. **Write the check list.** In the ticket or pull request, list every version, identifier, date and action for the Author to check against the document.
 5. **Preview.** `make dev`, then push the branch for a Preview. Check the generated title card reads right.
@@ -76,7 +78,7 @@ These are the template's H2s, in order. All three are literal; every H2 is a sta
 ## Why it matters
 ```
 
-Frontmatter: `title`, `description`, `tags` (the beat tag first), `published` (India time), `lead_published` (the Lead's date: when the document was published), `source_url`, `draft: true`; `explainers`, `hero` and `hero_alt` optional and commented out. No `author`, `kind`, `vertical`, `reviewed`, `related` or `sources` (a Bulletin rejects them), and no `verified`.
+Frontmatter: `title`, `description`, `tags` (the beat tag first), `published` (India time), `lead_published` (the Lead's date: when the document was published), `author` (the beat's House Byline; left out on a beat mapped to none), `source_url`, `draft: true`; `explainers`, `hero` and `hero_alt` optional and commented out. No `kind`, `vertical`, `reviewed`, `related` or `sources` (a Bulletin rejects them), and no `verified`.
 
 ## Section by section
 
@@ -98,9 +100,9 @@ The Bulletin's shape, each an error in a Preview and in production, each message
 - `bulletin-source`: no `source_url`, more than one (a list), or one that is not an absolute http(s) URL. That it is the first-party document is your check, not the build's.
 - `bulletin-lead-age`: no `lead_published`, a `lead_published` after `published`, or one more than 72 hours before it (each read in its own offset).
 - `bulletin-beat`: no tags, a first tag that is not one of the five beats (a misspelt beat is unknown too), or a second beat.
-- `bulletin-keys`: an `author` (a Bulletin is credited to HastCode), a `vertical` (it has a beat instead) or a `kind`.
+- `bulletin-keys`: a `vertical` (it has a beat instead) or a `kind`.
 - `bulletin-explainer-link`: an Explainer linked by its bare slug instead of its path, or `explainers` not listing exactly the Explainers the body links. A link to an Explainer that does not exist, or is still a draft, is `broken-link`.
 
-The site-wide rules: `bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `reviewed`, `related` or `sources`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), `publish-pace` (more than one non-draft Bulletin on one Publication Day: an error in production, a warning in a Preview; a Bulletin never counts toward the two Explainers and Briefs), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
+The site-wide rules: `byline-area` (an `author` that is not the beat's House Byline, or none on a mapped beat; an `author` on a beat mapped to none; a `bylines.bulletins` entry that names no organization-kind Author file or no beat), `bulletins-off` (a Bulletin that is not a draft while `bulletins_enabled` is false: an error in production, a warning in a Preview), `frontmatter` (unknown keys such as `reviewed`, `related` or `sources`, bad dates), `duplicate-slug` (a slug another Piece uses), `broken-link` (a link to a page that does not exist), `ai-note` (wording that says AI made this Piece or our Pieces, in anything a Reader sees; AI as a topic passes, ADR-0014), `author-placeholder` (a `TODO(author)` left in a production build), `unverified` (no valid `verified:` on a non-draft Piece published after 2026-10-26; a warning in a Preview), `publish-pace` (more than one non-draft Bulletin on one Publication Day: an error in production, a warning in a Preview; a Bulletin never counts toward the two Explainers and Briefs), and the hero rules when a `hero` is named (`hero-missing`, `hero-format`, `hero-too-narrow`).
 
 Warnings, which never fail a build: `sentence-length` (a sentence over 30 words: split it), `banned-word` (a word on voice rule 5's banned list, outside quotation marks: cut it) and `question-heading` (an H2 ending in "?"; with the three literal headings it cannot fire alone, because `bulletin-sections` fails any other H2).

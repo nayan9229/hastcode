@@ -24,7 +24,7 @@ Done when you hold the Source's facts, each with a link, and its date.
 
 Read `GLOSSARY.md` (Brief, Bulletin, Explainer, Lead), then pick:
 
-- **Bulletin**: the Reader must act (patch, upgrade, migrate, a deadline). Credited to HastCode, the Publisher, never a byline (ADR-0015). Guide: `docs/editorial/bulletin-writing-guide.md`.
+- **Bulletin**: the Reader must act (patch, upgrade, migrate, a deadline). Credited to its beat's House Byline (`site.yaml` `bylines.bulletins`, ADR-0021; read its style guide in `docs/editorial/bylines/`), or to HastCode, the Publisher, on a beat with none (ADR-0015). Guide: `docs/editorial/bulletin-writing-guide.md`.
 - **Brief**: fresh news (Source at most 3 days old at publication) whose value is an architecture lesson an existing Explainer teaches. Guide: `docs/editorial/brief-writing-guide.md`.
 - **Case Study**: the Source documents one real system's design or failure deeply enough to explain it. Guide: `docs/editorial/case-study-writing-guide.md`. Concept and Comparison have guides beside it, for when the Source is one of several.
 
@@ -83,7 +83,7 @@ The build draws the hero image from the title, at full width. A hand-made hero i
 ## 6. Build and check
 
 1. `make build MODE=preview`. Fix every error: each names the rule and the fix. Clear the `sentence-length` and `banned-word` warnings in the new Piece.
-2. Open the built page under `.vercel/output/static/<path>/index.html` and read its JSON-LD: the article type matches the kind, `author` is the byline as an Organization (a Bulletin: the Publisher), headline and dates match the page, dates carry a timezone, the image is absolute. Fix the front matter, never the output.
+2. Open the built page under `.vercel/output/static/<path>/index.html` and read its JSON-LD: the article type matches the kind, `author` is the byline as an Organization (a Bulletin on a beat with no byline: the Publisher), headline and dates match the page, dates carry a timezone, the image is absolute. Fix the front matter, never the output.
 3. Commit on the branch with a short imperative message in the repo's style ("Draft the Brief on …"), then stop.
 
 Done when the build passes with no error and no warning in the new Piece.
