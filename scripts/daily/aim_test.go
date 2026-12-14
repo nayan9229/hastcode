@@ -215,6 +215,25 @@ func TestTheQueryFirstGuideStatesTheMethodOnceAndEveryDraftingRunPointsAtIt(t *t
 	}
 }
 
+// The Author learns from the runbook and README that each draft's entry
+// in the review queue lists its aim.
+func TestRunbookAndREADMEDescribeTheAimInTheReviewQueue(t *testing.T) {
+	verify := section(t, readRepo(t, runbook), "### Step 2: verify")
+	for _, want := range []string{"primary query", "follow-up queries", "gap", "artifact", "query-first-guide.md"} {
+		if !strings.Contains(strings.ToLower(verify), want) {
+			t.Errorf("%s \"Step 2: verify\" does not say the queue lists %q", runbook, want)
+		}
+	}
+	readme := strings.Join(strings.Fields(readRepo(t, "README.md")), " ")
+	_, daily, _ := strings.Cut(readme, "**The daily rhythm**")
+	daily, _, _ = strings.Cut(daily, "**When Bulletins are drafted (")
+	for _, want := range []string{"aim", "primary query", queryFirstGuide, "review queue"} {
+		if !strings.Contains(strings.ToLower(daily), strings.ToLower(want)) {
+			t.Errorf("README.md's daily rhythm does not mention %q", want)
+		}
+	}
+}
+
 // A chooser that ignores the schema gets its pick refused, by name, before
 // any make lead: no draft is aimed at nothing.
 func TestDryRun_APickWithoutItsAimIsRefusedByName(t *testing.T) {

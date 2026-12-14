@@ -1417,8 +1417,17 @@ login) chooses up to `BRIEFS` (default 2) fresh Leads that can carry a Brief wit
 a live Explainer teaching its lesson, up to today's Bulletin allowance (see
 **When Bulletins are drafted**, below) and up to `EXPLAINERS` (default 2, or 0
 while `BACKLOG`, default 4, Explainer drafts wait) Leads that can carry a
-Case Study, Concept or Comparison, explaining each rejection. The plan
-(`scripts/daily/plan.py`) then refuses, by name, a Brief that does not link
+Case Study, Concept or Comparison, explaining each rejection. Every pick
+comes with its aim (query-first drafting, ADR-0021; the method is written
+once, in [docs/editorial/query-first-guide.md](docs/editorial/query-first-guide.md)):
+the primary query, four to six follow-up queries, the gap in today's
+results and the one table or diagram that fills it, a required field of
+the chooser's structured result (`SELECT_SCHEMA`). The drafter is handed
+the aim and compiles the draft into it; the fact-checker is not, and
+checks what it checked before. The review queue lists each draft's aim so
+the Reviewer can judge whether the page answers it; the aim is never
+written into the Piece. The plan
+(`scripts/daily/plan.py`) then refuses, by name, a pick without its whole aim ("no aim"), a Brief that does not link
 only live Explainers and any Bulletin past the allowance, whatever the
 session chose, and gives today's open slots (`cmd/release -today`) by the
 split (ADR-0016): one to a Brief and one to an Explainer, a slot one kind
@@ -1470,7 +1479,7 @@ plain whole number, is listed by queue file and draft path, and its day and
 the average say "incomplete"; nothing is guessed
 (`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only: it runs
 Intake and the choosing session and prints the plan (each pick's `make lead`
-arguments, the Gap Day it fills, and every pick refused), and picks, drafts
+arguments, the Gap Day it fills, its aim, and every pick refused), and picks, drafts
 and commits nothing; `BRIEFS=all` takes every
 qualifying Brief. Run logs, each session's JSON and the run's Claude cost are
 under `.intake/daily/<run>/`. **When Bulletins are drafted (ADR-0015, spec
