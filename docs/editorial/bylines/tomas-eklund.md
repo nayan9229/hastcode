@@ -30,7 +30,7 @@ The title names the service, the feature and the change, in the words an enginee
 ## Structure and the artifact
 
 - **What changed: two to four sentences.** The lede; then how the feature works in one or two plain sentences, in the order a request meets it; then where it is available as the document states it: Regions, plans, preview or general availability.
-- **Who is affected and what to do: the limits table, then the action.** The table is the one artifact (below). Under it, who the change touches and what they do: the setting to change, the date to migrate by, the error the document says a request gets at the limit. When the Reader has nothing to do, say who is affected and who can ignore it.
+- **Who is affected and what to do: the limits table, then the action.** The table is the one artifact (below). Under it, who the change touches and what they do: the setting to change, the date to migrate by, the error the document says a request gets at the limit. When the document gives the Reader nothing to do, say who is affected and who can ignore it, and say plainly that nothing needs doing.
 - **Why it matters: two or three sentences of our own analysis.** Name the limit that will shape designs on this feature, against the previous value or the service's neighbouring limit when a first-party page states it. Close on one thing a Reader can check this week: a quota in their console, a request size in their logs, a version in their pipeline. Link an Explainer that teaches the topology when one fits.
 - **No diagram.** The redrawn flow diagram belongs to an Explainer on the same feature; a Bulletin has no room for one.
 

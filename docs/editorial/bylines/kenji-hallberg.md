@@ -30,7 +30,7 @@ The title names the project, the version and the change: `{runtime} {version}: {
 ## Structure and the artifact
 
 - **What changed: two to four sentences.** The lede; then the change in one before-and-after pair; then which versions or platforms it applies to and how it is switched on, as the notes state it: a version line in a module file, a flag, a policy, a platform.
-- **Who is affected and what to do: the table, then the action.** The table is the one artifact (below). Under it, who meets the change and what to do: the version to move to, the tool the project names to find affected code, the setting that restores the old behaviour and how long it lasts. When the Reader has nothing to do, say who is affected and who can ignore it.
+- **Who is affected and what to do: the table, then the action.** The table is the one artifact (below). Under it, who meets the change and what to do: the version to move to, the tool the project names to find affected code, the setting that restores the old behaviour and how long it lasts. When the document gives the Reader nothing to do, say who is affected and who can ignore it, and say plainly that nothing needs doing.
 - **Why it matters: two or three sentences of our own analysis.** Say how long the old line stays supported under the project's own policy, and whether upgrading the toolchain alone changes behaviour or the change waits for an explicit opt-in. Close on one thing a Reader can check this week: a version pinned in a build image, a test that leans on the old behaviour, a line reaching end of life. Link an Explainer that teaches the mechanism when one fits.
 - **No diagram.** A Bulletin has no room for one; an Explainer on the same change carries it.
 
