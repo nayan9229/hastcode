@@ -144,7 +144,9 @@ article > header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1
 
 /* Site footer */
 .site-footer { border-top: 1px solid var(--border); padding-block: 2rem 3rem; color: var(--muted); font-size: .875rem; }
-.site-footer a { color: inherit; }
+/* Touch targets (WCAG 2.2 SC 2.5.8, 24px minimum): each footer link is a 2rem-tall box. */
+.site-footer a { color: inherit; display: inline-flex; align-items: center; min-height: 2rem; }
+.site-footer .inline-list { align-items: center; }
 .site-footer p { margin: 1rem 0 0; }
 
 @media (min-width: 48rem) {

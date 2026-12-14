@@ -353,3 +353,22 @@ func TestSiteFooter_LinksTransparencyPagesAndFeeds(t *testing.T) {
 		}
 	}
 }
+
+// Footer links sit in wrapping rows of small text, so Lighthouse flagged
+// them as touch targets too small and too close (WCAG 2.2 SC 2.5.8 asks
+// for at least 24 × 24 CSS px). Each link is its own box at least 2rem
+// (32px) tall, so a tap can't land on the row above or below.
+func TestFooter_LinksAreTouchTargetsAtLeast24PxTall(t *testing.T) {
+	out := buildtest.MustBuild(t, buildtest.Config(), buildtest.ValidTree())
+	css := stylesheet(t, out, buildtest.Page(t, out, explainerPath))
+
+	rule := strings.NewReplacer(" ", "", "\n", "", "\t", "").Replace(findRule(css, func(p string) bool {
+		return p == ".site-footera"
+	}))
+	if !regexp.MustCompile(`display:inline-(block|flex)`).MatchString(rule) {
+		t.Errorf(".site-footer a = {%s}, want an inline-block or inline-flex box so its height applies", rule)
+	}
+	if !strings.Contains(rule, "min-height:2rem") {
+		t.Errorf(".site-footer a = {%s}, want min-height:2rem (32px, above the 24px touch-target minimum)", rule)
+	}
+}
