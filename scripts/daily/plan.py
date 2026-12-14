@@ -25,6 +25,7 @@ id, slug, then make lead's arguments, shell-quoted) and <run>/fills.txt
 Writes nothing else.
 """
 import json, pathlib, shlex, sys
+from aim import aimed, summary
 
 run = pathlib.Path(sys.argv[1])
 bulletins, gap_slots, today = (int(a) for a in sys.argv[2:5])
@@ -37,17 +38,9 @@ gaps = [l.split() for l in gaps_file.read_text().splitlines() if l.strip()] if g
 _, open_slots, brief_slot, explainer_slot = (run / "today.txt").read_text().split()
 open_slots, brief_slot, explainer_slot = int(open_slots), int(brief_slot), int(explainer_slot)
 
-def aimed(p):
-    """The pick carries its whole aim (query-first, ADR-0021): a primary
-    query, four to six follow-up queries, the gap and the artifact."""
-    aim = p.get("aim") or {}
-    follow_ups = aim.get("follow_up_queries") or []
-    return all(isinstance(aim.get(k), str) and aim[k].strip() for k in ("primary_query", "gap", "artifact")) \
-        and 4 <= len(follow_ups) <= 6 and all(isinstance(q, str) and q.strip() for q in follow_ups)
-
 valid, refused = [], []
 for p in select["picks"]:
-    if not aimed(p):
+    if not aimed(p.get("aim")):
         refused.append((p, "no aim: a primary query, four to six follow-up queries, the gap and the artifact (docs/editorial/query-first-guide.md)"))
     elif p["kind"] == "brief" and not (p.get("explainers") and set(p["explainers"]) <= live):
         refused.append((p, f"a Brief must link live Explainers, got {p.get('explainers')}"))
@@ -103,11 +96,8 @@ with open(run / "fills.txt", "w") as f:
 for p in picks:
     fill = f"; fills Gap Day {fills[p['id']]}" if p["id"] in fills else ""
     print(f"  {p['kind']:11} {p['id']}  {p['slug']}  (make lead {' '.join(make_lead(p))}{fill})")
-    aim = p["aim"]
-    print(f"      Primary query: {aim['primary_query']}")
-    print(f"      Follow-up queries: {'; '.join(aim['follow_up_queries'])}")
-    print(f"      Gap: {aim['gap']}")
-    print(f"      Artifact: {aim['artifact']}")
+    for line in summary(p["aim"]):
+        print("      " + line)
 for p, why in refused:
     print(f"  ✗ {p['kind']:10} {p['id']}  {p.get('slug', '')}: {why}")
 print(f"  {len(picks)} picked, {len(refused)} refused, {len(select.get('skipped', []))} rejected with reasons (select.json)")

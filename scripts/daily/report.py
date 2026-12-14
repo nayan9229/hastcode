@@ -11,6 +11,7 @@ A make write run (scripts/write.sh) is one such entry, its review packet,
 with the Author's input from input.json beside it.
 """
 import datetime, json, os, pathlib, re, sys
+from aim import listed
 
 run, day = pathlib.Path(sys.argv[1]), sys.argv[2]
 
@@ -107,10 +108,7 @@ def aim(p):
     a = p.get("aim")
     if not a:
         return []
-    return [f"**Aim** ([query-first]({GUIDE_LINK})): does the page answer these?", "",
-            f"- Primary query: {a.get('primary_query', '?')}", "- Follow-up queries:"] \
-        + [f"  - {q}" for q in a.get("follow_up_queries") or []] \
-        + [f"- Gap: {a.get('gap', '?')}", f"- Artifact: {a.get('artifact', '?')}", ""]
+    return [f"**Aim** ([query-first]({GUIDE_LINK})): does the page answer these?", ""] + listed(a, "- ") + [""]
 
 def code(text):
     """text as Markdown inline code, whatever backticks it holds."""

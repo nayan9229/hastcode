@@ -69,10 +69,8 @@ if [ "${1:-}" = "__piece" ]; then
   eval "$(python3 -c 'import json,sys,shlex
 p=json.load(open(sys.argv[1]))[int(sys.argv[2])]
 for k in ("path","kind","slug","angle"): print(f"{k}={shlex.quote(p[k])}")
-print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))
-a=p["aim"]
-print("aim="+shlex.quote("\n".join(["Primary query: "+a["primary_query"], "Follow-up queries:"]
-  + ["- "+q for q in a["follow_up_queries"]] + ["Gap: "+a["gap"], "Artifact: "+a["artifact"]])))' "$run/picked.json" "$n")"
+print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/picked.json" "$n")"
+  aim="$(python3 scripts/daily/aim.py "$run/picked.json" "$n")"
   # shellcheck disable=SC2154 # kind and explainers are set by the eval above
   case "$kind" in
     brief) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md"

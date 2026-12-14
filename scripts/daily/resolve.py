@@ -32,6 +32,8 @@ prints the plan. No Source exits 1 with the reason.
 import datetime, json, os, pathlib, re, shlex, sys
 from urllib.parse import urlsplit
 
+from aim import aimed, summary
+
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 EXPLAINER_KINDS = ("case-study", "concept", "comparison")
 # Copies of cmd/intake's link rules (maxLinkLength and linkPattern in
@@ -138,14 +140,6 @@ def take_input(chooser, run):
     print("; ".join(told) if told else "None given.")
 
 
-def aimed(aim):
-    """The whole aim (ADR-0021), as scripts/daily/plan.py requires it."""
-    aim = aim or {}
-    follow_ups = aim.get("follow_up_queries") or []
-    return all(isinstance(aim.get(k), str) and aim[k].strip() for k in ("primary_query", "gap", "artifact")) \
-        and 4 <= len(follow_ups) <= 6 and all(isinstance(q, str) and q.strip() for q in follow_ups)
-
-
 def rfc3339(s):
     try:
         return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).tzinfo is not None
@@ -203,7 +197,6 @@ def plan(chooser, run):
               "beat": p.get("beat", "") if kind == "bulletin" else "",
               "explainers": ",".join(p["explainers"]), "published": p.get("published", "") if kind == "bulletin" else ""}
     (run / "skeleton.env").write_text("".join(f"{k}={shlex.quote(v)}\n" for k, v in values.items()))
-    aim = p["aim"]
     lines = ["Asked for: " + "; ".join(f"{k} {json.dumps(asked[k])}" for k in ("link", "keyword", "topic") if asked.get(k)),
              f"Source: {p['source_url']}" + (f" (published {p['published']})" if values["published"] else ""),
              f"Kind: {kind}"]
@@ -213,8 +206,7 @@ def plan(chooser, run):
         lines.append(f"Explainers: {values['explainers']}")
     else:
         lines.append(f"Vertical: {p['vertical']}")
-    lines += [f"Slug: {p['slug']}", f"Angle: {p.get('angle', '')}", f"Primary query: {aim['primary_query']}",
-              f"Follow-up queries: {'; '.join(aim['follow_up_queries'])}", f"Gap: {aim['gap']}", f"Artifact: {aim['artifact']}"]
+    lines += [f"Slug: {p['slug']}", f"Angle: {p.get('angle', '')}"] + summary(p["aim"])
     print("\n".join("  " + line for line in lines))
 
 

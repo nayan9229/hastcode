@@ -244,7 +244,8 @@ var gitIdentity = []string{"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com"
 // Author's checkout is, and returns a git runner for it.
 func gitInit(t *testing.T, root string) func(args ...string) string {
 	t.Helper()
-	writeFile(t, filepath.Join(root, ".gitignore"), ".intake/\nstubs/\nstub-log/\n", 0o644)
+	// __pycache__/ as the repo's .gitignore has it: the scripts import aim.py.
+	writeFile(t, filepath.Join(root, ".gitignore"), ".intake/\nstubs/\nstub-log/\n__pycache__/\n", 0o644)
 	git := func(args ...string) string {
 		t.Helper()
 		cmd := exec.Command("git", args...)
