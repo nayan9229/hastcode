@@ -80,29 +80,129 @@ func TestSiteYAMLAsksTheAuthorForTheAdSenseAccountHoldersName(t *testing.T) {
 	}
 }
 
-// Nadia Okafor's style guide (ADR-0021) has the nine sections every
-// byline guide has, plus its beat's query templates and artifact, and
-// says the version table counts toward a Bulletin's 250 words.
-func TestNadiaOkaforsStyleGuideHasTheBylineSectionsQueriesAndTableBudget(t *testing.T) {
-	const doc = "docs/editorial/bylines/nadia-okafor.md"
-	guide := readRepo(t, doc)
-	for _, h := range []string{
-		"## Area", "## Lens", "## Voice", "## How a piece opens", "## Structure and the artifact",
-		"## Query templates", "## Signature moves", "## What this byline avoids",
-		"## How it differs from the other bylines", "## Research basis",
-	} {
-		if !strings.Contains(guide, "\n"+h+"\n") {
-			t.Errorf("%s has no %q section", doc, h)
-		}
+// bulletinBylineGuide is what one Bulletin beat's style guide must say
+// (ADR-0021, the spec's bylines table): its lens, query templates and
+// artifact, the neighbour it is set against, and what it rules out.
+type bulletinBylineGuide struct {
+	slug      string
+	lens      string
+	says      []string // query templates and the artifact's table header
+	neighbour string   // the nearest byline, named in "How it differs"
+	avoids    []string // subjects ruled out in "What this byline avoids"
+}
+
+var bulletinBylineGuides = []bulletinBylineGuide{
+	{
+		slug: "nadia-okafor",
+		lens: "Am I affected, and what do I change today?",
+		says: []string{
+			"`<CVE> am I affected`", "`<product> <CVE> fixed version`", "`<CVE> <distro>`", "`<CVE> how to check if compromised`",
+			"| Release line | Affected | Fixed in |", "not affected if",
+		},
+		neighbour: "Selin Ardent",
+	},
+	{
+		slug: "tomas-eklund",
+		lens: "What changed, and where are its limits?",
+		says: []string{
+			"`<service> <feature> how it works`", "`<service> <feature> limits`", "`<product> <version> breaking changes`",
+			"| Limit | Value | Scope |",
+		},
+		neighbour: "Kofi Lindqvist",
+	},
+}
+
+// bylineGuideSections are the sections every byline guide has, plus the
+// beat's query templates.
+var bylineGuideSections = []string{
+	"## Area", "## Lens", "## Voice", "## How a piece opens", "## Structure and the artifact",
+	"## Query templates", "## Signature moves", "## What this byline avoids",
+	"## How it differs from the other bylines", "## Research basis",
+}
+
+// Each Bulletin byline's style guide (ADR-0021) defers to the house voice
+// and the Bulletin guide, has the byline sections, its beat's lens, query
+// templates and artifact, says the table counts toward a Bulletin's 250
+// words, sets itself against its neighbour, links its research, and never
+// speaks as a person.
+func TestBulletinBylineStyleGuidesHaveTheSectionsQueriesArtifactAndTableBudget(t *testing.T) {
+	for _, g := range bulletinBylineGuides {
+		t.Run(g.slug, func(t *testing.T) {
+			doc := "docs/editorial/bylines/" + g.slug + ".md"
+			guide := readRepo(t, doc)
+			checkGuideDefersToTheSharedGuides(t, doc, guide)
+			for _, h := range bylineGuideSections {
+				if !strings.Contains(guide, "\n"+h+"\n") {
+					t.Errorf("%s has no %q section", doc, h)
+				}
+			}
+			if !strings.HasPrefix(guideSection(guide, "## Lens"), g.lens) {
+				t.Errorf("%s \"Lens\" does not open with %q", doc, g.lens)
+			}
+			for _, want := range append(g.says,
+				"The table counts toward the 250 words", "counts every table cell (`bulletin-length`)") {
+				if !strings.Contains(guide, want) {
+					t.Errorf("%s does not say %q", doc, want)
+				}
+			}
+			if !strings.Contains(guideSection(guide, "## How it differs from the other bylines"), "vs "+g.neighbour) {
+				t.Errorf("%s \"How it differs\" does not set it against %s", doc, g.neighbour)
+			}
+			avoids := guideSection(guide, "## What this byline avoids")
+			for _, subject := range g.avoids {
+				if !strings.Contains(avoids, subject) {
+					t.Errorf("%s \"What this byline avoids\" does not rule out %q", doc, subject)
+				}
+			}
+			if links := strings.Count(guideSection(guide, "## Research basis"), "](https://"); links < 4 {
+				t.Errorf("%s \"Research basis\" links %d first-party pages, want at least 4", doc, links)
+			}
+			if i := firstPersonI(guide); i != "" {
+				t.Errorf("%s speaks as a person (\"I\"): %q", doc, i)
+			}
+		})
 	}
+}
+
+func checkGuideDefersToTheSharedGuides(t *testing.T, doc, guide string) {
+	t.Helper()
+	_, rest, _ := strings.Cut(guide, "\n\n")
+	opening, _, _ := strings.Cut(rest, "\n\n")
 	for _, want := range []string{
-		"Am I affected, and what do I change today?",
-		"`<CVE> am I affected`", "`<product> <CVE> fixed version`", "`<CVE> <distro>`", "`<CVE> how to check if compromised`",
-		"| Release line | Affected | Fixed in |", "not affected if",
-		"The table counts toward the 250 words", "counts every table cell (`bulletin-length`)",
+		"[The house byline voice](../house-byline-voice.md)", "[The Bulletin writing guide](../bulletin-writing-guide.md)",
+		"follow them and fix this guide", "not a real individual (ADR-0021)",
 	} {
-		if !strings.Contains(guide, want) {
-			t.Errorf("%s does not say %q", doc, want)
+		if !strings.Contains(opening, want) {
+			t.Errorf("%s opening paragraph does not say %q", doc, want)
 		}
 	}
+}
+
+// guideSection is the text under heading, up to the next H2.
+func guideSection(guide, heading string) string {
+	_, after, ok := strings.Cut(guide, "\n"+heading+"\n")
+	if !ok {
+		return ""
+	}
+	section, _, _ := strings.Cut(after, "\n## ")
+	return strings.TrimSpace(section)
+}
+
+// quotedOrCode is text a guide quotes rather than says: inline code (the
+// query templates) and quotation marks (a Reader's words, a rule's name).
+var (
+	quotedOrCode = regexp.MustCompile("`[^`]*`|\"[^\"\n]*\"|“[^”\n]*”")
+	pronounI     = regexp.MustCompile(`\bI\b`)
+)
+
+// firstPersonI is the first line where the guide says "I" in its own
+// voice. The lens is the Reader's question, so it is left out.
+func firstPersonI(guide string) string {
+	own := strings.Replace(guide, guideSection(guide, "## Lens"), "", 1)
+	for _, line := range strings.Split(own, "\n") {
+		if pronounI.MatchString(quotedOrCode.ReplaceAllString(line, "")) {
+			return line
+		}
+	}
+	return ""
 }
