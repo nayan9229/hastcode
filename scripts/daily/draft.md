@@ -2,7 +2,12 @@ You are drafting one HastCode {{KIND}} into its existing skeleton (ADR-0009). Re
 
 The editor's angle: {{ANGLE}}
 
-Read first: docs/editorial/{{KIND}}-writing-guide.md, docs/editorial/{{KIND}}-template.md, docs/editorial/house-byline-voice.md, the style guide of the byline in the skeleton's author: field (docs/editorial/bylines/<that slug>.md; a Bulletin has none), docs/editorial/self-edit-checklist.md, and the published examples {{EXAMPLES}}. Match their depth and structure; write in the byline's own style, inside the shared rules.
+The editor's aim (query-first, ADR-0021; the method is docs/editorial/query-first-guide.md):
+{{AIM}}
+
+Compile the draft into that aim, as the guide's step 7 says. The title and the first 60 to 80 words answer the primary query. Each follow-up query gets one section that opens with its answer; in a Brief or a Bulletin, whose sections are fixed, it gets one sentence inside them that opens with its answer. The artifact is the one table or diagram that fills the gap (a Brief or a Bulletin carries only what fits its 250 words, usually the table). A follow-up query the Source cannot answer is left out and named in author_checks; never answer it from anything but a first-party Source. One Piece for the event: never a second file for another query. Keep the aim out of the Piece: no list of queries and no note of the gap or the artifact, in the body, the frontmatter or a comment. Readers see the answers, never the queries.
+
+Read first: docs/editorial/query-first-guide.md, docs/editorial/{{KIND}}-writing-guide.md, docs/editorial/{{KIND}}-template.md, docs/editorial/house-byline-voice.md, the style guide of the byline in the skeleton's author: field (docs/editorial/bylines/<that slug>.md; a Bulletin has none), docs/editorial/self-edit-checklist.md, and the published examples {{EXAMPLES}}. Match their depth and structure; write in the byline's own style, inside the shared rules.
 
 Bulletin or Brief (ADR-0015): a Bulletin when the Reader must act (patch, upgrade, migrate, or meet a deadline); a Brief when the value is an architecture lesson a live Explainer teaches. One Lead becomes at most one Piece. Deals, layoffs, funding, earnings and gadgets are neither. A Bulletin reports its one first-party document and nothing else: if that document is not first-party, gives the Reader nothing to do, or is one of those, it cannot carry a Bulletin.
 

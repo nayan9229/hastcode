@@ -404,8 +404,9 @@ func TestPiece_ABulletinIsDraftedAndFactCheckedByTheBulletinGuide(t *testing.T) 
 	path := "content/bulletins/go-net-http-request-smuggling.md"
 	writeFile(t, filepath.Join(root, path), "---\ndraft: true\n---\n", 0o644)
 	run := filepath.Join(".intake", "daily", "r")
+	aim, _ := json.Marshal(goFixAim)
 	writeFile(t, filepath.Join(root, run, "picked.json"), `[{"id": "leadb001", "kind": "bulletin", "beat": "security",
- "slug": "go-net-http-request-smuggling", "angle": "Every Go server on 1.27.2 or older should patch to 1.27.3", "path": "`+path+`"}]`, 0o644)
+ "slug": "go-net-http-request-smuggling", "angle": "Every Go server on 1.27.2 or older should patch to 1.27.3", "aim": `+string(aim)+`, "path": "`+path+`"}]`, 0o644)
 	drafted := `{"structured_output": {"status": "drafted", "title": "Go 1.27.3 fixes request smuggling", "reason": "", "words": 212, "author_checks": [], "build": "ok"}}`
 	checked := `{"structured_output": {"claims_checked": 7, "fixed": [], "removed": [], "unconfirmed": [], "build": "ok"}}`
 	out, log := runDaily(t, root, []string{drafted, checked}, nil, "__piece", run, "0")

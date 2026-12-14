@@ -94,7 +94,10 @@ if [ "${1:-}" = "__piece" ]; then
   eval "$(python3 -c 'import json,sys,shlex
 p=json.load(open(sys.argv[1]))[int(sys.argv[2])]
 for k in ("path","kind","slug","angle"): print(f"{k}={shlex.quote(p[k])}")
-print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/picked.json" "$n")"
+print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))
+a=p["aim"]
+print("aim="+shlex.quote("\n".join(["Primary query: "+a["primary_query"], "Follow-up queries:"]
+  + ["- "+q for q in a["follow_up_queries"]] + ["Gap: "+a["gap"], "Artifact: "+a["artifact"]])))' "$run/picked.json" "$n")"
   # shellcheck disable=SC2154 # kind and explainers are set by the eval above
   case "$kind" in
     brief) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md"
@@ -109,9 +112,11 @@ print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/pic
     comparison) examples="content/explainers/apis-networking/http-connection-reuse.md and content/explainers/databases-storage/cascade-vs-application-vs-soft-deletes.md"; limits="$SIZE_LIMIT" ;;
   esac
   out="$run/build-$n"
-  # shellcheck disable=SC2154 # path and angle are set by the eval above
+  # The aim goes to the drafter only: the fact-checker checks claims
+  # against Sources, as before (ADR-0021).
+  # shellcheck disable=SC2154 # path, angle and aim are set by the eval above
   if ! claude_json "$run/$slug.draft.json" "$DRAFT_SCHEMA" "$WORKER_TOOLS" \
-      "$(render scripts/daily/draft.md KIND="$kind" PATH="$path" ANGLE="$angle" EXAMPLES="$examples" LIMITS="$limits" OUT="$out")"; then
+      "$(render scripts/daily/draft.md KIND="$kind" PATH="$path" ANGLE="$angle" AIM="$aim" EXAMPLES="$examples" LIMITS="$limits" OUT="$out")"; then
     echo "  ✗ $slug: the drafting session failed (log: $run/$slug.draft.json.err); skeleton kept"; exit 0
   fi
   status=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["structured_output"]["status"])' "$run/$slug.draft.json")

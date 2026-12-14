@@ -8,6 +8,8 @@ package daily
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -95,6 +97,66 @@ func TestDryRun_TheChooserMustGiveEveryPickItsAimAndTheDryRunPrintsIt(t *testing
 		if !regexp.MustCompile(`(?m)^ +` + regexp.QuoteMeta(want) + `$`).MatchString(r.out) {
 			t.Errorf("the dry run does not print %q under the pick:\n%s", want, r.out)
 		}
+	}
+}
+
+// Each kind through daily.sh's per-Piece step (`daily.sh __piece <run>
+// <n>`): the drafter is handed the aim, the query-first guide and the
+// kind's own limits; the fact-checker checks what it checked before and is
+// never handed the aim; nothing of the aim reaches the Piece's file.
+func TestPiece_TheDrafterCompilesIntoTheAimAndTheFactCheckerChecksAsBefore(t *testing.T) {
+	for _, k := range []struct {
+		kind, path string
+		extra      string // the pick's other fields, JSON
+		limits     []string
+	}{
+		{"brief", "content/briefs/acme-queue-outage.md", `"explainers": ["metastable-failures"]`,
+			[]string{"250 words at most", "sections exactly What happened and Why it matters"}},
+		{"bulletin", "content/bulletins/go-net-http-request-smuggling.md", `"beat": "security"`,
+			[]string{"250 words at most", "exactly three sections, in order: What changed, Who is affected and what to do, Why it matters"}},
+		{"concept", "content/explainers/distributed-systems/retry-storms.md", `"vertical": "distributed-systems"`,
+			[]string{"SIZE LIMIT", "51,500"}},
+	} {
+		t.Run(k.kind, func(t *testing.T) {
+			root := scratchRoot(t)
+			skeleton := "---\ntitle: \"TODO(author)\"\ndraft: true\n---\n\nTODO(author)\n"
+			writeFile(t, filepath.Join(root, k.path), skeleton, 0o644)
+			aim, _ := json.Marshal(goFixAim)
+			run := filepath.Join(".intake", "daily", "r")
+			writeFile(t, filepath.Join(root, run, "picked.json"), `[{"id": "lead0001", "kind": "`+k.kind+`", `+k.extra+`,
+ "slug": "`+strings.TrimSuffix(filepath.Base(k.path), ".md")+`", "angle": "the angle", "aim": `+string(aim)+`, "path": "`+k.path+`"}]`, 0o644)
+			drafted := `{"structured_output": {"status": "drafted", "title": "T", "reason": "", "words": 200, "author_checks": [], "build": "ok"}}`
+			checked := `{"structured_output": {"claims_checked": 7, "fixed": [], "removed": [], "unconfirmed": [], "build": "ok"}}`
+			out, log := runDaily(t, root, []string{drafted, checked}, nil, "__piece", run, "0")
+			if !strings.Contains(out, "✓ ") {
+				t.Fatalf("the %s was not drafted and checked:\n%s", k.kind, out)
+			}
+			draft, check := prompt(t, log, 0), prompt(t, log, 1)
+			aimLines := append([]string{
+				goFixAim["primary_query"].(string), goFixAim["gap"].(string), goFixAim["artifact"].(string),
+			}, goFixAim["follow_up_queries"].([]string)...)
+			for _, want := range append(append(aimLines, queryFirstGuide, "60 to 80 words", "opens with its answer",
+				"Keep the aim out of the Piece"), k.limits...) {
+				if !strings.Contains(draft, want) {
+					t.Errorf("the drafting session is not told %q:\n%s", want, draft)
+				}
+			}
+			for _, not := range append(aimLines, queryFirstGuide) {
+				if strings.Contains(check, not) {
+					t.Errorf("the fact-checking session is handed %q, which is the drafter's:\n%s", not, check)
+				}
+			}
+			for _, want := range append([]string{"docs/editorial/" + k.kind + "-writing-guide.md", "open the Source it links",
+				"scripts/daily/check-page.sh " + k.path}, k.limits...) {
+				if !strings.Contains(check, want) {
+					t.Errorf("the fact-checking session is no longer told %q:\n%s", want, check)
+				}
+			}
+			got, _ := os.ReadFile(filepath.Join(root, k.path))
+			if string(got) != skeleton {
+				t.Errorf("the per-Piece step wrote into the Piece itself:\n%s", got)
+			}
+		})
 	}
 }
 
