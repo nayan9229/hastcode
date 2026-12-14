@@ -152,7 +152,9 @@ refresh:
 # ID=… [KIND=…] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…]` starts a draft
 # skeleton from one (a Brief names the Explainers it links; KIND=bulletin
 # takes the Source's beat, or BEAT=), the only write under
-# $(CONTENT). Repository Sources need GITHUB_TOKEN (the
+# $(CONTENT). `make lead LINK=<url> KIND=… [TITLE=…] [SLUG=…]
+# [PUBLISHED=…]` starts the same skeleton from a link outside the queue.
+# Repository Sources need GITHUB_TOKEN (the
 # REST API, as for `make fetch`). See README "Intake".
 INTAKE_STATE ?= .intake
 WATCHLIST    ?= sources.yaml
@@ -161,6 +163,14 @@ ID       ?=
 KIND     ?=
 VERTICAL ?=
 BEAT     ?=
+# A link and its title are untrusted text. They reach cmd/intake through
+# the environment, as given: $(value) stops make expanding a $ in them,
+# and the recipe names them only as "$$LINK", never in its own text.
+override LINK      := $(value LINK)
+override TITLE     := $(value TITLE)
+override SLUG      := $(value SLUG)
+override PUBLISHED := $(value PUBLISHED)
+export LINK TITLE SLUG PUBLISHED
 # MAX_AGE=30d widens the age cutoff for one run (default 14 days: older
 # entries are recorded as seen, never listed).
 MAX_AGE  ?=
@@ -231,8 +241,8 @@ crawl-check: generate
 	go run ./cmd/crawlcheck -config $(CONFIG) $(CRAWL_FLAGS)
 
 lead: generate
-	@test -n "$(ID)" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=)" >&2; exit 2; }
-	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) -pick "$(ID)" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)" -beat "$(BEAT)"
+	@test -n "$(ID)$$LINK" || { echo "usage: make lead ID=<id> [KIND=case-study|concept|comparison|brief|bulletin] [VERTICAL=…] [EXPLAINER=slug[,slug]] [BEAT=…] [SLUG=…] (IDs are in $(INTAKE_STATE)/queue.md; a Brief needs EXPLAINER=; KIND=bulletin needs a beat, the Source's or BEAT=), or make lead LINK=<url> KIND=… [TITLE=…] [SLUG=…] [PUBLISHED=<RFC 3339>] and the same options (a link outside the queue; KIND=bulletin needs PUBLISHED=)" >&2; exit 2; }
+	$(LOAD_ENV) go run ./cmd/intake $(INTAKE_FLAGS) $(if $(ID),-pick "$(ID)") $(if $(LINK),-link "$$LINK" -title "$$TITLE" -published "$$PUBLISHED") -slug "$$SLUG" -kind "$(KIND)" -vertical "$(VERTICAL)" -explainer "$(EXPLAINER)" -beat "$(BEAT)"
 
 dev:
 	$(MAKE) build MODE=$(DEV_MODE)

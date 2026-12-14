@@ -1,12 +1,15 @@
 // Command intake is the Intake (GLOSSARY "Sourcing"; ADR-0007): it checks
 // the Source Watchlist and lists the new Leads in a local queue. `make
-// intake`, `make lead-dismiss ID=…` and `make lead ID=…` run it.
+// intake`, `make lead-dismiss ID=…` and `make lead ID=…` (or LINK=…) run
+// it.
 //
 //	go run ./cmd/intake [-max-age 30d]          run: list new Leads in .intake/queue.md
 //	go run ./cmd/intake -dismiss <id>           hide a Lead for good
 //	go run ./cmd/intake -pick <id> [-kind k] [-vertical v] [-explainer slug[,slug]] [-beat b]
 //	                                            start a draft skeleton from a Lead (a Brief names its Explainers;
 //	                                            a Bulletin takes its Source's beat, or -beat)
+//	go run ./cmd/intake -link <url> -kind k [-title t] [-slug s] [-published rfc3339] [-vertical v] [-explainer …] [-beat b]
+//	                                            start a draft skeleton from a link outside the queue (no request made)
 //
 // The Verticals and House Bylines come from -config (site.yaml), read
 // once. The queue and the
@@ -20,7 +23,7 @@
 //
 //	0  done, even when Sources failed (each is named in the summary)
 //	1  the run failed: an invalid Watchlist, the state, I/O, interrupted
-//	2  usage: bad flags (an empty -dismiss or -pick ID included), unreadable site config
+//	2  usage: bad flags (an empty -dismiss, -pick or -link included), unreadable site config
 package main
 
 import (
@@ -51,6 +54,10 @@ type options struct {
 	dismiss, pick string
 	set           map[string]bool
 	pickOptions   intake.PickOptions
+	// link is -link, -title and -published: a document outside the queue.
+	// The link and title are untrusted text, passed on as they are.
+	link      intake.LinkLead
+	published string
 	// explainers is -explainer, comma-separated slugs.
 	explainers string
 	// maxAge is -max-age: empty for the default (intake.DefaultMaxAge).
@@ -70,6 +77,10 @@ func main() {
 	flag.StringVar(&o.pickOptions.Vertical, "vertical", "", "with -pick: override the Lead's Vertical")
 	flag.StringVar(&o.explainers, "explainer", "", "with -pick of a Brief: the slug(s) of the Explainer(s) it links, comma-separated")
 	flag.StringVar(&o.pickOptions.Beat, "beat", "", "with -pick of a Bulletin: override (or supply) the Source's beat")
+	flag.StringVar(&o.link.Link, "link", "", "write a draft skeleton from this http(s) link, in place of a queued Lead (-kind required)")
+	flag.StringVar(&o.link.Title, "title", "", "with -link: the skeleton's title (its slug too, unless -slug)")
+	flag.StringVar(&o.published, "published", "", "with -link: the document's date, RFC 3339 (a Bulletin needs it)")
+	flag.StringVar(&o.pickOptions.Slug, "slug", "", "with -pick or -link: the skeleton's slug, in place of the one made from the title")
 	flag.StringVar(&o.maxAge, "max-age", "", "list only entries published this recently: whole days (30d) or a duration; default 14d")
 	flag.Parse()
 	o.set = map[string]bool{}
@@ -82,16 +93,26 @@ func run(o options) int {
 	switch {
 	case flag.NArg() > 0:
 		return usage(fmt.Sprintf("unexpected argument %q", flag.Arg(0)))
-	case o.set["dismiss"] && o.set["pick"]:
-		return usage("-dismiss and -pick are exclusive")
+	case countSet(o, "dismiss", "pick", "link") > 1:
+		return usage("-dismiss, -pick and -link are exclusive")
 	case o.set["dismiss"] && o.dismiss == "":
 		return usage("-dismiss needs a Lead ID (make lead-dismiss ID=<id>)")
 	case o.set["pick"] && o.pick == "":
 		return usage("-pick needs a Lead ID (make lead ID=<id>)")
-	case !o.set["pick"] && (o.pickOptions.Kind != "" || o.pickOptions.Vertical != "" || o.explainers != "" || o.pickOptions.Beat != ""):
-		return usage("-kind, -vertical, -explainer and -beat go with -pick")
-	case (o.set["dismiss"] || o.set["pick"]) && o.maxAge != "":
-		return usage("-max-age goes with a run, not -dismiss or -pick")
+	case o.set["link"] && o.link.Link == "":
+		return usage("-link needs the document's address (make lead LINK=<url> KIND=<kind>)")
+	case !o.set["pick"] && !o.set["link"] && (o.pickOptions.Kind != "" || o.pickOptions.Vertical != "" || o.explainers != "" || o.pickOptions.Beat != "" || o.pickOptions.Slug != ""):
+		return usage("-kind, -vertical, -explainer, -beat and -slug go with -pick or -link")
+	case !o.set["link"] && (o.link.Title != "" || o.published != ""):
+		return usage("-title and -published go with -link")
+	case countSet(o, "dismiss", "pick", "link") > 0 && o.maxAge != "":
+		return usage("-max-age goes with a run, not -dismiss, -pick or -link")
+	}
+	if o.published != "" {
+		var err error
+		if o.link.Published, err = time.Parse(time.RFC3339, o.published); err != nil {
+			return usage(fmt.Sprintf("-published %q: want the document's date in RFC 3339 (2026-12-14T09:30:00Z)", o.published))
+		}
 	}
 	var maxAge time.Duration
 	if o.maxAge != "" {
@@ -126,9 +147,14 @@ func run(o options) int {
 	switch {
 	case o.set["dismiss"]:
 		err = in.Dismiss(ctx, o.dismiss)
-	case o.set["pick"]:
+	case o.set["pick"] || o.set["link"]:
 		var file string
-		if file, err = in.Pick(ctx, o.pick, o.pickOptions); err == nil {
+		if o.set["link"] {
+			file, err = in.PickLink(ctx, o.link, o.pickOptions)
+		} else {
+			file, err = in.Pick(ctx, o.pick, o.pickOptions)
+		}
+		if err == nil {
 			fmt.Println("wrote", file)
 		}
 	default:
@@ -142,6 +168,17 @@ func run(o options) int {
 		return exitFailed
 	}
 	return exitOK
+}
+
+// countSet is how many of the flags named appeared.
+func countSet(o options, names ...string) int {
+	n := 0
+	for _, name := range names {
+		if o.set[name] {
+			n++
+		}
+	}
+	return n
 }
 
 func usage(msg string) int {

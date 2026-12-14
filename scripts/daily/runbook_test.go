@@ -173,18 +173,20 @@ var (
 
 // checkMake runs `make -n` (print the recipe, run nothing) for a make
 // command: the target must exist, and each VAR=value it sets must reach
-// the recipe ("value" quoted, as every target passes its variables).
+// the recipe: "value" quoted, as most targets pass their variables, or
+// "$VAR", as `make lead` passes LINK= and TITLE= from the environment so
+// that untrusted text never becomes recipe text.
 func checkMake(t *testing.T, root, line string, w []string) {
 	t.Helper()
 	args := []string{"-n", "-C", root}
-	var values []string
+	values := map[string]string{}
 	for _, a := range w[1:] {
 		if strings.HasPrefix(a, "-") {
 			continue // make's own flags, such as -s
 		}
 		if assignment.MatchString(a) {
-			if _, v, _ := strings.Cut(a, "="); v != "" {
-				values = append(values, v)
+			if name, v, _ := strings.Cut(a, "="); v != "" {
+				values[name] = v
 			}
 		}
 		args = append(args, a)
@@ -194,8 +196,8 @@ func checkMake(t *testing.T, root, line string, w []string) {
 		t.Errorf("%s names `%s`, but `make %s` fails: %v\n%s", runbook, line, strings.Join(args, " "), err, out)
 		return
 	}
-	for _, v := range values {
-		if !strings.Contains(string(out), `"`+v+`"`) {
+	for name, v := range values {
+		if !strings.Contains(string(out), `"`+v+`"`) && !strings.Contains(string(out), `"$`+name+`"`) {
 			t.Errorf("%s names `%s`, but the recipe never gets %q:\n%s", runbook, line, v, out)
 		}
 	}
