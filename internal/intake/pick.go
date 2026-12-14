@@ -58,16 +58,14 @@ type PickOptions struct {
 // the Lead filled in and nothing written for the Author: the title from
 // the Lead (its slug, the file name, too, unless opts.Slug), the kind, the
 // Vertical, the area's House Byline in `author` (Bylines; a Bulletin's is
-// its beat's), a
-// provisional `published` (and, for an
-// Explainer, `reviewed`) at the pick time in India time (content.India,
-// +05:30, so a pick just after midnight in India carries the India day),
-// the Lead's link in Sources (a
-// Brief: `source_url`, and its `explainers` linked in "Why it matters";
-// a Bulletin: `source_url`, its beat as the first tag and the Lead's date
-// in `lead_published`, with no Vertical),
-// and every other line the template's, its TODO(author) hints included,
-// so the build refuses to publish it until the Author has replaced them.
+// its beat's), a provisional `published` (and, for an Explainer,
+// `reviewed`) at the pick time in India time (content.India, +05:30, so a
+// pick just after midnight in India carries the India day), the Lead's
+// link in Sources (a Brief: `source_url`, and its `explainers` linked in
+// "Why it matters"; a Bulletin: `source_url`, its beat as the first tag
+// and the Lead's date in `lead_published`, with no Vertical), and every
+// other line the template's, its TODO(author) hints included, so the build
+// refuses to publish it until the Author has replaced them.
 // It is `draft: true` and never sets `verified` or `hero`.
 //
 // It refuses a Lead that is not open (so a Lead becomes at most one

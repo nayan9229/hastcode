@@ -7,10 +7,11 @@ import "hastcode.com/site/internal/views"
 // intro, so it sits near the top of the page. It names site.yaml's
 // Reviewers with their profiles, when any is listed (ADR-0021), above
 // every House Byline from the Author files (kind organization), so a new
-// byline appears without editing About. Only when site.yaml's owner_name is set does it
-// name the Author, with owner_same_as as their profiles; a blank name
-// leaves the bylines and their disclosure, naming nobody (rule owner-name
-// in step_validate_owner_name.go says why the name may be blank).
+// byline appears without editing About. Only when site.yaml's owner_name
+// is set does it name the Author, with owner_same_as as their profiles; a
+// blank name leaves the bylines and their disclosure, naming nobody (rule
+// owner-name in step_validate_owner_name.go says why the name may be
+// blank).
 func init() {
 	registerStep(phaseTransform, 40, "insert the About owner section", insertOwnerSection)
 }

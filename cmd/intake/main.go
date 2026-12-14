@@ -13,17 +13,16 @@
 //	go run ./cmd/intake -check-link <url>       refuse a link -link would refuse as already a Lead, writing nothing
 //
 // The Verticals and House Bylines come from -config (site.yaml), read
-// once. The queue and the
-// seen-state live in -state, a local gitignored directory; a run and a
-// dismiss write nothing else, and nothing under -content. A pick writes
-// one draft skeleton under -content, from the kind's template in
-// -templates. Repository
-// and github-advisories Sources read GITHUB_TOKEN, as the fetch command
-// does; a Watchlist without them needs none. All logic is in internal/intake; main is flags and
-// exit codes:
+// once. The queue and the seen-state live in -state, a local gitignored
+// directory; a run and a dismiss write nothing else, and nothing under
+// -content, and -check-link writes nothing at all. A pick writes one draft
+// skeleton under -content, from the kind's template in -templates.
+// Repository and github-advisories Sources read GITHUB_TOKEN, as the
+// fetch command does; a Watchlist without them needs none. All logic is
+// in internal/intake; main is flags and exit codes:
 //
 //	0  done, even when Sources failed (each is named in the summary)
-//	1  the run failed: an invalid Watchlist, the state, I/O, interrupted
+//	1  the run failed: an invalid Watchlist, the state, I/O, interrupted, a link -check-link refuses
 //	2  usage: bad flags (an empty -dismiss, -pick or -link included), unreadable site config
 package main
 

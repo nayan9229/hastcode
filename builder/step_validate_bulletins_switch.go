@@ -6,8 +6,9 @@ func init() {
 
 // ruleBulletinsOff: a non-draft Bulletin while site.yaml's
 // bulletins_enabled is false (ADR-0015). Only the Author turns the switch
-// on (ADR-0020), so a hand edit that lifts `draft` cannot bypass it. An error in production, a warning in preview
-// (a Preview renders the Bulletin so it can be reviewed).
+// on (ADR-0020), so a hand edit that lifts `draft` cannot bypass it. An
+// error in production, a warning in preview (a Preview renders the
+// Bulletin so it can be reviewed).
 const ruleBulletinsOff = "bulletins-off"
 
 // checkBulletinsSwitch reports every non-draft Bulletin while the switch

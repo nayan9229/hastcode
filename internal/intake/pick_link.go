@@ -54,16 +54,8 @@ func (in *Intake) PickLink(_ context.Context, doc LinkLead, opts PickOptions) (s
 	if err != nil {
 		return "", err
 	}
-	switch {
-	case opts.Kind == "":
-		return "", fmt.Errorf("intake: a link has no Source to suggest a kind; give one with KIND= (one of %s)", strings.Join(Kinds, ", "))
-	case doc.Title == "" && opts.Slug == "":
-		return "", errors.New("intake: a link gives no title to make a slug from; give TITLE= or SLUG=")
-	case strings.ContainsFunc(doc.Title, unicode.IsControl): // a line break would end the Sources line early
-		return "", fmt.Errorf("intake: TITLE= has a control character (%q); give the title on one line", doc.Title)
-	case opts.Kind == bulletinKind && doc.Published.IsZero():
-		return "", fmt.Errorf("intake: a Bulletin needs the date of its document, as it is published at most %s after it (ADR-0015); give it with PUBLISHED= (RFC 3339)",
-			plural(int(BulletinMaxAge.Hours()), "hour"))
+	if err := checkLinkPick(doc, opts); err != nil {
+		return "", err
 	}
 	st, err := in.loadUnpicked(doc.Link)
 	if err != nil {
@@ -85,6 +77,23 @@ func (in *Intake) PickLink(_ context.Context, doc LinkLead, opts PickOptions) (s
 		lead.Title = linkTitlePlaceholder
 	}
 	return in.writeSkeleton(st, lead, opts, now)
+}
+
+// checkLinkPick refuses what a link alone cannot supply: a kind, a title
+// or slug, a one-line title and a Bulletin's document date.
+func checkLinkPick(doc LinkLead, opts PickOptions) error {
+	switch {
+	case opts.Kind == "":
+		return fmt.Errorf("intake: a link has no Source to suggest a kind; give one with KIND= (one of %s)", strings.Join(Kinds, ", "))
+	case doc.Title == "" && opts.Slug == "":
+		return errors.New("intake: a link gives no title to make a slug from; give TITLE= or SLUG=")
+	case strings.ContainsFunc(doc.Title, unicode.IsControl): // a line break would end the Sources line early
+		return fmt.Errorf("intake: TITLE= has a control character (%q); give the title on one line", doc.Title)
+	case opts.Kind == bulletinKind && doc.Published.IsZero():
+		return fmt.Errorf("intake: a Bulletin needs the date of its document, as it is published at most %s after it (ADR-0015); give it with PUBLISHED= (RFC 3339)",
+			plural(int(BulletinMaxAge.Hours()), "hour"))
+	}
+	return nil
 }
 
 // CheckLink refuses, writing nothing, a link PickLink would refuse for
