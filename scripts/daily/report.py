@@ -115,10 +115,13 @@ def code(text):
     return f"`` {text} ``" if "`" in text else f"`{text}`"
 
 # The Author's input to make write (resolve.py input); none for make daily.
-try:
-    ASKED = json.load(open(run / "input.json"))
-except Exception:
-    ASKED = {}
+# A malformed one fails here, by its path, rather than lose the input.
+ASKED = {}
+if (run / "input.json").exists():
+    try:
+        ASKED = json.loads((run / "input.json").read_text())
+    except json.JSONDecodeError as e:
+        sys.exit(f"report.py: {run / 'input.json'}: {e}")
 
 def asked():
     """What the Author asked make write for, as given: the request and

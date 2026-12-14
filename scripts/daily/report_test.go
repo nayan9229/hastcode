@@ -410,3 +410,23 @@ func TestBulletinEntryCarriesTheBriefsShortListWithItsOwnLines(t *testing.T) {
 		}
 	}
 }
+
+// No input.json is a make daily run; a malformed one is a broken make
+// write run, and the review packet must not quietly lose the Author's
+// input: report.py fails, naming the file.
+func TestReport_AMalformedInputJSONFailsNamingItsPath(t *testing.T) {
+	root := t.TempDir()
+	run := filepath.Join(root, ".intake", "daily", "sample-run")
+	copyInto(t, run, filepath.Join("testdata", "sample-run", "*.json"), 0o644)
+	writeFile(t, filepath.Join(run, "input.json"), `{"link": "https://example.com/a"`, 0o644)
+	report, err := filepath.Abs("report.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("python3", report, filepath.Join(".intake", "daily", "sample-run"), day)
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), filepath.Join(".intake", "daily", "sample-run", "input.json")) {
+		t.Errorf("want report.py to fail naming input.json, got %v:\n%s", err, out)
+	}
+}
