@@ -54,8 +54,7 @@ func TestBulletinTemplateAndGuideNeverSayNews(t *testing.T) {
 }
 
 // site.yaml carries the Bulletins switch, on or off: only the Author turns
-// it on (after the lawyer's written answer and Phase 0, ADR-0015), so no
-// test asserts its value.
+// it on (ADR-0020), so no test asserts its value.
 func TestSiteYAMLHasTheBulletinsSwitch(t *testing.T) {
 	if !regexp.MustCompile(`(?m)^bulletins_enabled: (true|false)$`).MatchString(readRepo(t, "site.yaml")) {
 		t.Error("site.yaml has no bulletins_enabled: true or false line")

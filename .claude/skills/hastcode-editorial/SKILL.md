@@ -24,7 +24,7 @@ Done when you hold the Source's facts, each with a link, and its date.
 
 Read `GLOSSARY.md` (Brief, Bulletin, Explainer, Lead), then pick:
 
-- **Bulletin**: the Reader must act (patch, upgrade, migrate, a deadline). Credited to its beat's House Byline (`site.yaml` `bylines.bulletins`, ADR-0021; read its style guide in `docs/editorial/bylines/`), or to HastCode, the Publisher, on a beat with none (ADR-0015). Guide: `docs/editorial/bulletin-writing-guide.md`.
+- **Bulletin**: a technical change in a product, platform or specification that no live Explainer teaches as a Brief; the Reader need not act (ADR-0020). Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Credited to its beat's House Byline (`site.yaml` `bylines.bulletins`, ADR-0021; read its style guide in `docs/editorial/bylines/`), or to HastCode, the Publisher, on a beat with none (ADR-0015). Guide: `docs/editorial/bulletin-writing-guide.md`.
 - **Brief**: fresh news (Source at most 3 days old at publication) whose value is an architecture lesson an existing Explainer teaches. Guide: `docs/editorial/brief-writing-guide.md`.
 - **Case Study**: the Source documents one real system's design or failure deeply enough to explain it. Guide: `docs/editorial/case-study-writing-guide.md`. Concept and Comparison have guides beside it, for when the Source is one of several.
 
