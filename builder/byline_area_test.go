@@ -102,6 +102,24 @@ func TestBylineArea_AMappedBylineThatIsNotAnOrganizationAuthorIsABuildError(t *t
 	}
 }
 
+// A beat's byline (bylines.bulletins, ADR-0021) is checked like an area's:
+// a typo or a person fails the build, naming the slug; a key that is not
+// a beat fails it naming the key.
+func TestBylineArea_ABulletinBeatMappedToNoHouseBylineIsABuildError(t *testing.T) {
+	for name, tc := range map[string]struct{ beat, slug, want string }{
+		"missing":      {"security", "nadia-okafr", `"nadia-okafr", which is not a House Byline`},
+		"person":       {"security", "ada", `"ada", which is not a House Byline`},
+		"unknown beat": {"securty", "idris-calloway", `bylines.bulletins names "securty", which is not a Bulletin beat`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			cfg := bylinesConfig()
+			cfg.Bylines.Bulletins = map[string]string{tc.beat: tc.slug}
+			_, res := buildtest.Build(t, cfg, withRepoBylines(t, buildtest.ValidTree()))
+			buildtest.RequireErrorRule(t, res, "", "byline-area", tc.want)
+		})
+	}
+}
+
 // Mira Vance's profile says which Pieces it covers, with the day from
 // site.yaml, the same setting the rule reads.
 func TestBylineArea_MiraVancesProfileSaysItCoversPiecesBeforeTheSwitchOverDay(t *testing.T) {

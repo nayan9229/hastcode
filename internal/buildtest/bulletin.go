@@ -7,12 +7,14 @@ import (
 
 // Bulletin is a fixture Bulletin. Zero-value fields are omitted from the
 // frontmatter, so tests can blank a field to make it invalid. A Bulletin
-// has no author, kind, Vertical or review date: it is credited to the
-// Publisher (ADR-0015).
+// has no kind, Vertical or review date.
 type Bulletin struct {
 	Slug        string
 	Title       string
 	Description string
+	// Author is the beat's House Byline where site.yaml maps one
+	// (ADR-0021); "" credits the Publisher (ADR-0015).
+	Author string
 	// Tags are the `tags`; one names the Bulletin's beat.
 	Tags      []string
 	Published string
@@ -80,6 +82,7 @@ func (b Bulletin) Markdown() string {
 	s.WriteString("---\n")
 	field(&s, "title", b.Title)
 	field(&s, "description", b.Description)
+	field(&s, "author", b.Author)
 	list(&s, "tags", b.Tags)
 	field(&s, "published", b.Published)
 	field(&s, "lead_published", b.LeadPublished)

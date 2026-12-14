@@ -274,8 +274,11 @@ type BulletinPage struct {
 	Page        Page
 	Title       string
 	Description string
-	// Credit is the Publisher the Bulletin is credited to, in place of a
-	// byline: HastCode, linking the About page.
+	// Byline is the beat's House Byline, linking its Author page (ADR-0021),
+	// or nil for a Bulletin credited to the Publisher.
+	Byline *Link
+	// Credit is the Publisher the Bulletin is credited to when it has no
+	// Byline: HastCode, linking the About page.
 	Credit    Link
 	Published time.Time
 	// Verifier: see ExplainerPage.Verifier.

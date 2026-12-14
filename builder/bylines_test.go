@@ -47,13 +47,17 @@ func TestBylines_SiteYAMLCreditsEveryVerticalAndBriefsTheirByline(t *testing.T) 
 	}
 }
 
-// A Bulletin is credited to the Publisher (ADR-0015), so no area byline,
-// whatever its Vertical.
-func TestBylines_ABulletinTakesNoByline(t *testing.T) {
+// A security Bulletin is credited to Nadia Okafor (ADR-0021). A Bulletin
+// on a beat site.yaml maps to no byline stays credited to the Publisher
+// (ADR-0015), whatever is passed as its area.
+func TestBylines_ASecurityBulletinTakesNadiaOkaforAndAnUnmappedBeatNone(t *testing.T) {
 	cfg := siteConfig(t)
-	for _, v := range append(cfg.Verticals, builder.Vertical{}) {
-		if got := cfg.Bylines.For(builder.BulletinKind, v.Slug); got != "" {
-			t.Errorf("a Bulletin in %q is credited to %q, want no byline", v.Slug, got)
+	if got := cfg.Bylines.For(builder.BulletinKind, "security"); got != "nadia-okafor" {
+		t.Errorf("a security Bulletin is credited to %q, want nadia-okafor", got)
+	}
+	for _, area := range []string{"ai-platforms", "distributed-systems", ""} {
+		if got := cfg.Bylines.For(builder.BulletinKind, area); got != "" {
+			t.Errorf("a Bulletin on %q is credited to %q, want no byline", area, got)
 		}
 	}
 }
