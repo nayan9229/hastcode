@@ -119,6 +119,16 @@ var bulletinBylineGuides = []bulletinBylineGuide{
 		},
 		neighbour: "Lennart Ise",
 	},
+	{
+		slug: "anjali-subramanian",
+		lens: "What changes for a team running this in production?",
+		says: []string{
+			"`<engine> <technique> how it works`", "`<model> serving requirements`", "`<platform> deprecation <date>`",
+			"| Model or endpoint | Retires on | Replacement |", "| Limit | Value | Scope |",
+		},
+		neighbour: "Priya Castellan",
+		avoids:    []string{"Launch-day pieces", "Pricing", "Model-against-model pieces"},
+	},
 }
 
 // bylineGuideSections are the sections every byline guide has, plus the
