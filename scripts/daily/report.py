@@ -7,6 +7,8 @@ JSON output) from the run dir, and leads.json for a Bulletin's Source and
 72-hour deadline; writes .scratch/daily/<date>/review-queue.md, each
 draft's entry with the aim it was drafted to (ADR-0021)
 (appending when several runs share a day) and prints the run summary.
+A make write run (scripts/write.sh) is one such entry, its review packet,
+with the Author's input from input.json beside it.
 """
 import datetime, json, os, pathlib, re, sys
 
@@ -106,6 +108,27 @@ def aim(p):
         + [f"  - {q}" for q in a.get("follow_up_queries") or []] \
         + [f"- Gap: {a.get('gap', '?')}", f"- Artifact: {a.get('artifact', '?')}", ""]
 
+def code(text):
+    """text as Markdown inline code, whatever backticks it holds."""
+    return f"`` {text} ``" if "`" in text else f"`{text}`"
+
+# The Author's input to make write (resolve.py input); none for make daily.
+try:
+    ASKED = json.load(open(run / "input.json"))
+except Exception:
+    ASKED = {}
+
+def asked():
+    """What the Author asked make write for, as given: the request and
+    every override."""
+    if not ASKED:
+        return []
+    names = (("link", "Link"), ("keyword", "Keyword"), ("topic", "Topic"), ("kind", "Kind"),
+             ("vertical", "Vertical"), ("beat", "Beat"), ("explainers", "Explainers"), ("slug", "Slug"))
+    return ["**Asked for** (`make write`):"] + [
+        f"- {name}: {code(', '.join(ASKED[k]) if isinstance(ASKED[k], list) else ASKED[k])}"
+        for k, name in names if ASKED.get(k)] + [""]
+
 cost = select.get("total_cost_usd") or 0
 lines, drafted, dropped = [], 0, []
 for p in picked:
@@ -122,6 +145,7 @@ for p in picked:
     lines += [f"### {d.get('title')}", "",
               f"`{p['path']}` · {p['kind']} · {d.get('words', '?')} words · fact-checker: "
               + (f"{c.get('claims_checked')} claims checked, {len(c.get('fixed', []))} fixed, {len(c.get('removed', []))} removed" if c else "did not run"), ""]
+    lines += asked()
     if p["kind"] == "brief":
         lines += ["**Publish within 72 hours of the Lead's date**, with or after its Explainer: " + ", ".join(p.get("explainers") or []), ""]
     if p["kind"] == "bulletin":
@@ -144,7 +168,7 @@ out = pathlib.Path(".scratch/daily") / day
 out.mkdir(parents=True, exist_ok=True)
 q = out / "review-queue.md"
 head = [] if q.exists() else [f"# Daily review queue, {day}", "",
-        "Drafted by `make daily` (ADR-0009). Every Piece is `draft: true` and unverified. "
+        "Drafted by `make daily` (ADR-0009) or `make write` (ADR-0021). Every Piece is `draft: true` and unverified. "
         f"First tick each draft's self-edit boxes while you read it, before you verify ([the checklist]({CHECKLIST_LINK})): "
         "they check the writing, not the facts, and the self-edit does not replace verification. "
         "Then verify every claim against its Source, then `make release` (ADR-0012): it sets `verified:`, removes `draft: true` and keeps each Publication Day. "
