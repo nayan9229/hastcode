@@ -20,8 +20,10 @@
 #    ADR-0015), and up to EXPLAINERS Leads that can carry a Case Study,
 #    Concept or Comparison (default 2, or 0 while BACKLOG (4) Explainer drafts
 #    wait, plus what Gap Days can take). It is told the Bulletin-or-Brief
-#    rule and explains every rejection. scripts/daily/plan.py then refuses
-#    any Bulletin past the allowance and any Brief without live Explainers,
+#    rule and explains every rejection, and gives every pick its aim
+#    (ADR-0021, docs/editorial/query-first-guide.md): the drafter compiles
+#    into it and the check list lists it. scripts/daily/plan.py then refuses
+#    a pick without its aim, any Bulletin past the allowance and any Brief without live Explainers,
 #    whatever was chosen, and gives today's open slots (cmd/release -today)
 #    by the split (ADR-0016): one to a Brief, one to an Explainer, a slot one
 #    kind cannot fill to the other. It refuses by name, before any make
