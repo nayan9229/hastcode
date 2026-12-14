@@ -65,8 +65,12 @@ The person the site is written for: a mid-to-senior backend engineer. Juniors ar
 _Avoid_: User, visitor, audience
 
 **Author**:
-The real person who verifies every Piece against its Sources and releases it; today also the Owner. Never the name a Piece is credited to: that is its House Byline.
+The real person who releases every Piece and answers for it; today also the Owner, and a Reviewer for each Piece they verify themselves. Never the name a Piece is credited to: that is its House Byline.
 _Avoid_: Writer, contributor, editor, byline
+
+**Reviewer**:
+A real, named person who verifies a draft, claim by claim, against its Sources before the Author releases it. Never a House Byline, and never credited as the writer.
+_Avoid_: Editor, fact-checker, approver, moderator
 
 **House Byline**:
 A disclosed editorial voice an Explainer or Brief is credited to, with its own name, author page and writing style, never presented as a real individual. Each covers one area: a Vertical, Briefs, Repo Profiles or Comparisons. Mira Vance, the first, keeps the Pieces published under it and covers Comparisons.
