@@ -191,9 +191,12 @@ What it does, in order (it prints `1/5` to `5/5`):
    two slots`, and is not drafted. No Explainers while 4 or more
    Explainer drafts are waiting (section 6). While Bulletins are switched
    on, it may also choose 1 Bulletin (see "When does `make daily` draft a
-   Bulletin?" below).
+   Bulletin?" below). Each pick comes with its aim: the search it should
+   answer (step 2 below); a pick without one is listed with a `✗` and
+   `no aim`.
 3. Starts a skeleton file for each pick.
-4. One Claude session writes each draft, a second one fact-checks it.
+4. One Claude session writes each draft into its aim, a second one
+   fact-checks it.
 5. Commits the drafts with your check list at
    `.scratch/daily/<today>/review-queue.md`.
 
@@ -209,7 +212,7 @@ with; nothing live changes date.
 
 Want to see the picks without writing anything? `make daily DRY=1`.
 It still fetches the Sources and asks Claude to choose, then prints what
-it would pick and stops.
+it would pick, each pick with its aim, and stops.
 
 **When does `make daily` draft a Bulletin?** Only while Bulletins are
 switched on (`bulletins_enabled: true` in `site.yaml`), at most one a day,
@@ -237,6 +240,12 @@ deals, layoffs, funding, earnings or gadgets.
 Open `.scratch/daily/<today>/review-queue.md`. For each draft it lists:
 
 - the file,
+- its **Aim**: the primary query the page should answer, four to six
+  follow-up queries, the gap in today's search results and the artifact,
+  the table or diagram that fills it (the [query-first guide](editorial/query-first-guide.md)).
+  Check that the title and the first lines answer the primary query and
+  that each follow-up query gets its answer. The aim stays in the queue,
+  never in the published page,
 - a tick list "Drafter asks you to check",
 - a list "Fact-checker could not confirm" (check these hardest),
 - a tick list "Self-edit before you verify": the
