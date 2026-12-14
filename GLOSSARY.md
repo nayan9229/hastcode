@@ -81,7 +81,7 @@ HastCode itself, as the organisation accountable for the site, and the publisher
 _Avoid_: News desk, staff, newsroom
 
 **Owner**:
-The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode". Only the Author supplies the name. Never a byline; credited on every Piece as the person who verified it.
+The real person who owns the Publisher: the AdSense account holder, named on the About page under "Who is behind HastCode". Only the Author supplies the name. Never a byline. Named as the one who verified a Piece only where no Reviewer is recorded on it: the Pieces verified before the Reviewer record.
 _Avoid_: Founder, proprietor, admin
 
 ### Agents
@@ -113,7 +113,7 @@ Deploying one commit of the main branch to a Target by tagging it. The tag names
 _Avoid_: Ship, push live, deploy (as a verb for the tag)
 
 **Release**:
-The Author's act of making verified drafts part of the next Publish: lifting `draft: true` and recording `verified` (`make release`). A Release changes files; a Publish deploys a commit.
+The Author's act of making verified drafts part of the next Publish: lifting `draft: true` and recording `verified` and the Reviewer who verified them (`make release`). A Release changes files; a Publish deploys a commit.
 _Avoid_: Publish (the tag), approve, go live
 
 **Preview**:
