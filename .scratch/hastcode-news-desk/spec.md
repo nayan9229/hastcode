@@ -112,7 +112,7 @@ One event becomes one Piece. Queries never become one page each.
 49. As the Author, I want agents barred from writing the Reviewer field, as they are barred from `verified:`, so that only a person's Release creates the record.
 50. As the Author, I want the release commit to name the Reviewer, so that git history shows who verified what.
 51. As the Author, I want About and the Editorial Policy to say Reviewers verify, from the day one is configured, so that the pages are true.
-52. As the Author, I want both pages unchanged while no Reviewer is configured, so that they never claim people who are not there.
+52. As the Author, I want both pages unchanged while no Reviewer is configured, so that they never claim people who are not there. Their byline sentences changed with the five bylines (ticket 08); only the Reviewer wording waits for a Reviewer.
 
 ### Turning it on
 
@@ -138,7 +138,7 @@ How it is built:
 
 - **Bylines by beat.** The site configuration's byline mapping gains one entry per Bulletin beat. The skeleton writer puts the beat's byline in a Bulletin's `author`. Today the build refuses any `author` on a Bulletin; that rule is replaced by the existing byline rule, extended to Bulletins: a Bulletin without its beat's byline fails. No switch-over day is needed, since no Bulletin is live.
 - **Bulletin rendering.** A Bulletin shows its byline, linked to the byline's page, with "(house byline)" beside it. Its structured data names the byline as an Organization author and HastCode as publisher. The byline's page lists its Bulletins.
-- **Style guides are the persona.** Each byline gets an Author file (organization kind, the standard disclosure) and a style guide in the shape of the nine existing ones: area, lens, voice, how a piece opens, structure, signature moves, what it avoids, how it differs, research basis, plus its query templates and artifact from the table above. The disclosure on the new profiles says named Reviewers verify, not "one person".
+- **Style guides are the persona.** Each byline gets an Author file (organization kind, the standard disclosure) and a style guide in the shape of the nine existing ones: area, lens, voice, how a piece opens, structure, signature moves, what it avoids, how it differs, research basis, plus its query templates and artifact from the table above. The disclosure on the new profiles says named Reviewers verify, not "one person", once a Reviewer is configured; until then it keeps the one-person sentence the older profiles carry (ticket 10).
 - **Query-first lives in one guide.** A single editorial guide holds the method. The chooser, the drafter and the editorial skill point at it; none repeats it.
 - **The chooser returns the aim.** Its structured result gains, per pick, the primary query, the follow-up queries, the gap and the artifact. The drafter receives them with the angle. The review-queue report prints them. The aim is never written where a Reader could see it.
 - **`make write` reuses the daily pipeline.** One resolving session turns the Author's input into what the chooser would have returned for one pick (Source, kind, beat or Vertical, slug, the aim). The skeleton comes from the one skeleton writer, which learns to start from a link that is not in the Intake queue. Drafting and fact-checking are the daily ones. The Author's inputs are untrusted text: passed through the environment, validated, quoted, never evaluated.
