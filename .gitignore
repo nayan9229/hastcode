@@ -22,6 +22,7 @@ node_modules/
 !.claude/skills/surgical-implement/
 !.claude/skills/security-audit/
 !.claude/skills/pr-audit/
+!.claude/skills/hastcode-editorial/
 .agents/
 skills-lock.json
 
