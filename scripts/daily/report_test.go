@@ -236,6 +236,55 @@ func TestExplainerEntryCarriesUntickedSelfEditBoxes(t *testing.T) {
 	}
 }
 
+// Query-first drafting (ADR-0021): each draft's entry lists the aim it was
+// drafted to, so a Reviewer can judge whether the page answers it.
+func TestEachDraftsEntryListsItsAim(t *testing.T) {
+	q := writeQueue(t)
+	for title, want := range map[string][]string{
+		"Retry storms": {
+			"- Primary query: retry storm how it happens",
+			"  - retry storm vs thundering herd", "  - retry amplification numbers",
+			"  - retry budget how it works", "  - how to stop a retry storm",
+			"- Gap: No result works the amplification through with real numbers per layer.",
+			"- Artifact: Retry amplification table per layer",
+		},
+		"Acme's queue outage": {
+			"- Primary query: acme queue outage root cause",
+			"  - acme outage timeline utc", "  - acme postmortem fix",
+			"- Gap: No result names the cause beyond the status page.",
+			"- Artifact: The architectural cause in one sentence, linked to retry-storms",
+		},
+	} {
+		e := entry(t, q, title)
+		for _, line := range append([]string{"**Aim**", "](../../../docs/editorial/query-first-guide.md)", "- Follow-up queries:"}, want...) {
+			if !strings.Contains(e, line) {
+				t.Errorf("%q entry lacks %q:\n%s", title, line, e)
+			}
+		}
+		// The Reviewer reads the aim before the checks: it comes ahead of them.
+		if strings.Index(e, "**Aim**") > strings.Index(e, "**Self-edit before you verify**") {
+			t.Errorf("%q entry lists the aim after its self-edit boxes:\n%s", title, e)
+		}
+	}
+	if e := entry(t, q, "Not drafted"); strings.Contains(e, "Primary query") {
+		t.Errorf("a Lead that was not drafted lists an aim:\n%s", e)
+	}
+}
+
+func TestBulletinEntryListsItsAimAndAnOlderPickWithoutOneListsNone(t *testing.T) {
+	q := writeBulletinQueue(t)
+	e := entry(t, q, "Go 1.27.3 fixes request smuggling")
+	for _, want := range []string{"- Primary query: go 1.27.3 request smuggling fix", "  - CVE-2026-0001 am I affected",
+		"- Artifact: Affected-to-fixed version table per Go release line"} {
+		if !strings.Contains(e, want) {
+			t.Errorf("Bulletin entry lacks %q:\n%s", want, e)
+		}
+	}
+	if brief := entry(t, q, "Acme's queue outage"); strings.Contains(brief, "**Aim**") {
+		t.Errorf("a pick from before query-first drafting lists an aim it never had:\n%s", brief)
+	}
+}
+
 // A Bulletin (ADR-0015) is listed like a Brief. The fixture run
 // testdata/bulletin-run drafted one Bulletin and one Brief; the Bulletin's
 // Lead is dated 2026-11-23T09:00:00Z, 14:30 in India.
