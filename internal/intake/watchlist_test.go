@@ -50,7 +50,7 @@ func TestRun_RejectsAnInvalidWatchlistBeforeAnyRequest(t *testing.T) {
 		{"missing vertical on an Explainer Source", strings.Replace(validSource, "    vertical: distributed-systems\n", "", 1),
 			[]string{`source "Example Engineering"`, "vertical is required"}},
 		{"unknown beat", strings.Replace(bulletinSource, "beat: security", "beat: secruity", 1),
-			[]string{`source "Example Runtime advisories"`, `unknown beat "secruity"`, "security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms, standards-and-regulation"}},
+			[]string{`source "Example Runtime advisories"`, `unknown beat "secruity"`, "security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms, standards-and-protocols"}},
 		{"unknown beat on a brief Source", strings.Replace(validSource, "kind: case-study", "kind: brief\n    beat: runtimes", 1),
 			[]string{`source "Example Engineering"`, `unknown beat "runtimes"`}},
 		{"bulletin Source without a beat", strings.Replace(bulletinSource, "    beat: security\n", "", 1),
@@ -201,7 +201,7 @@ func TestLoadWatchlist_TheCommittedWatchlistHasASourceOnEveryBeat(t *testing.T) 
 	}
 
 	// The spec's five beats, spelled as the Bulletin tags (ticket 03).
-	for _, beat := range []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-regulation"} {
+	for _, beat := range []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-protocols"} {
 		if !slices.ContainsFunc(wl.Sources, func(s intake.Source) bool { return s.Beat == beat }) {
 			t.Errorf("no Source on beat %s", beat)
 		}

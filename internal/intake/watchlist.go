@@ -31,7 +31,7 @@ const briefKind = builder.BriefKind
 // (ADR-0015).
 const bulletinKind = builder.BulletinKind
 
-// Beats are the five beats of a Bulletin (ADR-0015): content.BulletinBeats,
+// Beats are the five beats of a Bulletin (ADR-0015, ADR-0020): content.BulletinBeats,
 // the one list the build checks a Bulletin's first tag against. A bulletin
 // Source names the beat of its Leads; a Bulletin skeleton carries it as its
 // first tag.

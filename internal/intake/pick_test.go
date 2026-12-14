@@ -593,9 +593,28 @@ func TestPick_BulletinBeatComesFromBEATWhenTheSourceNamesNone(t *testing.T) {
 		t.Errorf("skeleton at %s, want %s", s.Path, want)
 	}
 
-	s = readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: "standards-and-regulation"}))
-	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "standards-and-regulation" {
+	s = readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: "standards-and-protocols"}))
+	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "standards-and-protocols" {
 		t.Errorf("tags = %q, want BEAT= to replace the Source's security", tags)
+	}
+}
+
+// ADR-0020 renamed the fifth beat: a Lead from a bulletin Source on
+// "standards and protocols" gets that beat as its skeleton's first tag.
+func TestPick_ABulletinFromAStandardsAndProtocolsSourceCarriesThatBeat(t *testing.T) {
+	in := newIntake(t, writeWatchlist(t, newFeedServer(t),
+		"sources:\n"+strings.Replace(bulletinSource, "beat: security", "beat: standards-and-protocols", 1)))
+	in.ContentDir = filepath.Join(t.TempDir(), "content")
+	if err := os.Mkdir(in.ContentDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in.Templates = filepath.Join("..", "..", "docs", "editorial")
+	mustRun(t, in)
+
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+
+	if tags := toStrings(s.Frontmatter["tags"]); len(tags) == 0 || tags[0] != "standards-and-protocols" {
+		t.Errorf("tags = %q, want the Source's standards-and-protocols first", tags)
 	}
 }
 
