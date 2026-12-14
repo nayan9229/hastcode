@@ -19,7 +19,7 @@
 
 ## Comments
 
-**2026-12-14, resolved.** Branch `feat/news-desk-04-query-first`, commits `7fc61f9`, `d938a3d`, `2de21d2`, `993e870`, `dbe1b3a`, `a5b4529`, `7c91fca`; `feat/news-desk` had not moved, so the merge was a no-op. Tests, all in `scripts/daily/` (`aim_test.go` unless named):
+**2026-12-14, resolved.** Branch `feat/news-desk-04-query-first`, commits `7fc61f9`, `d938a3d`, `2de21d2`, `993e870`, `dbe1b3a`, `a5b4529`, `7c91fca`; merged with `feat/news-desk` after ticket 01 (one conflict, `SELECT_SCHEMA`: kept the aim and the renamed beat `standards-and-protocols`). Tests, all in `scripts/daily/` (`aim_test.go` unless named):
 
 - Guide: `TestTheQueryFirstGuideStatesTheMethodOnceAndEveryDraftingRunPointsAtIt` (the seven steps in order, Google's fan-out sentence verbatim, one Piece per event, queries from the Source's own fields checked by web search, never a results page fetched by program; `select.md`, `draft.md` and the editorial skill point at `docs/editorial/query-first-guide.md`, and the skill's step 3 no longer lists the method).
 - Chooser: `TestDryRun_TheChooserMustGiveEveryPickItsAimAndTheDryRunPrintsIt` (`aim` required in `SELECT_SCHEMA`, four to six follow-ups; the dry run prints it per pick), `TestDryRun_APickWithoutItsAimIsRefusedByName`.
@@ -28,4 +28,4 @@
 - Docs: `TestRunbookAndREADMEDescribeTheAimInTheReviewQueue`; the runbook test passes.
 - No file under `content/` changed. `make daily` was never run; every check is a dry run or the `__piece` step with a stand-in. `make test` passes.
 
-Left over: the "aim never reaches a Reader" rule is held by the drafter's instructions and the Reviewer, not by a build rule; a build rule (like `ai-note`) would be a separate ticket if wanted. The guide's beat table says "Standards and protocols" ahead of ticket 01's slug rename. The editorial skill's step 2 still credits a Bulletin to the Publisher (ticket 06).
+Left over: the "aim never reaches a Reader" rule is held by the drafter's instructions and the Reviewer, not by a build rule; a build rule (like `ai-note`) would be a separate ticket if wanted. The editorial skill's step 2 still credits a Bulletin to the Publisher (ticket 06).
