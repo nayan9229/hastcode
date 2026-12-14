@@ -14,7 +14,7 @@ import (
 
 // piece writes a minimal Piece file under dir (content/explainers/<vertical>/,
 // content/briefs/ or content/bulletins/) with the given published timestamp
-// and draft flag. A Bulletin has no author: it is credited to the Publisher;
+// and draft flag. A Bulletin has no author here (a release never reads it);
 // its Lead is dated an hour before published (lead_published; bulletin
 // sets another date).
 func piece(t *testing.T, dir, rel, published string, draft bool) string {

@@ -2,7 +2,6 @@ package intake_test
 
 import (
 	"path/filepath"
-	"slices"
 	"testing"
 
 	"hastcode.com/site/internal/intake"
@@ -81,26 +80,33 @@ func TestPick_ABriefSkeletonCarriesTheBriefsByline(t *testing.T) {
 	}
 }
 
-// A security Bulletin skeleton carries the security beat's House Byline
-// (ADR-0021), from the repository's own site.yaml.
-func TestPick_ASecurityBulletinSkeletonCarriesItsBeatsByline(t *testing.T) {
-	in := newPickIntake(t)
+// A Bulletin skeleton carries its beat's House Byline (ADR-0021), from the
+// repository's own site.yaml, on every one of the five beats.
+func TestPick_ABulletinSkeletonCarriesItsBeatsByline(t *testing.T) {
+	for _, c := range []struct{ beat, byline string }{
+		{"security", "nadia-okafor"},
+		{"cloud-and-developer-tools", "tomas-eklund"},
+		{"os-browsers-and-runtimes", "kenji-hallberg"},
+		{"ai-platforms", "anjali-subramanian"},
+		{"standards-and-protocols", "devon-gallagher"},
+	} {
+		t.Run(c.beat, func(t *testing.T) {
+			in := newPickIntake(t)
 
-	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+			s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: c.beat}))
 
-	if got := s.Frontmatter["author"]; got != "nadia-okafor" {
-		t.Errorf("a security Bulletin has author %#v, want the security byline nadia-okafor", got)
+			if got := s.Frontmatter["author"]; got != c.byline {
+				t.Errorf("a Bulletin on the %s beat has author %#v, want its byline %q", c.beat, got, c.byline)
+			}
+		})
 	}
 }
 
-// A Bulletin on a beat site.yaml maps to no byline is credited to the
-// Publisher (ADR-0015): its skeleton has no author line at all.
-func TestPick_ABulletinSkeletonOnABeatWithNoBylineCarriesNone(t *testing.T) {
+// No Bulletin is credited to the Publisher any more: make lead refuses a
+// beat site.yaml gives no byline, as it refuses such a Vertical.
+func TestPick_RefusesABeatSiteYAMLGivesNoByline(t *testing.T) {
 	in := newPickIntake(t)
+	delete(in.Bylines.Bulletins, "ai-platforms")
 
-	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: "ai-platforms"}))
-
-	if slices.Contains(s.Keys, "author") {
-		t.Errorf("a Bulletin on an unmapped beat has author %#v, want no author key", s.Frontmatter["author"])
-	}
+	requireRefused(t, in, advisoryLead, intake.PickOptions{Beat: "ai-platforms"}, "site.yaml bylines names no House Byline for beat ai-platforms")
 }

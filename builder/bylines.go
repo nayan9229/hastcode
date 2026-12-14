@@ -9,7 +9,7 @@ import (
 // Bylines is the area → House Byline mapping (ADR-0019), site.yaml
 // "bylines": the Author file slug a new Piece is credited to. `make lead`
 // writes it into a skeleton's author. A Bulletin takes its beat's byline
-// where site.yaml maps one (ADR-0021), else it is credited to the
+// (ADR-0021); only a site that maps no beat credits its Bulletins to the
 // Publisher (ADR-0015).
 type Bylines struct {
 	// SwitchOverDay is the first Publication Day on which an Explainer or
@@ -42,8 +42,8 @@ const (
 // or a beat for a Bulletin. It is the beat's byline for a Bulletin, the
 // Briefs byline for a Brief, the Repo Profiles byline for a Repo Profile,
 // the Comparisons byline for a Comparison, else the Vertical's. It is ""
-// for an area site.yaml maps to none: a Bulletin on such a beat is
-// credited to the Publisher.
+// for an area site.yaml maps to none, which make lead refuses and rule
+// byline-area reports.
 func (b Bylines) For(kind, area string) string {
 	switch kind {
 	case BulletinKind:

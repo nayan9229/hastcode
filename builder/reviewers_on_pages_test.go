@@ -19,7 +19,7 @@ import (
 // owner named and reviewers configured, and fails on any build error.
 func reviewedPagesBuild(t *testing.T, reviewers []builder.Reviewer) string {
 	t.Helper()
-	cfg := withSecurityByline(buildtest.Config())
+	cfg := withBeatBylines(buildtest.Config())
 	cfg.OwnerName = "Kim Fixture"
 	cfg.OwnerSameAs = ownerLinks
 	cfg.Reviewers = reviewers
@@ -201,7 +201,7 @@ func TestReviewersOnPages_WithReviewersTheOlderProfilesAreUnchanged(t *testing.T
 
 	for _, b := range allHouseBylines() {
 		text := profileText(t, out, b.slug)
-		if b.slug == "nadia-okafor" {
+		if isBeatByline(b.slug) {
 			if !strings.Contains(text, "verified by named Reviewers") {
 				t.Errorf("%s's profile = %q, want it to say named Reviewers verify", b.name, text)
 			}
@@ -211,4 +211,15 @@ func TestReviewersOnPages_WithReviewersTheOlderProfilesAreUnchanged(t *testing.T
 			t.Errorf("%s's profile = %q, want it unchanged, saying %q", b.name, text, oneVerifierProfile)
 		}
 	}
+}
+
+// isBeatByline reports whether slug is one of the five Bulletin bylines,
+// whose profiles are written for the day Reviewers exist.
+func isBeatByline(slug string) bool {
+	for _, bb := range beatBylines {
+		if bb.byline.slug == slug {
+			return true
+		}
+	}
+	return false
 }

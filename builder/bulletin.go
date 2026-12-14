@@ -8,8 +8,8 @@ import (
 )
 
 // Bulletins (ADR-0015, GLOSSARY "Bulletin"): a short, dated report of one
-// first-party document, credited to the Publisher. Content is
-// content/bulletins/<slug>.md (content.ParseBulletin), the page
+// first-party document, credited to its beat's House Byline (ADR-0021).
+// Content is content/bulletins/<slug>.md (content.ParseBulletin), the page
 // /bulletins/<slug>/ (step_render_bulletins.go). This file holds what the
 // Bulletin steps share: its label, the spelling of its sections and the
 // switch.
