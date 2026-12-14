@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # HastCode editorial: one Source → one draft
 
-The URL in the arguments is the Lead's **Source**. The result is one Piece on a branch with `draft: true`, built and checked, plus a **review packet** for the Author. Everything after that (verifying claims, `verified:`, removing `draft: true`, `make release`, merging, pushing, publishing) is the Author's (CLAUDE.md "Releasing", ADR-0007, ADR-0012); the hooks refuse it anyway.
+The URL in the arguments is the Lead's **Source**. The result is one Piece on a branch with `draft: true`, built and checked, plus a **review packet** for the Author. Everything after that (verifying claims, `verified:` and `reviewer:`, removing `draft: true`, `make release`, merging, pushing, publishing) is the Author's (CLAUDE.md "Releasing", ADR-0007, ADR-0012); the hooks refuse it anyway.
 
 **Research first, then compile.** The queries, the gaps and the skeleton are settled before any prose (steps 1–4); the draft is compiled into that skeleton (step 5). The method is `docs/editorial/query-first-guide.md`; this skill does not repeat it.
 
