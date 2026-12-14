@@ -12,3 +12,26 @@ type Reviewer struct {
 	Name   string   `yaml:"name"`
 	SameAs []string `yaml:"same_as"`
 }
+
+// profileURL is where a Piece's "Verified by" line links the Reviewer:
+// their first profile, or About's owner section when they list none.
+func (r *Reviewer) profileURL() string {
+	if len(r.SameAs) > 0 {
+		return r.SameAs[0]
+	}
+	return ownerSectionURL
+}
+
+// reviewer is the configured Reviewer with the given id, or nil for ""
+// and for an id site.yaml does not list (rule reviewer-unknown).
+func (s *site) reviewer(id string) *Reviewer {
+	if id == "" {
+		return nil
+	}
+	for i := range s.cfg.Reviewers {
+		if s.cfg.Reviewers[i].ID == id {
+			return &s.cfg.Reviewers[i]
+		}
+	}
+	return nil
+}

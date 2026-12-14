@@ -20,7 +20,10 @@ type Bulletin struct {
 	// document the Bulletin reports, at most 72 hours before Published.
 	LeadPublished string
 	// Verified is the `verified` date (YYYY-MM-DD); see Explainer.Verified.
-	Verified   string
+	Verified string
+	// Reviewer is the `reviewer` id (site.yaml reviewers) a Release writes
+	// beside verified; fixtures set it to test the Reviewer record.
+	Reviewer   string
 	SourceURL  string
 	Explainers []string
 	Hero       string
@@ -84,6 +87,7 @@ func (b Bulletin) Markdown() string {
 	field(&s, "published", b.Published)
 	field(&s, "lead_published", b.LeadPublished)
 	field(&s, "verified", b.Verified)
+	field(&s, "reviewer", b.Reviewer)
 	field(&s, "source_url", b.SourceURL)
 	list(&s, "explainers", b.Explainers)
 	field(&s, "hero", b.Hero)

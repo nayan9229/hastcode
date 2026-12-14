@@ -33,6 +33,8 @@ type Bulletin struct {
 	LeadPublished time.Time
 	// Verified: see Explainer.Verified.
 	Verified time.Time
+	// Reviewer: see Explainer.Reviewer.
+	Reviewer string
 	// SourceURL is the one first-party document the Bulletin reports: the
 	// first of SourceURLs, or "" when there is none.
 	SourceURL string
@@ -71,6 +73,7 @@ type bulletinFrontmatter struct {
 	Published     string    `yaml:"published"`
 	LeadPublished string    `yaml:"lead_published"`
 	Verified      string    `yaml:"verified"`
+	Reviewer      string    `yaml:"reviewer"`
 	SourceURL     oneOrMore `yaml:"source_url"`
 	Explainers    []string  `yaml:"explainers"`
 	Hero          string    `yaml:"hero"`
@@ -158,6 +161,7 @@ func ParseBulletin(file string, data []byte) (*Bulletin, error) {
 		Published:     published,
 		LeadPublished: lead,
 		Verified:      verified,
+		Reviewer:      fm.Reviewer,
 		SourceURL:     source,
 		SourceURLs:    fm.SourceURL,
 		Explainers:    fm.Explainers,
