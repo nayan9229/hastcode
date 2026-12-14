@@ -56,7 +56,8 @@ type Bulletin struct {
 // renamed by ADR-0020), each spelled as the one tag that names it, in the
 // guide's order: security; cloud and developer tools; OS, browsers and
 // runtimes; AI platforms; standards and protocols. A beat is not a
-// Vertical. scripts/daily.sh and scripts/daily/select.md copy this list.
+// Vertical. scripts/daily/session.sh (SELECT_SCHEMA) and
+// scripts/daily/select.md copy this list.
 var BulletinBeats = []string{
 	"security",
 	"cloud-and-developer-tools",
