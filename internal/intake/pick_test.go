@@ -70,6 +70,15 @@ const (
 // run done so the fixture Leads are open in the queue.
 func newPickIntake(t *testing.T) *intake.Intake {
 	t.Helper()
+	in := newPickIntakeBeforeAnyRun(t)
+	mustRun(t, in)
+	return in
+}
+
+// newPickIntakeBeforeAnyRun is newPickIntake with no run done: no Lead is
+// open yet.
+func newPickIntakeBeforeAnyRun(t *testing.T) *intake.Intake {
+	t.Helper()
 	feeds := newFeedServer(t)
 	example, err := os.ReadFile(filepath.Join("testdata", "sources.yaml"))
 	if err != nil {
@@ -81,7 +90,6 @@ func newPickIntake(t *testing.T) *intake.Intake {
 		t.Fatal(err)
 	}
 	in.Templates = filepath.Join("..", "..", "docs", "editorial")
-	mustRun(t, in)
 	return in
 }
 

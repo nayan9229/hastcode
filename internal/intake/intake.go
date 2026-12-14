@@ -4,15 +4,16 @@
 //
 // What writes where: Run and Dismiss write only under StateDir (the
 // seen-state and the queue) and only read the content tree; they never
-// write outside StateDir. Pick is the only entry point that
-// writes outside StateDir, and only under ContentDir: one draft skeleton
-// per pick.
+// write outside StateDir. Pick and PickLink are the only entry points that
+// write outside StateDir, and only under ContentDir: one draft skeleton
+// per pick, from the one skeleton writer.
 //
 // Entry points, one file each, wrapped by cmd/intake:
 //
 //	Run      intake.go     make intake                validate the Watchlist, fetch every Source, record new Leads, rewrite the queue
 //	Dismiss  dismiss.go    make lead-dismiss ID=…     hide a Lead for good
 //	Pick     pick.go       make lead ID=…             turn a Lead into a draft skeleton from its kind's template
+//	PickLink pick_link.go  make lead LINK=…           the same skeleton from a link outside the queue (no request made)
 //
 // The rest, also one concern per file:
 //
@@ -160,6 +161,7 @@ func (in *Intake) Run(ctx context.Context) (*Report, error) {
 	cutoff := now.Add(-in.maxAge())
 	report := &Report{}
 	newIDs := map[string]bool{}
+	picked := st.pickedLinks()
 	for _, src := range wl.Sources {
 		prev := st.Sources[src.Name]
 		fetched, err := fetchers[src.Type()].fetch(ctx, in, src, prev)
@@ -183,6 +185,10 @@ func (in *Intake) Run(ctx context.Context) (*Report, error) {
 				continue // listed before, or still too old or undated
 			}
 			switch {
+			case picked[normaliseLink(lead.Link)]: // one document, one Piece (PickLink)
+				lead.Decision = Picked
+				st.Leads[lead.ID] = lead
+				continue
 			case undated: // never a Bulletin Lead; reported once
 				lead.Decision = Undated
 				st.Leads[lead.ID] = lead
