@@ -6,9 +6,17 @@ package builder
 // is listed, the Reviewers verify and the Author releases: this step puts
 // the sentences below in place of the ones that say one person verifies.
 // The Markdown keeps today's wording, so a page reads exactly as before
-// while no Reviewer is listed. builder/reviewers_on_pages_test.go builds
-// the repository's own pages in both states, so a change to the wording
-// in content/pages/ that this step no longer finds fails it.
+// while no Reviewer is listed.
+//
+// A Bulletin byline's profile (content/authors/) is written the other way
+// round, for the day Reviewers exist (spec "Style guides are the
+// persona"): while none is listed, this step puts back the sentence the
+// nine older profiles carry. Those nine keep their wording in both states
+// until the Author says otherwise (ticket 10).
+//
+// builder/reviewers_on_pages_test.go and bulletin_byline_test.go build the
+// repository's own pages and profiles in both states, so a change to the
+// wording in content/ that this step no longer finds fails them.
 func init() {
 	// Before every step that inserts a block into a page or profile:
 	// replacing prose parses the Markdown again.
@@ -51,8 +59,20 @@ var withReviewersDescription = map[string]proseSwap{
 	},
 }
 
+// Before a Reviewer is listed, a profile that says named Reviewers verify
+// says what the nine older profiles say instead.
+const (
+	reviewersVerifyProfile = "Pieces published under this name are verified by named Reviewers, who check every claim against its Source before release."
+	oneVerifierProfile     = "Pieces published under this name are researched, verified and edited by the one person behind HastCode, who is accountable for them."
+)
+
 func sayWhoVerifies(s *site) error {
 	if len(s.cfg.Reviewers) == 0 {
+		for _, a := range s.authors {
+			if a.IsOrganization() {
+				a.Bio.ReplaceProse(reviewersVerifyProfile, oneVerifierProfile)
+			}
+		}
 		return nil
 	}
 	for _, p := range s.publishedPages() {

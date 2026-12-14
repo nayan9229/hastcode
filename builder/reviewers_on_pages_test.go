@@ -165,7 +165,50 @@ func requireNoTeamOrMachineClaim(t *testing.T, url, text string) {
 }
 
 var (
-	teamClaim   = regexp.MustCompile(`(?i)\b(?:team|newsroom|staff|journalists?|editors|years of experience)\b`)
+	teamClaim = regexp.MustCompile(`(?i)\b(?:team|newsroom|staff|journalists?|editors|years of experience)\b`)
 	// "AI" but not the AI/ML Systems Vertical that About lists.
 	machineWord = regexp.MustCompile(`(?i)\bAI(?:$|[^/\w])|\b(?:artificial intelligence|LLM|language model|generated|drafted|automated|machine)\b`)
 )
+
+// oneVerifierProfile is the sentence the nine older byline profiles carry
+// (ticket 10 leaves them as they are, as live pages, unless the Author
+// says otherwise), and every byline profile carries while no Reviewer is
+// listed.
+const oneVerifierProfile = "Pieces published under this name are researched, verified and edited by the one person behind HastCode, who is accountable for them."
+
+// profileText is a byline profile's card text, whitespace collapsed.
+func profileText(t *testing.T, out, slug string) string {
+	t.Helper()
+	return strings.Join(strings.Fields(buildtest.Page(t, out, "/authors/"+slug+"/").Find("main .h-card").Text()), " ")
+}
+
+func TestReviewersOnPages_WithNoneNoBylineProfileNamesReviewers(t *testing.T) {
+	out := reviewedPagesBuild(t, nil)
+
+	for _, b := range allHouseBylines() {
+		text := profileText(t, out, b.slug)
+		if strings.Contains(text, "Reviewer") {
+			t.Errorf("%s's profile names Reviewers while none is listed: %q", b.name, text)
+		}
+		if !strings.Contains(text, oneVerifierProfile) {
+			t.Errorf("%s's profile = %q, want it to say %q", b.name, text, oneVerifierProfile)
+		}
+	}
+}
+
+func TestReviewersOnPages_WithReviewersTheOlderProfilesAreUnchanged(t *testing.T) {
+	out := reviewedPagesBuild(t, fixtureReviewers)
+
+	for _, b := range allHouseBylines() {
+		text := profileText(t, out, b.slug)
+		if b.slug == "nadia-okafor" {
+			if !strings.Contains(text, "verified by named Reviewers") {
+				t.Errorf("%s's profile = %q, want it to say named Reviewers verify", b.name, text)
+			}
+			continue
+		}
+		if !strings.Contains(text, oneVerifierProfile) {
+			t.Errorf("%s's profile = %q, want it unchanged, saying %q", b.name, text, oneVerifierProfile)
+		}
+	}
+}
