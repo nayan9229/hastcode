@@ -474,8 +474,8 @@ KIND=bulletin` (README "Intake") writes the skeleton from a Lead, or copy
 `builder/kind_templates_test.go`.
 
 **The Bulletins switch.** `site.yaml` `bulletins_enabled`, `false` by
-default and in `site.yaml` until the Author turns it on (after the
-lawyer's written answer and Phase 0, ADR-0015). While false, a
+default and in `site.yaml` until the Author turns it on (no gate since
+ADR-0020; the runbook keeps the lawyer question as advice). While false, a
 **production** build fails on any non-draft Bulletin (rule
 `bulletins-off`, naming the file; the page is not written;
 `step_validate_bulletins_switch.go`), so a hand edit that lifts `draft`
@@ -492,8 +492,8 @@ page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`; the template and guide in
 `scripts/daily/docs_test.go`; and for the
 feeds, `llms.txt` and `sitemap.md` in `builder/bulletins_section_test.go`).
-The Author's steps (the lawyer's written answer, the end of Phase 0,
-`owner_name`, turning the switch on, a Bulletin day, why `make release`
+The Author's steps (advice on the lawyer question and the checking
+minutes, `owner_name`, turning the switch on, a Bulletin day, why `make release`
 may refuse one, and the weekly check with the trigger for two a day) are
 in `docs/author-runbook.md`, section "7. Bulletins: turning them on and
 running them".
@@ -1563,9 +1563,11 @@ day, and never for a Gap Day. Before choosing, `make daily` asks
 (`Bulletins: 0`, or `Bulletins: up to 1`); while the switch is off, or once
 today has a Bulletin, live or drafted, it is 0, the session is told to pick
 none, and the plan refuses any it picks anyway. The session is told the
-Bulletin-or-Brief rule (the Reader must act: a Bulletin; an architecture
-lesson a live Explainer teaches: a Brief; one Lead becomes at most one
-Piece) and that deals, layoffs, funding, earnings and gadgets are neither;
+Bulletin-or-Brief rule (ADR-0020: a Brief when a live Explainer teaches
+the event's lesson, otherwise a Bulletin when the Lead is a technical
+change in scope, action or not; one Lead becomes at most one Piece) and
+that funding, layoffs, earnings, acquisitions, court rulings, government
+policy, people stories, deals and gadgets are neither;
 it sees each Lead's `beat` and `bulletin_ok` (dated by the document itself
 and at most 72 hours old) in `leads.json`, and every Bulletin's slug in
 `explainers.json`. A Bulletin pick runs `make lead ID=… KIND=bulletin
