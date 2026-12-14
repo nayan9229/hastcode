@@ -54,7 +54,7 @@ def self_edit(kind):
         own = [n.split(": ", 1)[1] for n in notes if n.startswith(name + ": ")]
         boxes.append(f"- [ ] {group}: {text}" + "".join(f" ({n})" for n in own))
     if not boxes:  # never drop the step: one box pointing at the doc
-        boxes = [f"- [ ] Self-edit the draft with `docs/editorial/self-edit-checklist.md` (not found when this list was written)"]
+        boxes = ["- [ ] Self-edit the draft with `docs/editorial/self-edit-checklist.md` (not found when this list was written)"]
     return [f"**Self-edit before you verify** ([checklist]({CHECKLIST_LINK})), ticked by you while you read the draft:"] + boxes + [""]
 
 CHECKLIST_ITEMS = checklist()

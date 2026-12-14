@@ -807,16 +807,19 @@ python3 on the fixture run directories `scripts/daily/testdata/sample-run`
 and `scripts/daily/testdata/bulletin-run` (a Bulletin beside a Brief)
 from a scratch repo root, asserting on the review queue it writes (the
 self-edit boxes, never ticked, one blank `Minutes spent: __` line per
-draft, and a Bulletin's Source, beat and 72-hour deadline) and on `draft.md`
+draft, each draft's aim, and a Bulletin's Source, beat and 72-hour deadline) and on `draft.md`
 naming the checklist; `scripts/daily.sh` itself run with bash from a
 scratch repo root (`daily_test.go`: `scratchRoot`, `runDaily`, `prompt`,
 `dryRun`, `releaseCommand`), with Claude Code (`CLAUDE=`, a stand-in that
-keeps each prompt and gives a canned answer) and `make -s intake` stood
+keeps each prompt and schema and gives a canned answer) and `make -s intake` stood
 in for and the real `cmd/release` built once and passed as `RELEASE=`,
-asserting on what `DRY=1` prints (the Bulletin allowance, the plan, a
-Bulletin never on a Gap Day), on the chooser's inputs and prompt, and on
-the prompts `__piece` gives a Bulletin's drafting and fact-checking
-sessions (no Claude session, no network); then `scripts/daily/minutes.py`
+asserting on what `DRY=1` prints (the Bulletin allowance, the plan, each
+pick's aim, a pick without one refused, a Bulletin never on a Gap Day), on
+the chooser's inputs, prompt and schema, and on the prompts `__piece` gives
+each kind's drafting and fact-checking sessions (the aim and the
+query-first guide to the drafter only, the kind's limits to both; `aim_test.go`,
+which also checks the guide, the prompts and the editorial skill point at
+it; no Claude session, no network); then `scripts/daily/minutes.py`
 (`make minutes`) run with python3 and a fixed `--today` from the same root
 over queues report.py wrote for several days and the test filled in as the
 Author would, asserting on what it prints (minutes per day, the 14-day
