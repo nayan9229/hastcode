@@ -496,6 +496,26 @@ Check the page size with
 Hide a Lead you never want: `make lead-dismiss ID=abcd1234`. Leads
 vanish by themselves after 7 days.
 
+**Option B with a link that is not in the queue:** give `LINK=` in
+place of `ID=`, with `KIND=` and the same options. You get the same
+skeleton a queued Lead of that kind gets, with the link as its Source.
+
+```sh
+make lead LINK='https://example.com/blog/the-post' KIND=concept VERTICAL=distributed-systems TITLE='How the cache warms itself'
+make lead LINK='https://example.com/advisories/ex-1' KIND=bulletin BEAT=security PUBLISHED=2026-12-14T09:30:00Z SLUG=example-runtime-fix
+```
+
+Keep the link in single quotes: an address with `&` or `?` would
+otherwise be read by your shell. Nothing is fetched; the link stays text
+until a drafting session reads it. `TITLE=` sets the title and the file
+name; with `SLUG=` alone the file is named by it and the title stays a
+`TODO(author)` for the draft. A Bulletin also needs `PUBLISHED=`, the
+document's own date, at most 3 days old. A link that is not an `http` or
+`https` address is refused, and so is one that is already a Lead in the
+queue or picked: the error names that Lead's ID, so pick it with `ID=`.
+The link is recorded as picked, so `make intake` never lists the same
+document as a new Lead.
+
 **Option C, write from scratch, no Lead:** copy the template
 `docs/editorial/<kind>-template.md` into the right folder, keep
 `draft: true`, follow the writing guide, then self-edit with

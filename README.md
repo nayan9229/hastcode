@@ -1101,7 +1101,9 @@ make lead-dismiss ID=opu7b35z # hide a Lead for good
 make lead ID=opu7b35z         # start a draft skeleton (KIND=… VERTICAL=… override the Source's)
 make lead ID=kp36dgi3 KIND=brief EXPLAINER=metastable-failures  # a Brief names the Explainer(s) it links
 make lead ID=q4wz7c2m KIND=bulletin   # a Bulletin takes its Source's beat (BEAT=security etc. supplies or overrides it)
-# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B]]
+make lead LINK='https://example.com/blog/post' KIND=concept VERTICAL=distributed-systems TITLE='…'  # a link outside the queue
+# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B] [-slug S]]
+#          go run ./cmd/intake -link URL -kind K [-title T] [-slug S] [-published RFC3339] [-vertical V] [-explainer S[,S]] [-beat B]
 #          -watchlist sources.yaml -config site.yaml -content content -state .intake [-templates docs/editorial]
 ```
 
@@ -1396,7 +1398,28 @@ no Vertical (a bulletin Source's) without `VERTICAL=`. The skeleton builds in pr
 `author-placeholder` warning per file; a production build leaves it out
 while it is a draft and fails on any `TODO(author)` once it is not (for
 a Bulletin, once `bulletins_enabled` is on; while it is off,
-`bulletins-off` fails first).
+`bulletins-off` fails first). `SLUG=` names the file in place of the
+slug made from the title.
+
+**Picking a link outside the queue** (`make lead LINK=… KIND=…`,
+`Intake.PickLink`; spec "A query-first news desk", ticket 03) writes the
+same skeleton through the same writer: the link is the Lead's link and its
+host the Source's name, `TITLE=` the title (without it, `SLUG=` is
+required and the title stays a `TODO(author)` for the drafter), and
+`PUBLISHED=` (RFC 3339) the document's date. `KIND=` is required, as no
+Source suggests one, and every rule above holds: a Brief names its
+Explainers, a Bulletin needs a beat and `PUBLISHED=` at most 72 hours
+before the pick. No request is made; the link is text until a drafting
+run reads it. It is untrusted input: refused unless it is an absolute
+`http` or `https` address with a host, no user information, and none of
+whitespace, quotes, backticks, `<>`, `()` or `[]` (so it sits in YAML and
+Markdown as given), never part of a file path, and passed by `make lead`
+through the environment, never through make's or the shell's expansion.
+A link that is already an open or picked Lead, in any form
+`normaliseLink` treats as the same page, is refused with that Lead's ID.
+The link is recorded in the seen-state as a `picked` Lead, and a later
+run records any entry for the same page as `picked` too, never as new,
+so one document becomes at most one Piece.
 
 **India day** (spec "India day", 2026-11-24): drafts are dated in India
 time. `make lead`, and so `make daily`, write `published` with a `+05:30`
