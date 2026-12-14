@@ -807,16 +807,19 @@ python3 on the fixture run directories `scripts/daily/testdata/sample-run`
 and `scripts/daily/testdata/bulletin-run` (a Bulletin beside a Brief)
 from a scratch repo root, asserting on the review queue it writes (the
 self-edit boxes, never ticked, one blank `Minutes spent: __` line per
-draft, and a Bulletin's Source, beat and 72-hour deadline) and on `draft.md`
+draft, each draft's aim, and a Bulletin's Source, beat and 72-hour deadline) and on `draft.md`
 naming the checklist; `scripts/daily.sh` itself run with bash from a
 scratch repo root (`daily_test.go`: `scratchRoot`, `runDaily`, `prompt`,
 `dryRun`, `releaseCommand`), with Claude Code (`CLAUDE=`, a stand-in that
-keeps each prompt and gives a canned answer) and `make -s intake` stood
+keeps each prompt and schema and gives a canned answer) and `make -s intake` stood
 in for and the real `cmd/release` built once and passed as `RELEASE=`,
-asserting on what `DRY=1` prints (the Bulletin allowance, the plan, a
-Bulletin never on a Gap Day), on the chooser's inputs and prompt, and on
-the prompts `__piece` gives a Bulletin's drafting and fact-checking
-sessions (no Claude session, no network); then `scripts/daily/minutes.py`
+asserting on what `DRY=1` prints (the Bulletin allowance, the plan, each
+pick's aim, a pick without one refused, a Bulletin never on a Gap Day), on
+the chooser's inputs, prompt and schema, and on the prompts `__piece` gives
+each kind's drafting and fact-checking sessions (the aim and the
+query-first guide to the drafter only, the kind's limits to both; `aim_test.go`,
+which also checks the guide, the prompts and the editorial skill point at
+it; no Claude session, no network); then `scripts/daily/minutes.py`
 (`make minutes`) run with python3 and a fixed `--today` from the same root
 over queues report.py wrote for several days and the test filled in as the
 Author would, asserting on what it prints (minutes per day, the 14-day
@@ -1101,7 +1104,9 @@ make lead-dismiss ID=opu7b35z # hide a Lead for good
 make lead ID=opu7b35z         # start a draft skeleton (KIND=… VERTICAL=… override the Source's)
 make lead ID=kp36dgi3 KIND=brief EXPLAINER=metastable-failures  # a Brief names the Explainer(s) it links
 make lead ID=q4wz7c2m KIND=bulletin   # a Bulletin takes its Source's beat (BEAT=security etc. supplies or overrides it)
-# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B]]
+make lead LINK='https://example.com/blog/post' KIND=concept VERTICAL=distributed-systems TITLE='…'  # a link outside the queue
+# same as: go run ./cmd/intake [-max-age 30d | -dismiss ID | -pick ID [-kind K] [-vertical V] [-explainer S[,S]] [-beat B] [-slug S]]
+#          go run ./cmd/intake -link URL -kind K [-title T] [-slug S] [-published RFC3339] [-vertical V] [-explainer S[,S]] [-beat B]
 #          -watchlist sources.yaml -config site.yaml -content content -state .intake [-templates docs/editorial]
 ```
 
@@ -1396,7 +1401,28 @@ no Vertical (a bulletin Source's) without `VERTICAL=`. The skeleton builds in pr
 `author-placeholder` warning per file; a production build leaves it out
 while it is a draft and fails on any `TODO(author)` once it is not (for
 a Bulletin, once `bulletins_enabled` is on; while it is off,
-`bulletins-off` fails first).
+`bulletins-off` fails first). `SLUG=` names the file in place of the
+slug made from the title.
+
+**Picking a link outside the queue** (`make lead LINK=… KIND=…`,
+`Intake.PickLink`; spec "A query-first news desk", ticket 03) writes the
+same skeleton through the same writer: the link is the Lead's link and its
+host the Source's name, `TITLE=` the title (without it, `SLUG=` is
+required and the title stays a `TODO(author)` for the drafter), and
+`PUBLISHED=` (RFC 3339) the document's date. `KIND=` is required, as no
+Source suggests one, and every rule above holds: a Brief names its
+Explainers, a Bulletin needs a beat and `PUBLISHED=` at most 72 hours
+before the pick. No request is made; the link is text until a drafting
+run reads it. It is untrusted input: refused unless it is an absolute
+`http` or `https` address with a host, no user information, and none of
+whitespace, quotes, backticks, `<>`, `()` or `[]` (so it sits in YAML and
+Markdown as given), never part of a file path, and passed by `make lead`
+through the environment, never through make's or the shell's expansion.
+A link that is already an open or picked Lead, in any form
+`normaliseLink` treats as the same page, is refused with that Lead's ID.
+The link is recorded in the seen-state as a `picked` Lead, and a later
+run records any entry for the same page as `picked` too, never as new,
+so one document becomes at most one Piece.
 
 **India day** (spec "India day", 2026-11-24): drafts are dated in India
 time. `make lead`, and so `make daily`, write `published` with a `+05:30`
@@ -1417,8 +1443,17 @@ login) chooses up to `BRIEFS` (default 2) fresh Leads that can carry a Brief wit
 a live Explainer teaching its lesson, up to today's Bulletin allowance (see
 **When Bulletins are drafted**, below) and up to `EXPLAINERS` (default 2, or 0
 while `BACKLOG`, default 4, Explainer drafts wait) Leads that can carry a
-Case Study, Concept or Comparison, explaining each rejection. The plan
-(`scripts/daily/plan.py`) then refuses, by name, a Brief that does not link
+Case Study, Concept or Comparison, explaining each rejection. Every pick
+comes with its aim (query-first drafting, ADR-0021; the method is written
+once, in [docs/editorial/query-first-guide.md](docs/editorial/query-first-guide.md)):
+the primary query, four to six follow-up queries, the gap in today's
+results and the one table or diagram that fills it, a required field of
+the chooser's structured result (`SELECT_SCHEMA`). The drafter is handed
+the aim and compiles the draft into it; the fact-checker is not, and
+checks what it checked before. The review queue lists each draft's aim so
+the Reviewer can judge whether the page answers it; the aim is never
+written into the Piece. The plan
+(`scripts/daily/plan.py`) then refuses, by name, a pick without its whole aim ("no aim"), a Brief that does not link
 only live Explainers and any Bulletin past the allowance, whatever the
 session chose, and gives today's open slots (`cmd/release -today`) by the
 split (ADR-0016): one to a Brief and one to an Explainer, a slot one kind
@@ -1470,7 +1505,7 @@ plain whole number, is listed by queue file and draft path, and its day and
 the average say "incomplete"; nothing is guessed
 (`scripts/daily/minutes_test.go`). `make daily DRY=1` chooses only: it runs
 Intake and the choosing session and prints the plan (each pick's `make lead`
-arguments, the Gap Day it fills, and every pick refused), and picks, drafts
+arguments, the Gap Day it fills, its aim, and every pick refused), and picks, drafts
 and commits nothing; `BRIEFS=all` takes every
 qualifying Brief. Run logs, each session's JSON and the run's Claude cost are
 under `.intake/daily/<run>/`. **When Bulletins are drafted (ADR-0015, spec

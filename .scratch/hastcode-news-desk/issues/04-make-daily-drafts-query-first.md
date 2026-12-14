@@ -4,15 +4,28 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The query-first guide states the seven steps in the spec, the one-Piece-per-event rule with Google's wording on fan-out queries and scaled content abuse, and that queries are built from the Source's own fields and checked by web search, never by fetching a search results page by program
-- [ ] Daily-script seam: the chooser's structured result requires the aim for every pick; a dry run prints it per pick
-- [ ] Daily-script seam: the drafter's instructions receive the aim and name the guide; the fact-checker's instructions are unchanged in what they check
-- [ ] Review-queue seam: each draft's entry lists its primary query, follow-up queries, gap and artifact
-- [ ] The aim is never written into the Piece's own text or frontmatter where a Reader could see it
-- [ ] The existing limits still hold in a fixture run: a Brief at 250 words, a Bulletin at 250 words with its three sections, the page-size limit for Explainers
-- [ ] No live Piece is edited by this change
-- [ ] README (daily) and runbook describe the aim in the review queue; the runbook test passes
-- [ ] `make daily` is never run for real by an agent; every check uses its dry-run mode
-- [ ] `make test` passes
+- [x] The query-first guide states the seven steps in the spec, the one-Piece-per-event rule with Google's wording on fan-out queries and scaled content abuse, and that queries are built from the Source's own fields and checked by web search, never by fetching a search results page by program
+- [x] Daily-script seam: the chooser's structured result requires the aim for every pick; a dry run prints it per pick
+- [x] Daily-script seam: the drafter's instructions receive the aim and name the guide; the fact-checker's instructions are unchanged in what they check
+- [x] Review-queue seam: each draft's entry lists its primary query, follow-up queries, gap and artifact
+- [x] The aim is never written into the Piece's own text or frontmatter where a Reader could see it
+- [x] The existing limits still hold in a fixture run: a Brief at 250 words, a Bulletin at 250 words with its three sections, the page-size limit for Explainers
+- [x] No live Piece is edited by this change
+- [x] README (daily) and runbook describe the aim in the review queue; the runbook test passes
+- [x] `make daily` is never run for real by an agent; every check uses its dry-run mode
+- [x] `make test` passes
+
+## Comments
+
+**2026-12-14, resolved.** Branch `feat/news-desk-04-query-first`, commits `7fc61f9`, `d938a3d`, `2de21d2`, `993e870`, `dbe1b3a`, `a5b4529`, `7c91fca`; merged with `feat/news-desk` after ticket 01 (one conflict, `SELECT_SCHEMA`: kept the aim and the renamed beat `standards-and-protocols`). Tests, all in `scripts/daily/` (`aim_test.go` unless named):
+
+- Guide: `TestTheQueryFirstGuideStatesTheMethodOnceAndEveryDraftingRunPointsAtIt` (the seven steps in order, Google's fan-out sentence verbatim, one Piece per event, queries from the Source's own fields checked by web search, never a results page fetched by program; `select.md`, `draft.md` and the editorial skill point at `docs/editorial/query-first-guide.md`, and the skill's step 3 no longer lists the method).
+- Chooser: `TestDryRun_TheChooserMustGiveEveryPickItsAimAndTheDryRunPrintsIt` (`aim` required in `SELECT_SCHEMA`, four to six follow-ups; the dry run prints it per pick), `TestDryRun_APickWithoutItsAimIsRefusedByName`.
+- Drafter and fact-checker, aim kept out of the Piece, limits: `TestPiece_TheDrafterCompilesIntoTheAimAndTheFactCheckerChecksAsBefore` (Brief, Bulletin, Concept: the drafter gets the aim, the guide and the kind's limits; the fact-checker gets the same checks and limits and never the aim; the Piece file is untouched by the step).
+- Review queue (`report_test.go`): `TestEachDraftsEntryListsItsAim`, `TestBulletinEntryListsItsAimAndAnOlderPickWithoutOneListsNone`.
+- Docs: `TestRunbookAndREADMEDescribeTheAimInTheReviewQueue`; the runbook test passes.
+- No file under `content/` changed. `make daily` was never run; every check is a dry run or the `__piece` step with a stand-in. `make test` passes.
+
+Left over: the "aim never reaches a Reader" rule is held by the drafter's instructions and the Reviewer, not by a build rule; a build rule (like `ai-note`) would be a separate ticket if wanted. The editorial skill's step 2 still credits a Bulletin to the Publisher (ticket 06).

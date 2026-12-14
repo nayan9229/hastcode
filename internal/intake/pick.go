@@ -45,15 +45,18 @@ type PickOptions struct {
 	// Beat replaces the Lead's beat (its Source's) when set (one of
 	// Beats). A Bulletin only; required when the Source names no beat.
 	Beat string
+	// Slug replaces the slug made from the title when set: the
+	// skeleton's file name, so it must be a slug (isSlug).
+	Slug string
 }
 
 // Pick turns the open Lead id into a draft skeleton under ContentDir and
 // marks it Picked; it returns the skeleton's path. `make lead ID=…` runs
-// it.
+// it; PickLink writes the same skeleton from a link outside the queue.
 //
 // The skeleton is the kind's template (Templates/<kind>-template.md) with
 // the Lead filled in and nothing written for the Author: the title from
-// the Lead, the kind, the Vertical, the area's House Byline in `author`
+// the Lead (its slug, the file name, too, unless opts.Slug), the kind, the Vertical, the area's House Byline in `author`
 // (Bylines; a Bulletin has none), a provisional `published` (and, for an
 // Explainer, `reviewed`) at the pick time in India time (content.India,
 // +05:30, so a pick just after midnight in India carries the India day),
@@ -91,7 +94,18 @@ func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string
 	if lead.Decision != Open {
 		return "", fmt.Errorf("intake: Lead %s (%q) is already %s; only an open Lead can be picked", id, lead.Title, lead.Decision)
 	}
-	now := in.now().In(content.India).Truncate(time.Second)
+	return in.writeSkeleton(st, lead, opts, in.pickTime())
+}
+
+// pickTime is the pick clock in India time (content.India), to the second.
+func (in *Intake) pickTime() time.Time {
+	return in.now().In(content.India).Truncate(time.Second)
+}
+
+// writeSkeleton plans lead's pick, writes its skeleton and records lead as
+// Picked in st: the one skeleton writer, for a queued Lead (Pick) and for
+// a link outside the queue (PickLink). Nothing is written when it refuses.
+func (in *Intake) writeSkeleton(st *state, lead Lead, opts PickOptions, now time.Time) (string, error) {
 	p, err := in.planPick(lead, opts, now)
 	if err != nil {
 		return "", err
@@ -112,12 +126,12 @@ func (in *Intake) Pick(ctx context.Context, id string, opts PickOptions) (string
 		return "", err
 	}
 	lead.Decision = Picked
-	st.Leads[id] = lead
+	st.Leads[lead.ID] = lead
 	if err := st.save(in.StateDir); err != nil {
-		os.Remove(file) // the Lead stays open, so leave no skeleton
+		os.Remove(file) // the Lead stays unpicked, so leave no skeleton
 		return "", err
 	}
-	in.logf("picked %s: %s → %s (%s; replace every TODO(author), keep draft: true)", id, lead.Title, file, p.kind)
+	in.logf("picked %s: %s → %s (%s; replace every TODO(author), keep draft: true)", lead.ID, lead.Title, file, p.kind)
 	return file, nil
 }
 
@@ -167,6 +181,12 @@ func (in *Intake) planPick(lead Lead, opts PickOptions, now time.Time) (pick, er
 		return p, fmt.Errorf("intake: unknown kind %q (want one of %s)", p.kind, strings.Join(Kinds, ", "))
 	}
 	p.slug = slugify(lead.Title)
+	if opts.Slug != "" {
+		if !isSlug(opts.Slug) {
+			return p, fmt.Errorf("intake: SLUG=%q is not a slug (lower-case letters and digits, single hyphens between)", opts.Slug)
+		}
+		p.slug = opts.Slug
+	}
 	if p.slug == "" {
 		return p, fmt.Errorf("intake: Lead %s's title %q gives no slug", lead.ID, lead.Title)
 	}

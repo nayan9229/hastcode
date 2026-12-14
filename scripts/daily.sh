@@ -20,8 +20,10 @@
 #    ADR-0015, ADR-0020), and up to EXPLAINERS Leads that can carry a Case Study,
 #    Concept or Comparison (default 2, or 0 while BACKLOG (4) Explainer drafts
 #    wait, plus what Gap Days can take). It is told the Bulletin-or-Brief
-#    rule and explains every rejection. scripts/daily/plan.py then refuses
-#    any Bulletin past the allowance and any Brief without live Explainers,
+#    rule and explains every rejection, and gives every pick its aim
+#    (ADR-0021, docs/editorial/query-first-guide.md): the drafter compiles
+#    into it and the check list lists it. scripts/daily/plan.py then refuses
+#    a pick without its aim, any Bulletin past the allowance and any Brief without live Explainers,
 #    whatever was chosen, and gives today's open slots (cmd/release -today)
 #    by the split (ADR-0016): one to a Brief, one to an Explainer, a slot one
 #    kind cannot fill to the other. It refuses by name, before any make
@@ -86,7 +88,7 @@ CHECK_SCHEMA='{"type":"object","properties":{"claims_checked":{"type":"number"},
 # The beat enum is a copy of content.BulletinBeats (internal/content/bulletin.go),
 # the Go source of truth the build checks a Bulletin's beat tag against:
 # change them together.
-SELECT_SCHEMA='{"type":"object","properties":{"picks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"kind":{"type":"string","enum":["brief","bulletin","case-study","concept","comparison"]},"vertical":{"type":"string"},"beat":{"type":"string","enum":["security","cloud-and-developer-tools","os-browsers-and-runtimes","ai-platforms","standards-and-protocols"]},"slug":{"type":"string"},"explainers":{"type":"array","items":{"type":"string"}},"angle":{"type":"string"}},"required":["id","kind","slug","angle"]}},"skipped":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"reason":{"type":"string"}},"required":["id","reason"]}}},"required":["picks","skipped"]}'
+SELECT_SCHEMA='{"type":"object","properties":{"picks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"kind":{"type":"string","enum":["brief","bulletin","case-study","concept","comparison"]},"vertical":{"type":"string"},"beat":{"type":"string","enum":["security","cloud-and-developer-tools","os-browsers-and-runtimes","ai-platforms","standards-and-protocols"]},"slug":{"type":"string"},"explainers":{"type":"array","items":{"type":"string"}},"angle":{"type":"string"},"aim":{"type":"object","properties":{"primary_query":{"type":"string"},"follow_up_queries":{"type":"array","items":{"type":"string"},"minItems":4,"maxItems":6},"gap":{"type":"string"},"artifact":{"type":"string"}},"required":["primary_query","follow_up_queries","gap","artifact"]}},"required":["id","kind","slug","angle","aim"]}},"skipped":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"reason":{"type":"string"}},"required":["id","reason"]}}},"required":["picks","skipped"]}'
 
 # __piece <run dir> <n>: draft then fact-check pick n (called in parallel).
 if [ "${1:-}" = "__piece" ]; then
@@ -94,7 +96,10 @@ if [ "${1:-}" = "__piece" ]; then
   eval "$(python3 -c 'import json,sys,shlex
 p=json.load(open(sys.argv[1]))[int(sys.argv[2])]
 for k in ("path","kind","slug","angle"): print(f"{k}={shlex.quote(p[k])}")
-print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/picked.json" "$n")"
+print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))
+a=p["aim"]
+print("aim="+shlex.quote("\n".join(["Primary query: "+a["primary_query"], "Follow-up queries:"]
+  + ["- "+q for q in a["follow_up_queries"]] + ["Gap: "+a["gap"], "Artifact: "+a["artifact"]])))' "$run/picked.json" "$n")"
   # shellcheck disable=SC2154 # kind and explainers are set by the eval above
   case "$kind" in
     brief) examples="content/briefs/github-dependabot-fan-out.md and content/briefs/boat-bedrock-fitness-coach.md"
@@ -109,9 +114,11 @@ print("explainers="+shlex.quote(",".join(p.get("explainers") or [])))' "$run/pic
     comparison) examples="content/explainers/apis-networking/http-connection-reuse.md and content/explainers/databases-storage/cascade-vs-application-vs-soft-deletes.md"; limits="$SIZE_LIMIT" ;;
   esac
   out="$run/build-$n"
-  # shellcheck disable=SC2154 # path and angle are set by the eval above
+  # The aim goes to the drafter only: the fact-checker checks claims
+  # against Sources, as before (ADR-0021).
+  # shellcheck disable=SC2154 # path, angle and aim are set by the eval above
   if ! claude_json "$run/$slug.draft.json" "$DRAFT_SCHEMA" "$WORKER_TOOLS" \
-      "$(render scripts/daily/draft.md KIND="$kind" PATH="$path" ANGLE="$angle" EXAMPLES="$examples" LIMITS="$limits" OUT="$out")"; then
+      "$(render scripts/daily/draft.md KIND="$kind" PATH="$path" ANGLE="$angle" AIM="$aim" EXAMPLES="$examples" LIMITS="$limits" OUT="$out")"; then
     echo "  ✗ $slug: the drafting session failed (log: $run/$slug.draft.json.err); skeleton kept"; exit 0
   fi
   status=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["structured_output"]["status"])' "$run/$slug.draft.json")

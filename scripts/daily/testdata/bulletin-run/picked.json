@@ -1,4 +1,4 @@
 [
- {"id": "leadb001", "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "Every Go server on 1.27.2 or older should patch to 1.27.3", "path": "content/bulletins/go-net-http-request-smuggling.md"},
+ {"id": "leadb001", "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "Every Go server on 1.27.2 or older should patch to 1.27.3", "path": "content/bulletins/go-net-http-request-smuggling.md", "aim": {"primary_query": "go 1.27.3 request smuggling fix", "follow_up_queries": ["CVE-2026-0001 am I affected", "go net/http CVE-2026-0001 fixed version", "go request smuggling how to check if exploited", "go 1.26 request smuggling backport"], "gap": "No result gives the fixed version per release line beside the advisory.", "artifact": "Affected-to-fixed version table per Go release line"}},
  {"id": "lead0002", "kind": "brief", "slug": "acme-queue-outage", "explainers": ["retry-storms"], "angle": "Acme's queue outage and retry storms", "path": "content/briefs/acme-queue-outage.md"}
 ]

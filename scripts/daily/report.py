@@ -4,7 +4,8 @@
 usage: report.py <run dir> <yyyy-mm-dd>
 Reads picked.json and each <slug>.draft.json / <slug>.check.json (claude -p
 JSON output) from the run dir, and leads.json for a Bulletin's Source and
-72-hour deadline; writes .scratch/daily/<date>/review-queue.md
+72-hour deadline; writes .scratch/daily/<date>/review-queue.md, each
+draft's entry with the aim it was drafted to (ADR-0021)
 (appending when several runs share a day) and prints the run summary.
 """
 import datetime, json, os, pathlib, re, sys
@@ -53,7 +54,7 @@ def self_edit(kind):
         own = [n.split(": ", 1)[1] for n in notes if n.startswith(name + ": ")]
         boxes.append(f"- [ ] {group}: {text}" + "".join(f" ({n})" for n in own))
     if not boxes:  # never drop the step: one box pointing at the doc
-        boxes = [f"- [ ] Self-edit the draft with `docs/editorial/self-edit-checklist.md` (not found when this list was written)"]
+        boxes = ["- [ ] Self-edit the draft with `docs/editorial/self-edit-checklist.md` (not found when this list was written)"]
     return [f"**Self-edit before you verify** ([checklist]({CHECKLIST_LINK})), ticked by you while you read the draft:"] + boxes + [""]
 
 CHECKLIST_ITEMS = checklist()
@@ -91,6 +92,20 @@ def bulletin(p):
             "A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.", "",
             f"Source: {lead.get('link') or 'its `source_url`'} · beat `{p.get('beat') or lead.get('beat') or '?'}`", ""]
 
+GUIDE_LINK = "../../../docs/editorial/query-first-guide.md"  # from .scratch/daily/<date>/
+
+def aim(p):
+    """The aim the chooser gave the pick (ADR-0021), for the Reviewer to
+    judge the page against; nothing for a pick from before query-first
+    drafting. It lives here and in the run dir, never in the Piece."""
+    a = p.get("aim")
+    if not a:
+        return []
+    return [f"**Aim** ([query-first]({GUIDE_LINK})): does the page answer these?", "",
+            f"- Primary query: {a.get('primary_query', '?')}", "- Follow-up queries:"] \
+        + [f"  - {q}" for q in a.get("follow_up_queries") or []] \
+        + [f"- Gap: {a.get('gap', '?')}", f"- Artifact: {a.get('artifact', '?')}", ""]
+
 cost = select.get("total_cost_usd") or 0
 lines, drafted, dropped = [], 0, []
 for p in picked:
@@ -113,6 +128,7 @@ for p in picked:
         lines += bulletin(p)
     if p.get("fills"):
         lines += [f"**Fills Gap Day {p['fills']}** (ADR-0012): `published` is that day; `make release` keeps it.", ""]
+    lines += aim(p)
     if d.get("author_checks"):
         lines += ["**Drafter asks you to check:**"] + [f"- [ ] {x}" for x in d["author_checks"]] + [""]
     if c.get("unconfirmed"):
