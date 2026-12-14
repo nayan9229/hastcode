@@ -8,6 +8,7 @@
 
 - [ ] Build seam: with Reviewers configured, About lists them by name with links; with none, the section is unchanged
 - [ ] The Editorial Policy's wording is true in both states and never claims a team, a newsroom or experience nobody has; no AI note or drafting wording (the ai-note rule passes)
+- [ ] Build seam: a byline profile that says named Reviewers verify its Pieces (Nadia Okafor's since ticket 06, and the four ticket 08 adds) says so only while a Reviewer is configured; with none, it carries the same accurate sentence the nine existing profiles carry. Ticket 06's profile test is changed to cover both states
 - [ ] The nine existing byline profiles say "the one person behind HastCode" today: their wording is changed only if the Author says so in the comments, since they are live pages
 - [ ] Review-queue seam: each draft's entry has a blank "Reviewer:" line; the queue's opening paragraph says a Reviewer verifies and the Author releases
 - [ ] The minutes report still reads the queue without error

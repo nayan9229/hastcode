@@ -134,12 +134,12 @@ func checkBulletinBeat(s *site, b *content.Bulletin) {
 // foreignKeyReasons say why a Bulletin has none of the keys of other
 // kinds (content.Bulletin.ForeignKeys).
 var foreignKeyReasons = map[string]string{
-	"author":   "a Bulletin is credited to HastCode, the Publisher, never to a byline",
 	"vertical": "a Bulletin has a beat (its first tag), not a Vertical",
 	"kind":     "a Bulletin is its own kind of Piece",
 }
 
-// checkBulletinKeys: no author, vertical or kind.
+// checkBulletinKeys: no vertical or kind. Its author is rule byline-area's
+// (step_validate_bulletin_byline.go).
 func checkBulletinKeys(s *site, b *content.Bulletin) {
 	for _, key := range b.ForeignKeys {
 		failBulletin(s, b, ruleBulletinKeys, "remove %s: %s", key, foreignKeyReasons[key])

@@ -61,9 +61,19 @@ func withRepoAuthor(t *testing.T, tree buildtest.Tree, slug string) {
 	tree.With("authors/"+slug+".md", data)
 }
 
+// beatBylinesConfig is the test site with site.yaml's beat → House Byline
+// mapping (ADR-0021), the one a Bulletin skeleton's author is checked
+// against.
+func beatBylinesConfig(t *testing.T) builder.Config {
+	t.Helper()
+	cfg := buildtest.Config()
+	cfg.Bylines.Bulletins = siteBylines(t).Bulletins
+	return cfg
+}
+
 func TestPick_SkeletonOfEveryKindBuildsInPreviewWithOnlyTheTODOWarning(t *testing.T) {
 	tree, skeletons := pickedTree(t)
-	cfg := buildtest.Config()
+	cfg := beatBylinesConfig(t)
 	cfg.Mode = builder.Preview
 
 	_, res := buildtest.Build(t, cfg, tree)
@@ -110,10 +120,12 @@ func TestPick_BulletinSkeletonWithItsHintsLeftFailsProductionOnceNotADraft(t *te
 		t.Fatal(err)
 	}
 	live := strings.Replace(string(data), "\ndraft: true\n", "\nverified: 2026-10-26\n", 1)
-	cfg := buildtest.Config()
+	cfg := beatBylinesConfig(t)
 	cfg.BulletinsEnabled = true
+	tree := buildtest.NewTree().With(s.Path, []byte(live))
+	withRepoAuthor(t, tree, "nadia-okafor")
 
-	_, res := buildtest.Build(t, cfg, buildtest.NewTree().With(s.Path, []byte(live)))
+	_, res := buildtest.Build(t, cfg, tree)
 
 	buildtest.RequireErrorRule(t, res, s.Path, "author-placeholder", "TODO(author)")
 }
@@ -137,12 +149,14 @@ func TestPick_BulletinSkeletonFilledPassesTheBulletinShapeRules(t *testing.T) {
 	).Replace(string(data))
 	filled = regexp.MustCompile(`(?m)^description: .*$`).ReplaceAllString(filled,
 		`description: "Example Runtime 4.2.1 fixes a flaw in how its HTTP server parses headers. Upgrade every service that runs 4.2.0."`)
-	cfg := buildtest.Config()
+	cfg := beatBylinesConfig(t)
 	cfg.BulletinsEnabled = true
+	tree := buildtest.NewTree().With(s.Path, []byte(filled))
+	withRepoAuthor(t, tree, "nadia-okafor")
 
-	_, res := buildtest.Build(t, cfg, buildtest.NewTree().With(s.Path, []byte(filled)))
+	_, res := buildtest.Build(t, cfg, tree)
 
-	for _, rule := range []string{"bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age", "bulletin-beat", "bulletin-keys", "bulletin-explainer-link", "author-placeholder", "frontmatter"} {
+	for _, rule := range []string{"byline-area", "bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age", "bulletin-beat", "bulletin-keys", "bulletin-explainer-link", "author-placeholder", "frontmatter"} {
 		buildtest.RequireNoProblemRule(t, res, s.Path, rule)
 	}
 	if len(res.Errors) != 0 {

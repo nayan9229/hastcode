@@ -10,8 +10,8 @@ import (
 
 // From site.yaml's bylines.switch_over_day, every Explainer and Brief
 // carries its area's House Byline (ADR-0019), so no Piece drifts back to
-// Mira Vance. Pieces published before the day keep their byline, and a
-// Bulletin, credited to the Publisher, has none to check.
+// Mira Vance. Pieces published before the day keep their byline. A
+// Bulletin's byline is checked by step_validate_bulletin_byline.go.
 func init() {
 	registerStep(phaseValidate, 14, "validate byline areas", validateBylineAreas)
 }
@@ -39,6 +39,7 @@ func validateBylineAreas(s *site) error {
 func (s *site) checkMappedBylines() {
 	b := s.cfg.Bylines
 	slugs := append(slices.Collect(maps.Values(b.Verticals)), b.Briefs, b.RepoProfiles, b.Comparisons)
+	slugs = append(slugs, slices.Collect(maps.Values(b.Bulletins))...)
 	slices.Sort(slugs)
 	for _, slug := range slices.Compact(slugs) {
 		if a := s.authors[slug]; slug != "" && (a == nil || !a.IsOrganization()) {

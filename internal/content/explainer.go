@@ -43,6 +43,10 @@ type Explainer struct {
 	// Verified is the day the Author checked every claim against its
 	// Source (midnight UTC; zero = not set). Only the Author sets it.
 	Verified time.Time
+	// Reviewer is the id, in site.yaml's reviewers, of the Reviewer who
+	// verified it, written by the Author's Release beside verified
+	// (ADR-0021); "" on a Piece verified before the Reviewer record.
+	Reviewer string
 	Author   string
 	Hero     string
 	HeroAlt  string
@@ -65,6 +69,7 @@ type explainerFrontmatter struct {
 	Published   string   `yaml:"published"`
 	Reviewed    string   `yaml:"reviewed"`
 	Verified    string   `yaml:"verified"`
+	Reviewer    string   `yaml:"reviewer"`
 	Author      string   `yaml:"author"`
 	Hero        string   `yaml:"hero"`
 	HeroAlt     string   `yaml:"hero_alt"`
@@ -118,6 +123,7 @@ func ParseExplainer(file string, data []byte) (*Explainer, error) {
 		Published:   published,
 		Reviewed:    reviewed,
 		Verified:    verified,
+		Reviewer:    fm.Reviewer,
 		Author:      fm.Author,
 		Hero:        fm.Hero,
 		HeroAlt:     fm.HeroAlt,

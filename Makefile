@@ -230,11 +230,14 @@ write: generate
 # with FILES refuses a Publication Day over two Explainers and Briefs or one Bulletin,
 # and a Bulletin whose Lead is over 72 hours old at release (ADR-0015),
 # leaves Bulletins as drafts while bulletins_enabled is false, runs the
-# production build, commits. DRY=1 prints the plan. Then git push origin main and
-# scripts/publish.sh cf. An agent never runs it.
+# production build, commits. DRY=1 prints the plan. REVIEWER=<id> names the
+# Reviewer who verified the drafts (site.yaml reviewers:, ADR-0021): written
+# beside verified: and in the commit; required once a Reviewer is listed.
+# Then git push origin main and scripts/publish.sh cf. An agent never runs it.
 FILES ?=
+REVIEWER ?=
 release: generate
-	FILES="$(FILES)" DRY="$$DRY" scripts/release.sh
+	FILES="$(FILES)" DRY="$$DRY" REVIEWER="$(REVIEWER)" scripts/release.sh
 
 # `make minutes` (ADR-0015, Phase 0): read every review queue's "Minutes
 # spent:" lines (the Author fills one per draft) and print the minutes per

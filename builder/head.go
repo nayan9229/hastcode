@@ -35,8 +35,9 @@ type articleHead struct {
 	// Published and Modified keep the frontmatter's offset; they are
 	// written as RFC 3339 so they match the visible <time> values.
 	Published, Modified time.Time
-	// Author is s.author(byline) for an Explainer or a Brief, and
-	// s.publisherCredit() for a Bulletin.
+	// Author is s.author(byline) for an Explainer, a Brief or a Bulletin
+	// with its beat's byline, and s.publisherCredit() for a Bulletin
+	// without one.
 	Author   schema.Author
 	Section  string   // articleSection: the Vertical name for Explainers
 	Keywords []string // tags
@@ -45,6 +46,9 @@ type articleHead struct {
 	// Verified is the Piece's `verified` day (zero when unset): with
 	// owner_name set, the article gains reviewedBy (s.reviewedBy).
 	Verified time.Time
+	// Reviewer is the Piece's `reviewer` id ("" when unset): reviewedBy
+	// names that Reviewer instead of the owner (ADR-0021).
+	Reviewer string
 }
 
 // articlePage returns an article's views.Page: s.page plus hero preload,
@@ -75,7 +79,7 @@ func (s *site) articlePage(a articleHead) views.Page {
 			DatePublished:    a.Published.Format(time.RFC3339),
 			DateModified:     a.Modified.Format(time.RFC3339),
 			Author:           a.Author,
-			ReviewedBy:       s.reviewedBy(a.Verified),
+			ReviewedBy:       s.reviewedBy(a.Verified, a.Reviewer),
 			Publisher:        s.organization(),
 			MainEntityOfPage: schema.Page(p.Canonical),
 			ArticleSection:   a.Section,

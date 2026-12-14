@@ -260,14 +260,9 @@ func TestDryRun_SwitchOffPrintsBulletinsZeroAndPicksNone(t *testing.T) {
 	if !strings.Contains(r.prompt, "Bulletins: pick none") {
 		t.Errorf("the chooser is not told to pick no Bulletin:\n%s", r.prompt)
 	}
-	// The Bulletin-or-Brief rule and the exclusions (ADR-0015) hold for the
+	// The Bulletin-or-Brief rule and the exclusions (ADR-0020) hold for the
 	// Briefs it still picks.
-	for _, want := range []string{"Reader must act", "architecture lesson a live Explainer teaches",
-		"One Lead becomes at most one Piece", "deals, layoffs, funding, earnings and gadgets"} {
-		if !strings.Contains(r.prompt, want) {
-			t.Errorf("the chooser is not told %q:\n%s", want, r.prompt)
-		}
-	}
+	requireBulletinScope(t, "chooser", r.prompt)
 	if !regexp.MustCompile(`✗ bulletin +leadb001 .*allowance`).MatchString(r.out) {
 		t.Errorf("the Bulletin pick over the allowance is not refused by name:\n%s", r.out)
 	}
@@ -426,13 +421,14 @@ func TestPiece_ABulletinIsDraftedAndFactCheckedByTheBulletinGuide(t *testing.T) 
 		// ticket 04's bulletin-beat and bulletin-source rules
 		"none of them another beat",
 		"one absolute http(s) URL",
-		"Reader must act",
-		"layoffs, funding, earnings and gadgets",
+		// ADR-0020: with nothing to do, the middle section says so.
+		"who can ignore it",
 	} {
 		if !strings.Contains(draft, want) {
 			t.Errorf("the drafting session is not told %q:\n%s", want, draft)
 		}
 	}
+	requireBulletinScope(t, "drafting session", draft)
 	for _, want := range []string{"docs/editorial/bulletin-writing-guide.md", "250 words", "lead_published", "scripts/daily/check-page.sh " + path} {
 		if !strings.Contains(check, want) {
 			t.Errorf("the fact-checking session is not told %q:\n%s", want, check)

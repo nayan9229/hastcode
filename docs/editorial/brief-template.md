@@ -3,9 +3,10 @@
 # KIND=brief` writes it as a skeleton at content/briefs/<slug>.md, only
 # from a Lead at most 3 days old; to start by hand, copy it there. Follow
 # docs/editorial/brief-writing-guide.md. Replace every TODO(author) line:
-# a production build fails while one is left. `verified:` is added by the
-# Author alone, after checking every claim against its Source (ADR-0007);
-# an agent never writes it.
+# a production build fails while one is left. `verified:` and `reviewer:`
+# are written by the Author's Release alone, once a Reviewer has checked
+# every claim against its Source (ADR-0007, ADR-0021); an agent never
+# writes them.
 title: "TODO(author): {company}'s {event}: the architectural lesson, in a few words"
 description: "TODO(author): one sentence, 150 characters at most: what happened and the lesson."
 tags: ["TODO(author): two to four lower-case tags"]

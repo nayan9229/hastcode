@@ -35,7 +35,8 @@ type twin struct {
 	pageURL string
 	title   string
 	// lines are the header lines between Canonical and the attribution:
-	// kind, dates, author (a Bulletin's is the Publisher), a Brief's or
+	// kind, dates, author (a Bulletin's is its House Byline or the
+	// Publisher), a Brief's or
 	// Bulletin's Source.
 	lines []string
 	body  *markdown.Document
@@ -45,20 +46,24 @@ func writeMarkdownTwins(s *site) error {
 	var twins []twin
 	for _, e := range s.publishedExplainers() {
 		lines := []string{"Kind: " + kindOf(e.Kind).name + " · Vertical: " + s.verticals[e.Vertical].Name}
-		lines = append(lines, s.twinDateAndVerifierLines(e.Published, e.Reviewed, e.Verified)...)
+		lines = append(lines, s.twinDateAndVerifierLines(e.Published, e.Reviewed, e.Verified, e.Reviewer)...)
 		lines = append(lines, "Author: "+s.authors[e.Author].Name)
 		twins = append(twins, twin{pageURL: explainerURL(e), title: e.Title, lines: lines, body: e.Body})
 	}
 	for _, b := range s.publishedBriefs() {
 		lines := []string{"Kind: " + briefLabel}
-		lines = append(lines, s.twinDateAndVerifierLines(b.Published, time.Time{}, b.Verified)...)
+		lines = append(lines, s.twinDateAndVerifierLines(b.Published, time.Time{}, b.Verified, b.Reviewer)...)
 		lines = append(lines, "Author: "+s.authors[b.Author].Name, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: briefURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
 	for _, b := range s.publishedBulletins() {
 		lines := []string{"Kind: " + bulletinLabel}
-		lines = append(lines, s.twinDateAndVerifierLines(b.Published, time.Time{}, b.Verified)...)
-		lines = append(lines, "Author: "+views.PublicationName, "Source: "+b.SourceURL)
+		lines = append(lines, s.twinDateAndVerifierLines(b.Published, time.Time{}, b.Verified, b.Reviewer)...)
+		credit := views.PublicationName
+		if a := s.authors[b.Author]; a != nil {
+			credit = a.Name + " (house byline)"
+		}
+		lines = append(lines, "Author: "+credit, "Source: "+b.SourceURL)
 		twins = append(twins, twin{pageURL: bulletinURL(b), title: b.Title, lines: lines, body: b.Body})
 	}
 	for _, t := range twins {
@@ -75,7 +80,7 @@ func writeMarkdownTwins(s *site) error {
 // twinDateAndVerifierLines are the Published line and, when set, Reviewed
 // and Verified, each a calendar day in the Piece's own offset, then the
 // page's verifier line when it has one.
-func (s *site) twinDateAndVerifierLines(published, reviewed, verified time.Time) []string {
+func (s *site) twinDateAndVerifierLines(published, reviewed, verified time.Time, reviewer string) []string {
 	lines := []string{"Published: " + published.Format(time.DateOnly)}
 	if !reviewed.IsZero() {
 		lines = append(lines, "Reviewed: "+reviewed.Format(time.DateOnly))
@@ -83,7 +88,7 @@ func (s *site) twinDateAndVerifierLines(published, reviewed, verified time.Time)
 	if !verified.IsZero() {
 		lines = append(lines, "Verified: "+verified.Format(time.DateOnly))
 	}
-	if v := s.verifier(verified); v != nil {
+	if v := s.verifier(verified, reviewer); v != nil {
 		lines = append(lines, v.Line())
 	}
 	return lines

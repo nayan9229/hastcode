@@ -21,6 +21,8 @@ type Brief struct {
 	Published   time.Time
 	// Verified: see Explainer.Verified.
 	Verified time.Time
+	// Reviewer: see Explainer.Reviewer.
+	Reviewer string
 	Author   string
 	Hero     string
 	HeroAlt  string
@@ -40,6 +42,7 @@ type briefFrontmatter struct {
 	Tags        []string `yaml:"tags"`
 	Published   string   `yaml:"published"`
 	Verified    string   `yaml:"verified"`
+	Reviewer    string   `yaml:"reviewer"`
 	Author      string   `yaml:"author"`
 	Hero        string   `yaml:"hero"`
 	HeroAlt     string   `yaml:"hero_alt"`
@@ -77,6 +80,7 @@ func ParseBrief(file string, data []byte) (*Brief, error) {
 		Tags:        fm.Tags,
 		Published:   published,
 		Verified:    verified,
+		Reviewer:    fm.Reviewer,
 		Author:      fm.Author,
 		Hero:        fm.Hero,
 		HeroAlt:     fm.HeroAlt,

@@ -48,7 +48,10 @@ func (p pick) frontmatter(fm string) (string, error) {
 		"title":     quote(p.lead.Title),
 		"published": published,
 	}
-	if !p.isBulletin() { // a Bulletin's template has no author: it is credited to the Publisher
+	// A Bulletin on a beat mapped to no byline is credited to the
+	// Publisher: its author line goes (dropAuthor).
+	dropAuthor := p.isBulletin() && p.byline == ""
+	if !dropAuthor {
 		values["author"] = p.byline
 	}
 	lines := []string{
@@ -89,6 +92,9 @@ func (p pick) frontmatter(fm string) (string, error) {
 		key, _, isKey := strings.Cut(line, ":")
 		if comment || !isKey {
 			lines = append(lines, line)
+			continue
+		}
+		if dropAuthor && key == "author" {
 			continue
 		}
 		switch value, known := values[key]; {

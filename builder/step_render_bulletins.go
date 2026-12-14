@@ -32,11 +32,20 @@ func renderBulletins(s *site) error {
 	return nil
 }
 
-// bulletinPage maps a Bulletin to its view model. It is credited to the
-// Publisher: the NewsArticle's author and publisher are both HastCode,
-// the author's url the About page, and the page shows no byline.
+// bulletinPage maps a Bulletin to its view model. With its beat's House
+// Byline, the NewsArticle's author is that byline as an Organization and
+// the page shows it, labelled (ADR-0021). Without one it is credited to
+// the Publisher: author and publisher are both HastCode, the author's url
+// the About page, and the page shows no byline. The publisher is HastCode
+// either way.
 func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.BulletinPage {
 	hero := s.heroView(b.File)
+	author := s.publisherCredit()
+	var byline *views.Link
+	if a := s.authors[b.Author]; a != nil {
+		author = s.author(a)
+		byline = &views.Link{Name: a.Name, URL: authorURL(a.Slug)}
+	}
 	page := s.articlePage(articleHead{
 		Type:        schema.TypeNewsArticle,
 		URL:         bulletinURL(b),
@@ -45,8 +54,9 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Hero:        hero,
 		Published:   b.Published,
 		Modified:    b.Published, // a Bulletin is never revised in place
-		Author:      s.publisherCredit(),
+		Author:      author,
 		Verified:    b.Verified,
+		Reviewer:    b.Reviewer,
 		Keywords:    b.Tags,
 		Breadcrumbs: bulletinTrail(s, b),
 	})
@@ -55,9 +65,10 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Page:        page,
 		Title:       b.Title,
 		Description: b.Description,
+		Byline:      byline,
 		Credit:      views.Link{Name: views.PublicationName, URL: aboutURL},
 		Published:   b.Published,
-		Verifier:    s.verifier(b.Verified),
+		Verifier:    s.verifier(b.Verified, b.Reviewer),
 		Hero:        hero,
 		LeadHTML:    lead,
 		BodyHTML:    body,

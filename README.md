@@ -60,7 +60,10 @@ summary, then runs Lighthouse CI against it. Production builds never
 contain drafts.
 
 **Publish flow.** Verify the draft, then `make release` (ADR-0012: lifts
-`draft: true`, sets `verified`, keeps `published`, builds, commits); merge
+`draft: true`, sets `verified` and, with `REVIEWER=`, the Reviewer who
+verified it (ADR-0021, "Reviewers" under Conventions), keeps `published`,
+builds, commits; two Reviewers on one day release separately, each with
+its own `FILES=`); merge
 to `main` if on a branch (that only runs the tests). Then, on an up-to-date, clean `main`:
 `scripts/publish.sh vl` deploys that commit to the QA Target
 (https://qa.hastcode.com/); check it; `scripts/publish.sh cf` deploys the
@@ -316,7 +319,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `api/subscribe.go` | Vercel Go function entry (package `handler`, `func Handler`). Wiring only. No other `.go` files here: each becomes a function. |
 | `cmd/subscribe/` | Local run of the subscribe function plus the built site, behind the built `config.json` routes. |
 | `builder/step_write_vercel_config.go` | The routing table (`routes()`): cache headers, 410s, `/home` 301, trailing-slash 308s, 404 fallback. |
-| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015, ADR-0016): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Today` (today's open slots by the split, for `make daily`), `NewPlacement`/`Apply` (moves the Explainer drafts a release would hold to an open day, for `make daily`), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; with no files it releases what fits each day by the split and `Plan.OverCap` lists the rest, `Hold` says what to do with each; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-today`, `-place`, `-site`), and reads `bulletins_enabled` from `-site` through `builder.LoadConfig`; the script runs it, then the production build, then commits. See "Intake". |
+| `internal/release/`, `cmd/release/`, `scripts/release.sh` | The Author's release step and Gap Day arithmetic (ADR-0012, ADR-0015, ADR-0016): `GapDays` (Explainers and Briefs only), `Redate` (Explainers only), `BulletinAllowance` (today's, for `make daily`, with the reason when it is 0), `Today` (today's open slots by the split, for `make daily`), `NewPlacement`/`Apply` (moves the Explainer drafts a release would hold to an open day, for `make daily`), `Bulletins` (the switch, passed in: the package reads no site.yaml and imports no `builder`), `NewPlan`/`Apply` (two caps, `content.MaxExplainersAndBriefsPerDay` and `content.MaxBulletinsPerDay`, the build's own; with no files it releases what fits each day by the split and `Plan.OverCap` lists the rest, `Hold` says what to do with each; `Plan.Held` lists the Bulletins left as drafts while the switch is off, `Paths` names Pieces in a message; edits frontmatter lines in place through `content.SplitFrontmatter`). `ChooseReviewer` and `Plan.Reviewer` (the Reviewer a release records, from the configured ones passed in, ADR-0021). `cmd/release` is flags and exit codes (`-gaps`, `-redate`, `-dry`, `-bulletin-allowance`, `-today`, `-place`, `-site`, `-reviewer`), and reads `bulletins_enabled` and `reviewers` from `-site` through `builder.LoadConfig`; its tests (`cmd/release/main_test.go`) build it and run it over fixture content; the script runs it, then the production build, then commits. See "Intake". |
 | `builder/step_render_twins.go` | The Agent Surface's Markdown twins (ADR-0011): `twinURL`, the `twin` value per Piece, the header, and `absoluteTwinLinks` (internal links made absolute, located through the parsed tree). See "The Agent Surface". |
 | `builder/step_write_llms_txt.go`, `builder/step_write_markdown_sitemap.go` | `/llms.txt` (orientation, never lists Pieces) and `/sitemap.md` (every live Piece's twin by Vertical, then Briefs, then live Bulletins). |
 | `builder/step_write_cloudflare_manifest.go`, `internal/cloudflare/` | The Production Target's manifest: `<out>/wrangler.json` (Workers Static Assets config, `main` -> `worker/index.js`) plus `static/_headers` and `static/_redirects`. See "Deploying". |
@@ -326,7 +329,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/step_write_feeds.go`, `step_write_sitemap.go`, `step_write_news_sitemap.go`, `step_write_robots.go`, `step_write_unlist_later_listing_pages.go`, `step_validate_indexnow_key.go`, `step_write_indexnow.go`, `step_write_websub.go` | Full-text RSS feeds (with the WebSub `rel="hub"` link), `/sitemap.xml` + `/news-sitemap.xml`, `/robots.txt`, the IndexNow key file and changed-URL artefact, the WebSub changed-feed artefact. See "Feeds, sitemaps, robots and IndexNow". |
 | `scripts/websub/ping.sh` | The Production publish job's WebSub hub ping (one form POST per Publish; a failure only warns). Tested in `scripts/websub/ping_test.go` against a local stand-in hub. See "WebSub hub ping". |
 | `internal/crawlcheck/`, `cmd/crawlcheck/` | `make crawl-check`: `Checker{Site, HTTP, WWW, Crawlers, Client, Timeout, Out}` with `New(siteURL)` (the three addresses from `site_url`) and `Run(ctx) Report` (`crawlcheck.go`: robots.txt, crawler access, the redirects; `Report.ExitCode()`); the RFC 9309 group reading (`robots.go`); the crawler list with each owner's user-agent string, robots tokens and page (`crawlers.go`). `cmd/crawlcheck` is flags and exit codes only. Tests: `internal/crawlcheck/*_test.go` against local stand-ins. See "Crawl check". |
-| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who writes HastCode"; blank warns with `owner-name` and the section names nobody, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions), `owner_same_as` (the owner's public profiles, absolute https URLs or the build fails with `owner-links`; the sameAs of every verified Piece's `reviewedBy`; only the Author enters them). |
+| `site.yaml` | Site config: `site_url`, `verticals`, `images` (`store`, `base_url`, `bucket`, `cache_dir`; see "Image Store"), `ga_measurement_id` (Google Analytics 4 Measurement ID `G-…`, ADR-0008; Production and QA builds fail with `analytics-config` while blank or malformed; Previews and `make dev` never carry analytics), `ads_enabled`, `adsense_client` (required when ads are on), `adsense_slots` (AdSense ad unit id per slot position `after-tldr`, `after-what-happened`, `after-body`; required for Production and QA builds when ads are on; Previews and `make dev` never carry ads), `ads_txt` (records written verbatim to `/ads.txt`; malformed lines fail with `ads-txt`; empty = no file), `indexnow_key` (public, stable; blank = IndexNow off), `same_as` (home Organization profiles), `bulletins_enabled` (the Bulletins switch, ADR-0015; `false` until the Author turns it on; see "Bulletins" under Conventions), `owner_name` (the AdSense account holder's name, which only the Author enters; the About page names the owner under "Who writes HastCode"; blank warns with `owner-name` and the section names nobody, and fails a Production build while `bulletins_enabled` is true; see "Owner on About" under Conventions), `owner_same_as` (the owner's public profiles, absolute https URLs or the build fails with `owner-links`; the sameAs of the `reviewedBy` of every verified Piece without a Reviewer; only the Author enters them), `reviewers` (the Reviewers, ADR-0021: `id`, `name`, `same_as`; ships empty; see "Reviewers" under Conventions). |
 | `package.json` | Pinned Node build tools (`beautiful-mermaid`, `pagefind`). Not a JS app. |
 
 Planned homes for parallel tickets: editorial gates -> `builder/step_validate_*.go`;
@@ -406,8 +409,10 @@ slug (`[text](raft-leader-election)`) or `/{vertical}/{slug}` (slash and
 rewritten to the canonical trailing-slash URL (`brief_links.go`). The first
 ad slot follows "What happened".
 
-**Bulletins** (ADR-0015, GLOSSARY "Bulletin"). A short, dated report of
-one first-party document, credited to the Publisher, HastCode.
+**Bulletins** (ADR-0015, ADR-0021, GLOSSARY "Bulletin"). A short, dated
+report of one first-party document, credited to its beat's House Byline
+(`site.yaml` `bylines.bulletins`; today `security: nadia-okafor`) or, on a
+beat mapped to none, to the Publisher, HastCode.
 `content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
 (`content.ParseBulletin`): `title`, `description`, `tags` (the first names
 its beat, one of `content.BulletinBeats`: `security`,
@@ -418,9 +423,12 @@ reports, the Lead's, RFC 3339 with offset; `make lead KIND=bulletin` writes
 it; optional to parse, required by `bulletin-lead-age`), `source_url` (the
 one first-party document; a list parses, into `SourceURLs`, so
 `bulletin-source` can name the count),
-optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`.
-`author`, `vertical` and `kind` parse (`ForeignKeys`) only to fail
-`bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
+optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`,
+and `author` (the beat's House Byline; rule `byline-area` in
+`step_validate_bulletin_byline.go`, validate 37, fails another author or
+none on a mapped beat, an author on an unmapped one, and a
+`bylines.bulletins` key that is not a beat). `vertical` and `kind` parse
+(`ForeignKeys`) only to fail `bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
 with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
 36, errors in production and preview, every message ending "see
 docs/editorial/bulletin-writing-guide.md"): ≤ 250 words incl. headings
@@ -430,8 +438,8 @@ to do", "Why it matters", in that order, with nothing before the first
 (`bulletin-source`; that it is first-party is the Author's check);
 `lead_published` present, not after `published` and at most 72 hours
 before it, each in its own offset (`bulletin-lead-age`); the first tag a
-beat and no second beat (`bulletin-beat`); no `author`, `vertical` or
-`kind` (`bulletin-keys`); an Explainer link is optional, but each names a
+beat and no second beat (`bulletin-beat`); no `vertical` or `kind`
+(`bulletin-keys`); an Explainer link is optional, but each names a
 live Explainer by its path `/{vertical}/{slug}/` (an unknown or draft one
 is `broken-link`, a bare slug is `bulletin-explainer-link`) and
 `explainers` lists exactly the linked slugs (`bulletin-explainer-link`).
@@ -441,10 +449,13 @@ The prose warnings run on Bulletins too. The page
 affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
 the first ad slot follows "What changed"), its date and time in India time
 (`content.India`, "24 November 2026, 09:30 IST"; the `<time datetime>` and JSON-LD keep the
-frontmatter's offset), "By HastCode" linking `/about/` in place of a byline
+frontmatter's offset), its byline linking the byline's Author page with
+"(house byline)" beside it (`views.HouseByline`, `partial_byline.templ`,
+`.byline a.p-author`) or, with no `author`, "By HastCode" linking `/about/`
 (`partial_credit.templ`, `.credit a.p-author`), the source's host, a
-NewsArticle whose author is the HastCode Organization with the About page
-as its url (`s.publisherCredit()`) and whose publisher is `s.organization()`,
+NewsArticle whose author is the byline as an Organization (`s.author`) or
+else the HastCode Organization with the About page as its url
+(`s.publisherCredit()`), and whose publisher is `s.organization()`,
 the breadcrumb Home > Bulletins > the Bulletin (Home > the Bulletin while
 the section is not live: a draft in a Preview), the title card when it
 names no `hero` (eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a
@@ -463,8 +474,8 @@ KIND=bulletin` (README "Intake") writes the skeleton from a Lead, or copy
 `builder/kind_templates_test.go`.
 
 **The Bulletins switch.** `site.yaml` `bulletins_enabled`, `false` by
-default and in `site.yaml` until the Author turns it on (after the
-lawyer's written answer and Phase 0, ADR-0015). While false, a
+default and in `site.yaml` until the Author turns it on (no gate since
+ADR-0020; the runbook keeps the lawyer question as advice). While false, a
 **production** build fails on any non-draft Bulletin (rule
 `bulletins-off`, naming the file; the page is not written;
 `step_validate_bulletins_switch.go`), so a hand edit that lifts `draft`
@@ -481,8 +492,8 @@ page says "News": the section is "Bulletins" (tested in
 `builder/bulletin_test.go`; the template and guide in
 `scripts/daily/docs_test.go`; and for the
 feeds, `llms.txt` and `sitemap.md` in `builder/bulletins_section_test.go`).
-The Author's steps (the lawyer's written answer, the end of Phase 0,
-`owner_name`, turning the switch on, a Bulletin day, why `make release`
+The Author's steps (advice on the lawyer question and the checking
+minutes, `owner_name`, turning the switch on, a Bulletin day, why `make release`
 may refuse one, and the weekly check with the trigger for two a day) are
 in `docs/author-runbook.md`, section "7. Bulletins: turning them on and
 running them".
@@ -549,11 +560,34 @@ and Bulletin with a `verified` date shows "Verified by <owner_name> on
 the name linking `/about/#who-is-behind-hastcode`; its Markdown twin
 carries the same line, and its Article or NewsArticle gains `reviewedBy`, a
 Person with `owner_same_as` as `sameAs` (`builder/verifier.go`). The
-`author` stays the House Byline or, on a Bulletin, the Publisher. Blank
+`author` stays the House Byline or, on a Bulletin with none, the Publisher. Blank
 `owner_name` or no `verified` date: no line, no `reviewedBy`. Rule
 `owner-links` (`step_validate_owner_links.go`) fails any `owner_same_as`
 entry that is not an absolute https URL. Tests:
 `builder/verified_by_test.go`.
+
+**Reviewers** (ADR-0021). `site.yaml`'s `reviewers` lists the real people
+who verify drafts (`builder.Reviewer`: `id`, `name`, `same_as`); it ships
+empty and only the Author fills it. The release names one with
+`REVIEWER=<id>` (`cmd/release -reviewer`): it writes `reviewer: <id>`
+under `verified:` on every Piece it releases, the plan's lines end with
+the Reviewer's name, and the commit reads "Release <day>: <titles>,
+verified by <name>". With no Reviewers configured the release takes none
+and behaves as before; once one is, a release without `REVIEWER=`, or
+with an id not listed, is refused with the usage (exit 2) before any file
+changes. Two Reviewers on one day are two releases, each with its own
+`FILES=`. A Piece with a `reviewer` shows "Verified by <their name> on
+<date>", linking their first profile, in its header and twin, and its
+`reviewedBy` is that Person with their `same_as`; a Piece without one
+keeps the owner (above). Rules: `reviewer-unknown`
+(`step_validate_reviewer_known.go`, a Piece's id not in the list),
+`reviewers` (an entry without an id or a name, or an id twice),
+`reviewer-links` (a profile that is not an absolute https URL) and
+`reviewer-not-byline` (an id or name that is an Author file's: a Reviewer
+is never a House Byline and never gets an Author page), the last three in
+`step_validate_reviewers.go`. Agents never write `reviewer:`, as they
+never write `verified:`. Tests: `builder/reviewer_test.go`,
+`internal/release/reviewer_test.go`, `cmd/release/main_test.go`.
 
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown
@@ -1369,7 +1403,7 @@ the Lead, `kind` and `vertical` (the Source's, or `KIND=`/`VERTICAL=`), a
 `published` (and `reviewed` for an Explainer) at the pick time in India
 time (`+05:30`, `content.India`; spec "India day", 2026-11-24), which
 `make daily` may move to a Gap Day and `make release` keeps, `author`
-set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; none for a Bulletin),
+set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; a Bulletin's beat's, ADR-0021, and no `author` line on a beat mapped to none),
 `draft: true`, no `verified` and no `hero` (the build draws the title card),
 every template heading in order, the template's `TODO(author)` hints left
 for the Author, and the Lead's link as the one line in `## Sources`. An
@@ -1550,9 +1584,11 @@ day, and never for a Gap Day. Before choosing, `make daily` asks
 (`Bulletins: 0`, or `Bulletins: up to 1`); while the switch is off, or once
 today has a Bulletin, live or drafted, it is 0, the session is told to pick
 none, and the plan refuses any it picks anyway. The session is told the
-Bulletin-or-Brief rule (the Reader must act: a Bulletin; an architecture
-lesson a live Explainer teaches: a Brief; one Lead becomes at most one
-Piece) and that deals, layoffs, funding, earnings and gadgets are neither;
+Bulletin-or-Brief rule (ADR-0020: a Brief when a live Explainer teaches
+the event's lesson, otherwise a Bulletin when the Lead is a technical
+change in scope, action or not; one Lead becomes at most one Piece) and
+that funding, layoffs, earnings, acquisitions, court rulings, government
+policy, people stories, deals and gadgets are neither;
 it sees each Lead's `beat` and `bulletin_ok` (dated by the document itself
 and at most 72 hours old) in `leads.json`, and every Bulletin's slug in
 `explainers.json`. A Bulletin pick runs `make lead ID=… KIND=bulletin
