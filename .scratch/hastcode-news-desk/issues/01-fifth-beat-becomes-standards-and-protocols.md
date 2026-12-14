@@ -1,4 +1,4 @@
-# 02: The fifth Bulletin beat becomes "standards and protocols"
+# 01: The fifth Bulletin beat becomes "standards and protocols"
 
 **What to build:** Everywhere a Bulletin's beat is named, checked or chosen, the fifth beat is "standards and protocols" and "standards and regulation" no longer exists (ADR-0020). A Bulletin skeleton, the chooser's choice, the Source Watchlist, the build's beat check, the template and the writing guide all agree. One mechanical change, landed together so nothing is left on the old name.
 

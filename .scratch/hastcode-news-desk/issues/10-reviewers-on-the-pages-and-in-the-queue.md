@@ -1,8 +1,8 @@
-# 09: Reviewers on About, in the Editorial Policy and in the review queue
+# 10: Reviewers on About, in the Editorial Policy and in the review queue
 
 **What to build:** When at least one Reviewer is configured, the About page's "Who writes HastCode" section names each Reviewer with their links, as the people who verify every claim before a Piece is released, above the list of house bylines. The Editorial Policy says Reviewers verify, in place of "one person". With no Reviewer configured, both pages read exactly as today. In the review queue, each draft has a "Reviewer:" line for the person who takes it, beside the "Minutes spent" line, so the Author can see who verified what before releasing.
 
-**Blocked by:** 08 (the Reviewer record)
+**Blocked by:** 09 (the Reviewer record)
 
 **Status:** ready-for-agent
 
