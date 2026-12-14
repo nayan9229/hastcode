@@ -43,7 +43,7 @@ A scheduled re-read of a published Explainer by its Author, every 90 days, that 
 _Avoid_: Refresh (that is the Fact Pack re-fetch), update, audit
 
 **Bulletin**:
-A short, dated report of one first-party document (a release, security advisory, changelog, deprecation notice, root-cause report or specification): what changed in a product, platform or specification, who is affected, and what to do when there is anything to do; the Reader need not act (ADR-0020). A Brief when a live Explainer teaches the event's lesson, otherwise a Bulletin when the Lead is a technical change in scope; one Lead never becomes both. Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Never original reporting; linking an Explainer is optional. Credited to its beat's House Byline, with "(house byline)" beside the name; a Bulletin on a beat with no byline is credited to the Publisher.
+A short, dated report of one first-party document (a release, security advisory, changelog, deprecation notice, root-cause report or specification): what changed in a product, platform or specification, who is affected, and what to do when there is anything to do; the Reader need not act (ADR-0020). A Brief when a live Explainer teaches the event's lesson, otherwise a Bulletin when the Lead is a technical change in scope; one Lead never becomes both. Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Never original reporting; linking an Explainer is optional. Credited to its beat's House Byline, with "(house byline)" beside the name: every beat has one, so a Bulletin is never credited to the Publisher.
 _Avoid_: News, news item, story, alert, update
 
 **Piece**:
@@ -77,7 +77,7 @@ A disclosed editorial voice a Piece is credited to, with its own name, author pa
 _Avoid_: Persona, pen name, ghostwriter, fake author
 
 **Publisher**:
-HastCode itself, as the organisation accountable for the site, and the publisher in every Piece's structured data. A Bulletin on a beat with no House Byline is credited to it.
+HastCode itself, as the organisation accountable for the site, and the publisher in every Piece's structured data. Never the name a Piece is credited to: a Bulletin, like every Piece, takes its House Byline, its beat's.
 _Avoid_: News desk, staff, newsroom
 
 **Owner**:

@@ -47,12 +47,7 @@ func (p pick) frontmatter(fm string) (string, error) {
 	values := map[string]string{
 		"title":     quote(p.lead.Title),
 		"published": published,
-	}
-	// A Bulletin on a beat mapped to no byline is credited to the
-	// Publisher: its author line goes (dropAuthor).
-	dropAuthor := p.isBulletin() && p.byline == ""
-	if !dropAuthor {
-		values["author"] = p.byline
+		"author":    p.byline,
 	}
 	lines := []string{
 		fmt.Sprintf("# Skeleton from Lead %s (%s), picked %s.", p.lead.ID, p.lead.Source, p.now.Format(time.DateOnly)),
@@ -92,9 +87,6 @@ func (p pick) frontmatter(fm string) (string, error) {
 		key, _, isKey := strings.Cut(line, ":")
 		if comment || !isKey {
 			lines = append(lines, line)
-			continue
-		}
-		if dropAuthor && key == "author" {
 			continue
 		}
 		switch value, known := values[key]; {

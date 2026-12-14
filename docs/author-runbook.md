@@ -625,8 +625,12 @@ A **Bulletin** is a short report (250 words at most) of one first-party
 document, such as a release, a security advisory, a deprecation notice
 or an RFC: what changed in a product, platform or specification, who is
 affected, and what to do when there is anything to do. It is credited to
-HastCode, not to a byline, and at most one goes live a day, on top of the
-two Explainers and Briefs (ADR-0015, ADR-0020).
+its beat's house byline, one of five (`site.yaml` `bylines.bulletins`,
+ADR-0021): Nadia Okafor (security), Tomas Eklund (cloud and developer
+tools), Kenji Hallberg (OS, browsers and runtimes), Anjali Subramanian
+(AI platforms) and Devon Gallagher (standards and protocols); `make lead`
+writes it and the build fails any other. At most one goes live a day, on
+top of the two Explainers and Briefs (ADR-0015, ADR-0020).
 
 Everything for Bulletins is built and switched off. Until you turn them
 on, `make daily` drafts none, `make release` releases none, and the live
@@ -851,7 +855,7 @@ well (research §3.8).
 - **Lead**: a new article or incident found by Intake, not yet a piece.
 - **Piece**: one page on the site, any kind.
 - **Explainer**: Case Study, Concept, Comparison or Repo Profile.
-- **Bulletin**: a short report of one first-party document, credited to its beat's House Byline (security: Nadia Okafor) or, on a beat with none, to HastCode; switched off until you turn it on (section 7).
+- **Bulletin**: a short report of one first-party document, credited to its beat's House Byline (one of five, section 7); switched off until you turn it on (section 7).
 - **Vertical**: one of the six sections.
 - **Source**: the first-party page a claim comes from.
 - **Fact Pack**: the fetched JSON beside a Repo Profile.

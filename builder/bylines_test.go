@@ -47,15 +47,20 @@ func TestBylines_SiteYAMLCreditsEveryVerticalAndBriefsTheirByline(t *testing.T) 
 	}
 }
 
-// A security Bulletin is credited to Nadia Okafor (ADR-0021). A Bulletin
-// on a beat site.yaml maps to no byline stays credited to the Publisher
-// (ADR-0015), whatever is passed as its area.
-func TestBylines_ASecurityBulletinTakesNadiaOkaforAndAnUnmappedBeatNone(t *testing.T) {
+// site.yaml maps every Bulletin beat to its House Byline (ADR-0021), so no
+// Bulletin is credited to the Publisher. Anything that is not a beat takes
+// no Bulletin byline.
+func TestBylines_SiteYAMLCreditsEveryBulletinBeatItsByline(t *testing.T) {
 	cfg := siteConfig(t)
-	if got := cfg.Bylines.For(builder.BulletinKind, "security"); got != "nadia-okafor" {
-		t.Errorf("a security Bulletin is credited to %q, want nadia-okafor", got)
+	if len(content.BulletinBeats) != len(beatBylines) {
+		t.Fatalf("there are %d Bulletin beats, this test knows %d", len(content.BulletinBeats), len(beatBylines))
 	}
-	for _, area := range []string{"ai-platforms", "distributed-systems", ""} {
+	for _, bb := range beatBylines {
+		if got := cfg.Bylines.For(builder.BulletinKind, bb.beat); got != bb.byline.slug {
+			t.Errorf("a Bulletin on the %s beat is credited to %q, want %s", bb.beat, got, bb.byline.slug)
+		}
+	}
+	for _, area := range []string{"distributed-systems", ""} {
 		if got := cfg.Bylines.For(builder.BulletinKind, area); got != "" {
 			t.Errorf("a Bulletin on %q is credited to %q, want no byline", area, got)
 		}

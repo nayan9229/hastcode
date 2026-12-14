@@ -63,17 +63,21 @@ func withRepoAuthor(t *testing.T, tree buildtest.Tree, slug string) {
 
 // beatBylinesConfig is the test site with site.yaml's beat → House Byline
 // mapping (ADR-0021), the one a Bulletin skeleton's author is checked
-// against.
-func beatBylinesConfig(t *testing.T) builder.Config {
+// against. It adds each beat byline's profile to tree, since the build
+// fails a mapping to a missing Author file.
+func beatBylinesConfig(t *testing.T, tree buildtest.Tree) builder.Config {
 	t.Helper()
 	cfg := buildtest.Config()
 	cfg.Bylines.Bulletins = siteBylines(t).Bulletins
+	for _, slug := range cfg.Bylines.Bulletins {
+		withRepoAuthor(t, tree, slug)
+	}
 	return cfg
 }
 
 func TestPick_SkeletonOfEveryKindBuildsInPreviewWithOnlyTheTODOWarning(t *testing.T) {
 	tree, skeletons := pickedTree(t)
-	cfg := beatBylinesConfig(t)
+	cfg := beatBylinesConfig(t, tree)
 	cfg.Mode = builder.Preview
 
 	_, res := buildtest.Build(t, cfg, tree)
@@ -120,10 +124,9 @@ func TestPick_BulletinSkeletonWithItsHintsLeftFailsProductionOnceNotADraft(t *te
 		t.Fatal(err)
 	}
 	live := strings.Replace(string(data), "\ndraft: true\n", "\nverified: 2026-10-26\n", 1)
-	cfg := beatBylinesConfig(t)
-	cfg.BulletinsEnabled = true
 	tree := buildtest.NewTree().With(s.Path, []byte(live))
-	withRepoAuthor(t, tree, "nadia-okafor")
+	cfg := beatBylinesConfig(t, tree)
+	cfg.BulletinsEnabled = true
 
 	_, res := buildtest.Build(t, cfg, tree)
 
@@ -149,10 +152,9 @@ func TestPick_BulletinSkeletonFilledPassesTheBulletinShapeRules(t *testing.T) {
 	).Replace(string(data))
 	filled = regexp.MustCompile(`(?m)^description: .*$`).ReplaceAllString(filled,
 		`description: "Example Runtime 4.2.1 fixes a flaw in how its HTTP server parses headers. Upgrade every service that runs 4.2.0."`)
-	cfg := beatBylinesConfig(t)
-	cfg.BulletinsEnabled = true
 	tree := buildtest.NewTree().With(s.Path, []byte(filled))
-	withRepoAuthor(t, tree, "nadia-okafor")
+	cfg := beatBylinesConfig(t, tree)
+	cfg.BulletinsEnabled = true
 
 	_, res := buildtest.Build(t, cfg, tree)
 

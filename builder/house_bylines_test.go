@@ -27,6 +27,10 @@ var areaBylines = []houseByline{
 	{"selin-ardent", "Selin Ardent", "Briefs"},
 	{"elio-brandt", "Elio Brandt", "Repo Profiles"},
 	{"nadia-okafor", "Nadia Okafor", "security Bulletins"},
+	{"tomas-eklund", "Tomas Eklund", "cloud and developer tools Bulletins"},
+	{"kenji-hallberg", "Kenji Hallberg", "OS, browsers and runtimes Bulletins"},
+	{"anjali-subramanian", "Anjali Subramanian", "AI platforms Bulletins"},
+	{"devon-gallagher", "Devon Gallagher", "standards and protocols Bulletins"},
 }
 
 // withRepoBylines adds the repository's area and beat byline profiles to

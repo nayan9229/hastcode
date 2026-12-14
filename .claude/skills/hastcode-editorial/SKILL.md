@@ -24,17 +24,17 @@ Done when you hold the Source's facts, each with a link, and its date.
 
 Read `GLOSSARY.md` (Brief, Bulletin, Explainer, Lead), then pick:
 
-- **Bulletin**: a technical change in a product, platform or specification that no live Explainer teaches as a Brief; the Reader need not act (ADR-0020). Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Credited to its beat's House Byline (`site.yaml` `bylines.bulletins`, ADR-0021; read its style guide in `docs/editorial/bylines/`), or to HastCode, the Publisher, on a beat with none (ADR-0015). Guide: `docs/editorial/bulletin-writing-guide.md`.
+- **Bulletin**: a technical change in a product, platform or specification that no live Explainer teaches as a Brief; the Reader need not act (ADR-0020). Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Credited to its beat's House Byline (`site.yaml` `bylines.bulletins`, ADR-0021). Guide: `docs/editorial/bulletin-writing-guide.md`.
 - **Brief**: fresh news (Source at most 3 days old at publication) whose value is an architecture lesson an existing Explainer teaches. Guide: `docs/editorial/brief-writing-guide.md`.
 - **Case Study**: the Source documents one real system's design or failure deeply enough to explain it. Guide: `docs/editorial/case-study-writing-guide.md`. Concept and Comparison have guides beside it, for when the Source is one of several.
 
-The byline comes from `site.yaml` `bylines:` (the build's `byline-area` rule fails any other): Briefs → Selin Ardent, Comparisons → Mira Vance, Repo Profiles → Elio Brandt, every other Explainer → its Vertical's byline. Read that byline's style guide, `docs/editorial/bylines/<slug>.md`, and `docs/editorial/house-byline-voice.md`. Never add an Author file: the nine bylines are the roster (ADR-0019).
+The byline comes from `site.yaml` `bylines:` (the build's `byline-area` rule fails any other): Briefs → Selin Ardent, Comparisons → Mira Vance, Repo Profiles → Elio Brandt, every other Explainer → its Vertical's byline; Bulletins by beat: security → Nadia Okafor, cloud and developer tools → Tomas Eklund, OS, browsers and runtimes → Kenji Hallberg, AI platforms → Anjali Subramanian, standards and protocols → Devon Gallagher. Read that byline's style guide, `docs/editorial/bylines/<slug>.md`, and `docs/editorial/house-byline-voice.md`. Never add an Author file: these fourteen bylines are the roster (ADR-0019, ADR-0021).
 
 Done when you can name the kind, the Vertical, the byline slug, and (for a Brief) the Explainer it links.
 
 ## 3. Aim the Piece
 
-Read `docs/editorial/query-first-guide.md` and settle its steps 2 to 6 for this Source: the primary query, the follow-up queries (from the byline's templates and the Source's own fields, checked with WebSearch, never by fetching a results page), the gap, the artifact (the guide's tables by beat and by area) and the overlap check. One event is one Piece. Write the aim as a short research note; it goes into the review packet, never into the Piece.
+Read `docs/editorial/query-first-guide.md` and settle its steps 2 to 6 for this Source: the primary query, the follow-up queries (from the byline's templates and the Source's own fields, checked with WebSearch, never by fetching a results page), the gap, the artifact (the guide's tables by beat and by area, each naming its byline) and the overlap check. One event is one Piece. Write the aim as a short research note; it goes into the review packet, never into the Piece.
 
 Done when the note has the primary query, the follow-up queries, the gap, the artifact and the internal link(s).
 
@@ -62,7 +62,7 @@ The build draws the hero image from the title, at full width. A hand-made hero i
 ## 6. Build and check
 
 1. `make build MODE=preview`. Fix every error: each names the rule and the fix. Clear the `sentence-length` and `banned-word` warnings in the new Piece.
-2. Open the built page under `.vercel/output/static/<path>/index.html` and read its JSON-LD: the article type matches the kind, `author` is the byline as an Organization (a Bulletin on a beat with no byline: the Publisher), headline and dates match the page, dates carry a timezone, the image is absolute. Fix the front matter, never the output.
+2. Open the built page under `.vercel/output/static/<path>/index.html` and read its JSON-LD: the article type matches the kind, `author` is the byline as an Organization, headline and dates match the page, dates carry a timezone, the image is absolute. Fix the front matter, never the output.
 3. Commit on the branch with a short imperative message in the repo's style ("Draft the Brief on …"), then stop.
 
 Done when the build passes with no error and no warning in the new Piece.

@@ -61,7 +61,11 @@ func requireEveryHouseBylineDisclosed(t *testing.T, out string) {
 		}
 	}
 	text := ownerSectionText(t, out)
-	for _, want := range []string{"Who writes HastCode", "These bylines are house names, not real individuals."} {
+	for _, want := range []string{
+		"Who writes HastCode",
+		"Every Explainer, Brief and Bulletin is credited to one of HastCode's house bylines:",
+		"These bylines are house names, not real individuals.",
+	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("About's owner section = %q, want it to say %q", text, want)
 		}
@@ -143,10 +147,15 @@ func TestOwner_TheSitesOwnPagesLinkTheSectionAndDescribeBulletins(t *testing.T) 
 	policy := buildtest.Page(t, out, "/editorial-policy/")
 	h := policy.Find("main article h2").FilterFunction(func(_ int, s *goquery.Selection) bool { return s.Text() == "Bulletins" })
 	bulletins := strings.Join(strings.Fields(h.NextUntil("h2").Text()), " ")
-	for _, want := range []string{"one first-party document", "credited to HastCode"} {
+	for _, want := range []string{"one first-party document", "credited to the house byline for its beat", "(house byline)"} {
 		if !strings.Contains(bulletins, want) {
 			t.Errorf("Editorial Policy's Bulletins section = %q, want it to say %q", bulletins, want)
 		}
+	}
+	// Every beat has its byline (ADR-0021): no Bulletin is credited to
+	// HastCode itself.
+	if text := pageText(t, out, "/editorial-policy/"); strings.Contains(text, "HastCode itself") {
+		t.Errorf("the Editorial Policy still credits Bulletins to HastCode itself:\n%s", text)
 	}
 
 	for _, u := range []string{"/about/", "/editorial-policy/", "/authors/mira-vance/", "/contact/", "/privacy/"} {
@@ -175,8 +184,8 @@ func TestOwner_OwnerNameLoadsFromSiteYAML(t *testing.T) {
 	}
 }
 
-// A Bulletin is credited to HastCode, not a byline, so once Bulletins are
-// on the About page must name the owner: a Production build stops.
+// Once Bulletins are on, the About page must name the owner, who is
+// accountable for them (ADR-0015, ADR-0020): a Production build stops.
 func TestOwner_BlankNameWithBulletinsOnFailsProduction(t *testing.T) {
 	cfg := buildtest.Config()
 	cfg.OwnerName = ""

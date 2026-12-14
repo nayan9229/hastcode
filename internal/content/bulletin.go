@@ -14,8 +14,7 @@ import (
 // release, security advisory, changelog, deprecation notice, root-cause
 // report or specification): what changed, who is affected and, when there
 // is anything to do, what to do (ADR-0015, ADR-0020). It carries its
-// beat's House Byline where site.yaml maps one (ADR-0021), else it is
-// credited to the Publisher, HastCode; it has no kind, Vertical or review
+// beat's House Byline (ADR-0021); it has no kind, Vertical or review
 // date. File is relative to the content directory; the slug is its
 // basename.
 type Bulletin struct {
@@ -24,8 +23,9 @@ type Bulletin struct {
 	Title       string
 	Description string
 	// Author is the Author file slug of the beat's House Byline, or ""
-	// for a Bulletin credited to the Publisher. The build checks it
-	// against site.yaml's bylines.bulletins (rule byline-area).
+	// on a site whose bylines.bulletins maps no beat, which credits its
+	// Bulletins to the Publisher. The build checks it against that
+	// mapping (rule byline-area).
 	Author string
 	// Tags are free-form labels; the first names the Bulletin's beat, one
 	// of BulletinBeats.

@@ -38,15 +38,15 @@ A drafting run must never fetch a search results page by program. Google's `robo
 
 The byline's style guide (`docs/editorial/bylines/<slug>.md`) is the persona; these are the queries and the artifact each area starts from.
 
-Bulletin beats (spec "The five bylines"):
+Bulletin beats, by byline (spec "The five bylines"):
 
-| Beat | Lens | Query templates | Artifact |
+| Beat (byline) | Lens | Query templates | Artifact |
 |---|---|---|---|
-| Security | Am I affected, and what do I change today? | `<CVE> am I affected`; `<product> <CVE> fixed version`; `<CVE> <distro>`; `<CVE> how to check if compromised` | Affected-to-fixed version table per release line; dated timeline (report, patch, exploitation, KEV); a "not affected if" list |
-| Cloud and developer tools | What changed, and where are its limits? | `<service> <feature> how it works`; `<service> <feature> limits`; `<product> <version> breaking changes` | One limits table with units; a redrawn flow diagram |
-| OS, browsers and runtimes | What breaks when I upgrade? | `<runtime> <version> security fixes`; `<runtime> <version> breaking changes`; `<project> release schedule <year>` | CVE by release-line table; before-and-after behaviour table; release calendar |
-| AI platforms | What changes for a team running this in production? | `<engine> <technique> how it works`; `<model> serving requirements`; `<platform> deprecation <date>` | Request-path diagram; table of limits and dates |
-| Standards and protocols | What does the specification change, and who must implement it? | `RFC <n> explained`; `<RFC> vs <RFC it updates>`; `<spec> <version> what changed` | Old rule against new rule table; who-must-implement-by-when timeline |
+| Security (Nadia Okafor) | Am I affected, and what do I change today? | `<CVE> am I affected`; `<product> <CVE> fixed version`; `<CVE> <distro>`; `<CVE> how to check if compromised` | Affected-to-fixed version table per release line; dated timeline (report, patch, exploitation, KEV); a "not affected if" list |
+| Cloud and developer tools (Tomas Eklund) | What changed, and where are its limits? | `<service> <feature> how it works`; `<service> <feature> limits`; `<product> <version> breaking changes` | One limits table with units; a redrawn flow diagram |
+| OS, browsers and runtimes (Kenji Hallberg) | What breaks when I upgrade? | `<runtime> <version> security fixes`; `<runtime> <version> breaking changes`; `<project> release schedule <year>` | CVE by release-line table; before-and-after behaviour table; release calendar |
+| AI platforms (Anjali Subramanian) | What changes for a team running this in production? | `<engine> <technique> how it works`; `<model> serving requirements`; `<platform> deprecation <date>` | Request-path diagram; table of limits and dates |
+| Standards and protocols (Devon Gallagher) | What does the specification change, and who must implement it? | `RFC <n> explained`; `<RFC> vs <RFC it updates>`; `<spec> <version> what changed` | Old rule against new rule table; who-must-implement-by-when timeline |
 
 A Bulletin is 250 words at most, so it carries the one artifact that fits, usually the table. The diagram belongs to an Explainer on the same subject.
 

@@ -12,8 +12,8 @@ type Bulletin struct {
 	Slug        string
 	Title       string
 	Description string
-	// Author is the beat's House Byline where site.yaml maps one
-	// (ADR-0021); "" credits the Publisher (ADR-0015).
+	// Author is the beat's House Byline (ADR-0021); "" credits the
+	// Publisher on a site that maps no beat, as Config does (ADR-0015).
 	Author string
 	// Tags are the `tags`; one names the Bulletin's beat.
 	Tags      []string

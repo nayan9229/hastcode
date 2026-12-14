@@ -275,7 +275,7 @@ type BulletinPage struct {
 	Title       string
 	Description string
 	// Byline is the beat's House Byline, linking its Author page (ADR-0021),
-	// or nil for a Bulletin credited to the Publisher.
+	// or nil on a site that maps no beat to a byline.
 	Byline *Link
 	// Credit is the Publisher the Bulletin is credited to when it has no
 	// Byline: HastCode, linking the About page.

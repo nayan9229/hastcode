@@ -5,16 +5,16 @@ description: "How HastCode sources, verifies, reviews and corrects its Explainer
 
 This policy describes how every Explainer, Brief and Bulletin on HastCode
 is made. It applies to everything we publish, whichever house byline a piece
-is credited to, or HastCode itself for a Bulletin.
+is credited to.
 
 ## Who is accountable
 
 HastCode is run by one person, the Author, who is accountable for every
-piece. Every Explainer and Brief is published under one of our house
-bylines, such as [Mira Vance](/authors/mira-vance/): each is a disclosed
-house name, not a real individual, and its Author page says so. Bulletins are
-credited to HastCode itself. We never present an invented person as real,
-and never give a byline invented credentials or photos.
+piece. Every Explainer, Brief and Bulletin is published under one of our
+house bylines, such as [Mira Vance](/authors/mira-vance/): each is a
+disclosed house name, not a real individual, and its Author page says so.
+We never present an invented person as real, and never give a byline
+invented credentials or photos.
 
 Who writes HastCode, and every house byline, is set out on the About page
 under [Who writes HastCode](/about/#who-is-behind-hastcode).
@@ -37,12 +37,14 @@ under [Who writes HastCode](/about/#who-is-behind-hastcode).
 ## Bulletins
 
 A Bulletin is a short, dated report of one first-party document: a
-release, a security advisory, a changelog, a filing or a regulator's
-decision. It says what changed, who is affected and what to do. Each
-Bulletin rests on that one document and links it; it does not build on
-other outlets' reports, and it is not original reporting. Bulletins are
-credited to HastCode itself, not to a byline, and every claim in one is
-verified like any other piece before it is published.
+release, a security advisory, a changelog, a deprecation notice, a
+root-cause report or a specification. It says what changed, who is
+affected and, when there is anything to do, what to do. Each Bulletin
+rests on that one document and links it; it does not build on other
+outlets' reports, and it is not original reporting. Each Bulletin is
+credited to the house byline for its beat, with "(house byline)" beside
+the name, and every claim in one is verified like any other piece before
+it is published.
 
 ## Verification
 
