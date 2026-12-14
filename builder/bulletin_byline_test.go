@@ -134,8 +134,10 @@ func TestBulletinByline_TheNewsArticleNamesTheBylineAsAnOrganizationAndHastCodeA
 }
 
 // The byline's page lists its Bulletins: a draft only in a Preview, a
-// live one in Production. Its disclosure is the house-byline one, naming
-// the Reviewers who verify, with no photo, personal link or Person.
+// live one in Production. Its disclosure is the house-byline one, with no
+// photo, personal link or Person. It says named Reviewers verify only
+// while site.yaml lists one (ADR-0021, ticket 10); with none it says what
+// the nine older profiles say, the one person behind HastCode.
 func TestBulletinByline_TheBylinesPageListsItsBulletinsAndSaysItIsAHouseName(t *testing.T) {
 	live, cfg := liveBulletin()
 	live.Author = "nadia-okafor"
@@ -150,36 +152,55 @@ func TestBulletinByline_TheBylinesPageListsItsBulletinsAndSaysItIsAHouseName(t *
 		"draft in Production": {buildtest.Config(), securityBulletin(), false},
 		"live Bulletin":       {cfg, live, true},
 	} {
-		t.Run(name, func(t *testing.T) {
-			out, res := buildtest.Build(t, withSecurityByline(tc.cfg), nadiaTree(t, tc.b))
-			if len(res.Errors) != 0 {
-				t.Fatalf("build failed:\n%s", res)
-			}
-			for _, rule := range []string{"house-byline", "ai-note"} {
-				buildtest.RequireNoProblemRule(t, res, "authors/nadia-okafor.md", rule)
-			}
-			doc := buildtest.Page(t, out, nadiaURL)
-			listed := doc.Find(`main .latest a[href="`+bulletinURL+`"]`).Length() == 1
-			if listed != tc.listed {
-				t.Errorf("Bulletin listed on %s = %v, want %v", nadiaURL, listed, tc.listed)
-			}
-			if listed && !strings.Contains(doc.Find("main .latest li").Text(), "Bulletin") {
-				t.Errorf("the listing does not say the Piece is a Bulletin: %q", doc.Find("main .latest li").Text())
-			}
+		for state, reviewers := range map[string][]builder.Reviewer{"no Reviewer": nil, "Reviewers configured": fixtureReviewers} {
+			t.Run(name+", "+state, func(t *testing.T) {
+				cfg := withSecurityByline(tc.cfg)
+				cfg.Reviewers = reviewers
+				requireNadiaProfile(t, cfg, tc.b, tc.listed, len(reviewers) > 0)
+			})
+		}
+	}
+}
 
-			card := doc.Find("main .h-card")
-			text := strings.Join(strings.Fields(card.Text()), " ")
-			for _, want := range []string{"house byline", "not a real individual", "named Reviewers", "security"} {
-				if !strings.Contains(text, want) {
-					t.Errorf("profile = %q, want it to say %q", text, want)
-				}
-			}
-			if n := card.Find("img").Length() + card.Find(`a[rel~=me]`).Length(); n != 0 {
-				t.Errorf("profile has %d photos or personal links, want none", n)
-			}
-			if buildtest.JSONLDOfType(t, doc, "Person") != nil {
-				t.Error("profile has a Person block, want an Organization")
-			}
-		})
+// requireNadiaProfile builds Nadia Okafor's profile with b under cfg and
+// checks its listing (wantListed) and its disclosure, which names the
+// Reviewers when reviewed and the one person behind HastCode otherwise.
+func requireNadiaProfile(t *testing.T, cfg builder.Config, b buildtest.Bulletin, wantListed, reviewed bool) {
+	t.Helper()
+	out, res := buildtest.Build(t, cfg, nadiaTree(t, b))
+	if len(res.Errors) != 0 {
+		t.Fatalf("build failed:\n%s", res)
+	}
+	for _, rule := range []string{"house-byline", "ai-note"} {
+		buildtest.RequireNoProblemRule(t, res, "authors/nadia-okafor.md", rule)
+	}
+	doc := buildtest.Page(t, out, nadiaURL)
+	listed := doc.Find(`main .latest a[href="`+bulletinURL+`"]`).Length() == 1
+	if listed != wantListed {
+		t.Errorf("Bulletin listed on %s = %v, want %v", nadiaURL, listed, wantListed)
+	}
+	if listed && !strings.Contains(doc.Find("main .latest li").Text(), "Bulletin") {
+		t.Errorf("the listing does not say the Piece is a Bulletin: %q", doc.Find("main .latest li").Text())
+	}
+
+	card := doc.Find("main .h-card")
+	text := strings.Join(strings.Fields(card.Text()), " ")
+	who, never := "the one person behind HastCode", "Reviewer"
+	if reviewed {
+		who, never = "verified by named Reviewers, who check every claim against its Source before release", "one person"
+	}
+	for _, want := range []string{"house byline", "not a real individual", who, "security"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("profile = %q, want it to say %q", text, want)
+		}
+	}
+	if strings.Contains(text, never) {
+		t.Errorf("profile = %q, want it never to say %q here", text, never)
+	}
+	if n := card.Find("img").Length() + card.Find(`a[rel~=me]`).Length(); n != 0 {
+		t.Errorf("profile has %d photos or personal links, want none", n)
+	}
+	if buildtest.JSONLDOfType(t, doc, "Person") != nil {
+		t.Error("profile has a Person block, want an Organization")
 	}
 }

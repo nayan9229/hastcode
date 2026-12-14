@@ -255,7 +255,11 @@ Open `.scratch/daily/<today>/review-queue.md`. For each draft it lists:
 - a tick list "Self-edit before you verify": the
   [self-edit checklist](editorial/self-edit-checklist.md) for that draft
   (a Brief or a Bulletin gets only the lines that fit it),
-- a line `Minutes spent: __` for your time (Phase 0, below).
+- a line `Minutes spent: __` for your time (Phase 0, below),
+- a line `Reviewer: __`: the Reviewer who takes the draft writes their id
+  from `site.yaml`'s `reviewers` there, so you release it under the right
+  name ("Releasing with a Reviewer", below). While no Reviewer is listed,
+  leave it blank.
 
 A Bulletin (file under `content/bulletins/`) also shows its Source (the
 one document it reports), its beat, and a deadline like "Publish within 72

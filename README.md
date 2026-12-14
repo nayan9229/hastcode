@@ -303,7 +303,7 @@ preload with the same `imagesrcset`/`imagesizes`.
 | `builder/bulletin.go`, `step_load_bulletins.go`, `step_validate_bulletin_shape.go`, `step_validate_bulletins_switch.go`, `step_render_bulletins.go`, `step_render_bulletins_index.go` | Bulletins (ADR-0015): the labels and section headings the steps share, `s.liveBulletins()`/`s.isLive(b)`/`s.bulletinsSectionOn()` (the switch is on and the Bulletin is no draft; every listing, link, feed, sitemap and search step reads these), loading `content/bulletins/`, the shape (rules `bulletin-length`, `bulletin-sections`, `bulletin-source`, `bulletin-lead-age`, `bulletin-beat`, `bulletin-keys`, `bulletin-explainer-link`; Explainer links through `brief_links.go`'s `s.explainerLinks(body)` and `s.checkExplainerListing`, which the Brief's `brief-explainer-link` shares, as both share `isAbsoluteHTTP` for `source_url`), the switch (rule `bulletins-off`), the page `/bulletins/<slug>/` (`views.BulletinArticle`, `article_bulletin.templ`; the credit `views.PublisherCredit`, `partial_credit.templ`; the NewsArticle author `s.publisherCredit()` in `head.go`) and, while the section is live, the index `/bulletins/` (`views.BulletinsIndex`, `listing_bulletins.templ`). See "Bulletins" and "The Bulletins section" under Conventions. Tests: `builder/bulletin_test.go`, `builder/bulletin_gates_test.go` (the shape), `builder/bulletins_section_test.go`. |
 | `builder/step_validate_ai_note.go` | No AI note (ADR-0014): rule `ai-note` fails any Explainer, Brief, Bulletin, static page, Author file or site.yaml Vertical whose Reader-visible text says AI made the Piece (the old note, "drafted with AI", "this piece is AI-generated"); AI as a topic passes. |
 | `builder/step_{load_static_pages,validate_static_page_paths,render_static_pages}.go`, `step_render_not_found.go` | Static pages from `content/pages/` (slug may not take a Vertical or reserved path, rule `page-path`) and the noindex `/404.html`. |
-| `builder/step_validate_owner_name.go`, `step_transform_owner_section.go`, `internal/views/partial_owner.templ` | Owner on About (ADR-0015, ADR-0019): rule `owner-name` on site.yaml's `owner_name`, and the "Who writes HastCode" section (`views.OwnerSection`, anchor `views.OwnerSectionID`) inserted after About's intro: the owner with `owner_same_as` when named, then every organization-kind Author. See "Owner on About" under Conventions. Tests: `builder/owner_test.go`. |
+| `builder/step_validate_owner_name.go`, `step_transform_owner_section.go`, `internal/views/partial_owner.templ` | Owner on About (ADR-0015, ADR-0019): rule `owner-name` on site.yaml's `owner_name`, and the "Who writes HastCode" section (`views.OwnerSection`, anchor `views.OwnerSectionID`) inserted after About's intro: the owner with `owner_same_as` when named, then site.yaml's Reviewers with their profiles when any is listed, then every organization-kind Author. See "Owner on About" and "Reviewers" under Conventions. Tests: `builder/owner_test.go`, `builder/reviewers_on_pages_test.go`. |
 | `builder/step_render_home.go`, `step_render_verticals.go`, `step_render_kinds.go` | Listings: home `/` (6 latest Explainers, 5 latest Briefs, every Vertical with its `description`, kind links), Vertical hubs `/{vertical}/` and kind pages `/explainers/{kind}/` (both paginated, `s.listingPage`). |
 | `builder/listing.go`, `builder/related.go` | Shared listing helpers: `newestFirst` (via `newestExplainers`/`newestBriefs`), `s.explainerItems`/`s.briefItems` (-> `views.ListingItem` with the 480 px hero thumbnail), `explainerKinds` (badge and kind-page names); `s.readingLists(e)` ("More in {Vertical}" and "Related" at the end of an Explainer). |
 | `builder/step_render_link_gate.go` | The site-wide broken internal link gate (rule `broken-link`), last in the render phase. |
@@ -588,6 +588,20 @@ is never a House Byline and never gets an Author page), the last three in
 `step_validate_reviewers.go`. Agents never write `reviewer:`, as they
 never write `verified:`. Tests: `builder/reviewer_test.go`,
 `internal/release/reviewer_test.go`, `cmd/release/main_test.go`.
+
+The pages say who verifies (`step_transform_reviewer_wording.go`). While
+no Reviewer is listed, About and the Editorial Policy read exactly as
+written in `content/pages/`: the Author verifies every piece. From the
+day one is listed, About's "Who writes HastCode" names each Reviewer with
+their profile links above the house bylines, and the step puts Reviewer
+wording in place of the passages that say one person verifies (About's
+description and "How we work", the Editorial Policy's "Verification").
+A Bulletin byline's profile says named Reviewers verify its Pieces; while
+none is listed the build shows the sentence the nine older profiles carry
+instead, and those nine keep their wording in both states. Changing one
+of those passages in `content/` means changing it in the step too;
+`builder/reviewers_on_pages_test.go` fails until both match. Each draft
+in the review queue has a `Reviewer: __` line for the person who takes it.
 
 **No AI note** (ADR-0014). No Reader sees an AI-assistance note, or
 wording that says AI made a Piece, anywhere on the site: pages, Markdown
