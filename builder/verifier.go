@@ -17,35 +17,49 @@ import (
 // An unknown Reviewer fails the build (reviewer-unknown), so it never
 // falls back to the owner here.
 
-// verifier is who checked a Piece verified on the given day, or nil when
-// nobody is to be named.
-func (s *site) verifier(verified time.Time, reviewer string) *views.Verifier {
+// checker is who checked a Piece: the Verified by line, and the public
+// profiles (the Reviewer's same_as, or the owner's owner_same_as) its
+// structured data names.
+type checker struct {
+	views.Verifier
+	sameAs []string
+}
+
+// whoChecked resolves the checker of a Piece verified on the given day
+// once, for the page and its structured data, or is nil when nobody is to
+// be named.
+func (s *site) whoChecked(verified time.Time, reviewer string) *checker {
 	if verified.IsZero() {
 		return nil
 	}
 	if r := s.reviewer(reviewer); r != nil {
-		return &views.Verifier{Name: r.Name, URL: r.profileURL(), On: verified}
+		return &checker{views.Verifier{Name: r.Name, URL: r.profileURL(), On: verified}, r.SameAs}
 	}
 	owner := s.ownerName()
 	if owner == "" {
 		return nil
 	}
-	return &views.Verifier{Name: owner, URL: ownerSectionURL, On: verified}
+	return &checker{views.Verifier{Name: owner, URL: ownerSectionURL, On: verified}, s.cfg.OwnerSameAs}
 }
 
-// reviewedBy is the Piece's verifier for its structured data (the
-// article's schema.org reviewedBy): a Person with their public profiles
-// (the Reviewer's same_as, or the owner's owner_same_as) as sameAs, or nil
-// when verifier names nobody. The article's author stays its House Byline
-// or the Publisher.
-func (s *site) reviewedBy(verified time.Time, reviewer string) *schema.Author {
-	v := s.verifier(verified, reviewer)
-	if v == nil {
+// verifier is the Verified by line of a Piece verified on the given day,
+// or nil when nobody is to be named.
+func (s *site) verifier(verified time.Time, reviewer string) *views.Verifier {
+	c := s.whoChecked(verified, reviewer)
+	if c == nil {
 		return nil
 	}
-	sameAs := s.cfg.OwnerSameAs
-	if r := s.reviewer(reviewer); r != nil {
-		sameAs = r.SameAs
+	return &c.Verifier
+}
+
+// reviewedBy is the Piece's checker for its structured data (the
+// article's schema.org reviewedBy): a Person with their public profiles as
+// sameAs, or nil when nobody is to be named. The article's author stays
+// its House Byline.
+func (s *site) reviewedBy(verified time.Time, reviewer string) *schema.Author {
+	c := s.whoChecked(verified, reviewer)
+	if c == nil {
+		return nil
 	}
-	return &schema.Author{Type: "Person", Name: v.Name, SameAs: sameAs}
+	return &schema.Author{Type: "Person", Name: c.Name, SameAs: c.sameAs}
 }
