@@ -195,11 +195,13 @@ func runDaily(t *testing.T, root string, answers []string, env []string, args ..
 	for i, a := range answers {
 		writeFile(t, filepath.Join(log, fmt.Sprintf("answer-%d.json", i)), a, 0o644)
 	}
-	// claude -p <prompt> ...: keep the prompt, give the next answer.
+	// claude -p <prompt> --output-format json --json-schema <schema> ...:
+	// keep the prompt and the schema, give the next answer.
 	writeFile(t, filepath.Join(stubs, "claude"), `#!/usr/bin/env bash
 n=$(ls "$STUB_LOG" | grep -c '^prompt-' || true)
 echo "claude" >>"$STUB_LOG/calls"
 printf '%s' "$2" >"$STUB_LOG/prompt-$n.txt"
+printf '%s' "$6" >"$STUB_LOG/schema-$n.json"
 cat "$STUB_LOG/answer-$n.json"
 `, 0o755)
 	writeFile(t, filepath.Join(stubs, "make"), `#!/usr/bin/env bash
