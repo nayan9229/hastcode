@@ -43,7 +43,7 @@ A scheduled re-read of a published Explainer by its Author, every 90 days, that 
 _Avoid_: Refresh (that is the Fact Pack re-fetch), update, audit
 
 **Bulletin**:
-A short, dated report of one first-party document (a release, security advisory, changelog, filing or regulator's decision): what changed, who is affected and what to do. Chosen over a Brief when the Reader must act; one Lead never becomes both. Never original reporting; linking an Explainer is optional. Credited to the Publisher, not a byline.
+A short, dated report of one first-party document (a release, security advisory, changelog, deprecation notice, root-cause report or specification): what changed in a product, platform or specification, who is affected, and what to do when there is anything to do; the Reader need not act (ADR-0020). A Brief when a live Explainer teaches the event's lesson, otherwise a Bulletin when the Lead is a technical change in scope; one Lead never becomes both. Never funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals or gadgets. Never original reporting; linking an Explainer is optional. Credited to the Publisher, not a byline.
 _Avoid_: News, news item, story, alert, update
 
 **Piece**:

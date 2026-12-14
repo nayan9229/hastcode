@@ -1,10 +1,10 @@
 # Writing a Bulletin
 
-A Bulletin (`GLOSSARY.md`) is a short, dated report of one first-party document: a release, a security advisory, a changelog, a filing or a regulator's decision. It says what changed, who is affected and what to do. It is credited to HastCode, the Publisher, not to a byline (ADR-0015), and it is never original reporting: every fact comes from the one document it reports. Readers see the section as "Bulletins", and no other label (ADR-0015 says why). Start from [the template](bulletin-template.md), follow the voice rules in [the house byline voice](house-byline-voice.md) and hold every sentence to the [Editorial Policy](../../content/pages/editorial-policy.md).
+A Bulletin (`GLOSSARY.md`) is a short, dated report of one first-party document: a release, a security advisory, a changelog, a deprecation notice, a root-cause report or a specification. It says what changed in a product, platform or specification, who is affected and, when there is anything to do, what to do: the Reader need not act (ADR-0020). It is credited to HastCode, the Publisher, not to a byline (ADR-0015), and it is never original reporting: every fact comes from the one document it reports. Readers see the section as "Bulletins", and no other label (ADR-0015 says why). Start from [the template](bulletin-template.md), follow the voice rules in [the house byline voice](house-byline-voice.md) and hold every sentence to the [Editorial Policy](../../content/pages/editorial-policy.md).
 
 ## Not live yet: the switch
 
-No Bulletin goes live before a lawyer's written answer on India's IT Rules 2021, Part III, and the Author's 14 days of logged verification time (Phase 0, ADR-0015). The switch is `bulletins_enabled` in `site.yaml`, and it is `false`:
+No Bulletin goes live until the Author turns the switch on. ADR-0020 lifted ADR-0015's two gates: a lawyer's answer on India's IT Rules 2021, Part III, is still advised, and neither it nor the 14 days of logged verification time (Phase 0) is a condition. The switch is `bulletins_enabled` in `site.yaml`, and it is `false`:
 
 - Every Bulletin stays `draft: true`. A production build fails on a Bulletin that is not a draft (`bulletins-off`), so a hand edit cannot bypass the switch.
 - A Preview (`make dev`, or a pushed branch) renders draft Bulletins, so they can be read and checked in place.
@@ -14,12 +14,14 @@ Only the Author turns the switch on. From the first live Bulletin on (switch on,
 
 ## Bulletin or Brief
 
-One Lead becomes at most one Piece, never both.
+One Lead becomes at most one Piece, never both. The rule (ADR-0020): a Brief when a live Explainer teaches the event's lesson, otherwise a Bulletin when the Lead is a technical change in scope ("What a Bulletin covers").
 
-- **A Bulletin when the Reader must act**: patch, upgrade, migrate, or meet a deadline. The value is the action and its date.
-- **A Brief when the value is an architecture lesson** a live Explainer teaches ([the Brief writing guide](brief-writing-guide.md)). A Brief must link an Explainer; a Bulletin may.
+- **A Brief** when a live Explainer teaches the event's lesson ([the Brief writing guide](brief-writing-guide.md)). A Brief must link an Explainer; a Bulletin may.
+- **A Bulletin** for any other technical change in scope, whether or not the Reader has anything to do.
 
 ## What a Bulletin covers
+
+What changed in a product, platform or specification, from its first-party document: a release, a launch, a deprecation, a security advisory, a deadline, a root-cause report, a benchmark or an RFC (ADR-0020). The Reader need not have anything to do.
 
 Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` hold exactly one of them, first, then one to three free tags. A beat is not a Vertical: a Bulletin has no Vertical.
 
@@ -31,11 +33,11 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 | AI platforms | `ai-platforms` |
 | Standards and protocols | `standards-and-protocols` |
 
-**Out of scope:** deals, layoffs, funding, earnings and gadgets. They rarely have a first-party document a Reader must act on.
+**Out of scope**, for a Bulletin and for a Brief: funding, layoffs, earnings, acquisitions, court rulings, government policy, people stories, deals and gadgets. None is a technical change, and funding through people stories are the subjects closest to the IT Rules' words "primarily of socio-political, economic or cultural nature" (ADR-0020).
 
 ## The rules a Bulletin adds
 
-- **One first-party document**, in `source_url`: the vendor's release notes, its advisory, its changelog, the filing, the regulator's decision. Never another site's coverage of it, and never a discovery-only site (link aggregators such as Techmeme or Reddit, forums, wire services): use one to find the document, then cite the document. Every other page the Bulletin cites is linked inline.
+- **One first-party document**, in `source_url`: the vendor's release notes, its advisory, its changelog, its deprecation notice, its root-cause report, the specification. Never another site's coverage of it, and never a discovery-only site (link aggregators such as Techmeme or Reddit, forums, wire services): use one to find the document, then cite the document. Every other page the Bulletin cites is linked inline.
 - **A fresh Lead.** The document is at most 3 days (72 hours) old when the Bulletin is published, counted from the document's own date, which `lead_published` carries (RFC 3339 with its offset, e.g. `2026-11-23T17:00:00Z`). A Bulletin is never backfilled to a Gap Day: it expires instead.
 - **At most 250 words**, the headings included.
 - **Exactly three sections**, in this order: `## What changed`, `## Who is affected and what to do`, `## Why it matters`. Nothing comes before `## What changed`.
@@ -45,7 +47,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 
 ## The flow
 
-1. **Pick a Lead** the Reader must act on (see "Bulletin or Brief"). `make lead ID=<id> KIND=bulletin` writes the skeleton at `content/bulletins/<slug>.md`: the Lead's link in `source_url`, its Source's beat as the first tag (`BEAT=` supplies one when the Source names none, or replaces it), the Lead's date in `lead_published`, and `published` at the pick time in India time. It refuses an undated Lead and one more than 3 days old, and a Lead already picked as any kind. To start by hand, copy [the template](bulletin-template.md) there on a branch. The slug names the product and the change (`go-net-http-request-smuggling`); rename the file to change it. Keep `draft: true`. While `bulletins_enabled` is on, `make daily` does steps 1 to 3 for at most one Lead a day, never for a Gap Day, drafts it by this guide and lists it in the review queue with its Source, beat and 72-hour deadline.
+1. **Pick a Lead** that is a technical change in scope (see "Bulletin or Brief"). `make lead ID=<id> KIND=bulletin` writes the skeleton at `content/bulletins/<slug>.md`: the Lead's link in `source_url`, its Source's beat as the first tag (`BEAT=` supplies one when the Source names none, or replaces it), the Lead's date in `lead_published`, and `published` at the pick time in India time. It refuses an undated Lead and one more than 3 days old, and a Lead already picked as any kind. To start by hand, copy [the template](bulletin-template.md) there on a branch. The slug names the product and the change (`go-net-http-request-smuggling`); rename the file to change it. Keep `draft: true`. While `bulletins_enabled` is on, `make daily` does steps 1 to 3 for at most one Lead a day, never for a Gap Day, drafts it by this guide and lists it in the review queue with its Source, beat and 72-hour deadline.
 2. **Draft** into the template. AI assistance is fine; it is a draft, not a source.
 3. **Self-edit** with [the self-edit checklist](self-edit-checklist.md), as for a Brief: no hook, nut graf, TL;DR, diagram or worked example, and the 250-word cap replaces the per-H2 line.
 4. **Write the check list.** In the ticket or pull request, list every version, identifier, date and action for the Author to check against the document.
@@ -82,12 +84,12 @@ Frontmatter: `title`, `description`, `tags` (the beat tag first), `published` (I
 
 - **Opening.** None: the body starts with `## What changed`. No AI note: nothing on the page says how it was drafted (ADR-0014; the build's `ai-note` rule fails wording anywhere a Reader sees it that says AI made the Piece).
 - **What changed.** The facts of the document in our own words, linked: the product, the versions or identifiers, the date with its time zone. Two to four sentences.
-- **Who is affected and what to do.** Who runs the affected versions, platforms or settings, and the action the document gives: the version to patch or upgrade to, what to migrate and by when, any workaround it names. A Reader who reads only this section knows what to do.
+- **Who is affected and what to do.** Who runs the affected versions, platforms or settings, and the action the document gives: the version to patch or upgrade to, what to migrate and by when, any workaround it names. When the document gives the Reader nothing to do, say who is affected and who can ignore it, and say plainly that nothing needs doing. A Reader who reads only this section knows whether to act.
 - **Why it matters.** Two or three sentences of our own analysis: what the change means for a Reader's systems, and the Explainer link when one fits. Close on what a Reader can do differently.
 
 ## Titles and descriptions
 
-Title: `{product} {version or change}: {what changed}`, e.g. "Go 1.27.3 fixes request smuggling in net/http". It names the product and the change, under about 70 characters. The description is one sentence of 150 characters or fewer: what changed and what the Reader should do.
+Title: `{product} {version or change}: {what changed}`, e.g. "Go 1.27.3 fixes request smuggling in net/http". It names the product and the change, under about 70 characters. The description is one sentence of 150 characters or fewer: what changed and what the Reader should do, or that nothing needs doing.
 
 ## What the build checks
 

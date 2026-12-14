@@ -11,8 +11,9 @@ import (
 )
 
 // Bulletin is a short, dated report of one first-party document (a
-// release, security advisory, changelog, filing or regulator's decision):
-// what changed, who is affected and what to do (ADR-0015). It is credited
+// release, security advisory, changelog, deprecation notice, root-cause
+// report or specification): what changed, who is affected and, when there
+// is anything to do, what to do (ADR-0015, ADR-0020). It is credited
 // to the Publisher, HastCode, so it has no author; it has no kind,
 // Vertical or review date either. File is relative to the content
 // directory; the slug is its basename.
