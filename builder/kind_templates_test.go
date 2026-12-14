@@ -178,11 +178,10 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 }
 
 // kindTemplateConfig builds the filled templates as Production would at
-// Publish, with the Bulletins switch on and the security beat's byline.
+// Publish, with the Bulletins switch on and every beat's byline.
 func kindTemplateConfig() builder.Config {
-	cfg := buildtest.Config()
+	cfg := withBeatBylines(buildtest.Config())
 	cfg.BulletinsEnabled = true
-	cfg.Bylines.Bulletins = map[string]string{"security": "nadia-okafor"}
 	return cfg
 }
 
