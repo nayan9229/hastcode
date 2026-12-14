@@ -14,10 +14,10 @@
 # 1. make intake refreshes the queue.
 # 2. A headless Claude Code session (claude -p) chooses: every fresh Lead that
 #    can carry a Brief with a live Explainer teaching its lesson (BRIEFS, default
-#    2, or all), up to today's Bulletin allowance of Leads the Reader must act
-#    on (cmd/release -bulletin-allowance: 0 while site.yaml's
+#    2, or all), up to today's Bulletin allowance of other technical changes
+#    (cmd/release -bulletin-allowance: 0 while site.yaml's
 #    bulletins_enabled is false or today already has a Bulletin, else 1;
-#    ADR-0015), and up to EXPLAINERS Leads that can carry a Case Study,
+#    ADR-0015, ADR-0020), and up to EXPLAINERS Leads that can carry a Case Study,
 #    Concept or Comparison (default 2, or 0 while BACKLOG (4) Explainer drafts
 #    wait, plus what Gap Days can take). It is told the Bulletin-or-Brief
 #    rule and explains every rejection. scripts/daily/plan.py then refuses
