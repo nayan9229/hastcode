@@ -68,10 +68,11 @@ type dryRunSetup struct {
 	pieces map[string][]string
 }
 
-// dryRunResult is what a dry run printed and what it showed the chooser.
+// dryRunResult is what a dry run printed, what it showed the chooser and
+// the structured result it asked the chooser for.
 type dryRunResult struct {
-	root, out, prompt string
-	calls             []string
+	root, out, prompt, schema string
+	calls                     []string
 }
 
 // copyInto copies the files matching pattern into dir.
@@ -168,7 +169,9 @@ func dryRun(t *testing.T, s dryRunSetup) dryRunResult {
 		"structured_output": map[string]any{"picks": s.picks, "skipped": []any{}}})
 	out, log := runDaily(t, root, []string{string(choices)}, []string{"RELEASE=" + release, "DRY=1"})
 	calls, _ := os.ReadFile(filepath.Join(log, "calls"))
-	return dryRunResult{root: root, out: out, prompt: prompt(t, log, 0), calls: strings.Split(strings.TrimSpace(string(calls)), "\n")}
+	schema, _ := os.ReadFile(filepath.Join(log, "schema-0.json"))
+	return dryRunResult{root: root, out: out, prompt: prompt(t, log, 0), schema: string(schema),
+		calls: strings.Split(strings.TrimSpace(string(calls)), "\n")}
 }
 
 // scratchRoot is a scratch repo root holding scripts/daily.sh and
@@ -195,11 +198,13 @@ func runDaily(t *testing.T, root string, answers []string, env []string, args ..
 	for i, a := range answers {
 		writeFile(t, filepath.Join(log, fmt.Sprintf("answer-%d.json", i)), a, 0o644)
 	}
-	// claude -p <prompt> ...: keep the prompt, give the next answer.
+	// claude -p <prompt> --output-format json --json-schema <schema> ...:
+	// keep the prompt and the schema, give the next answer.
 	writeFile(t, filepath.Join(stubs, "claude"), `#!/usr/bin/env bash
 n=$(ls "$STUB_LOG" | grep -c '^prompt-' || true)
 echo "claude" >>"$STUB_LOG/calls"
 printf '%s' "$2" >"$STUB_LOG/prompt-$n.txt"
+printf '%s' "$6" >"$STUB_LOG/schema-$n.json"
 cat "$STUB_LOG/answer-$n.json"
 `, 0o755)
 	writeFile(t, filepath.Join(stubs, "make"), `#!/usr/bin/env bash
@@ -246,7 +251,7 @@ func TestDryRun_SwitchOffPrintsBulletinsZeroAndPicksNone(t *testing.T) {
 		bulletinsEnabled: false,
 		leads:            []lead{goFix},
 		// The chooser picks a Bulletin anyway: make daily still drafts none.
-		picks: []pickJSON{{"id": goFix.ID, "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "patch to 1.27.3"}},
+		picks: []pickJSON{{"id": goFix.ID, "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "patch to 1.27.3", "aim": anAim}},
 	})
 	if !strings.Contains(r.out, "Bulletins: 0") {
 		t.Errorf("the dry run does not print \"Bulletins: 0\":\n%s", r.out)
@@ -355,12 +360,12 @@ func TestDryRun_SwitchOnPlansOneBulletinAndNeverOnAGapDay(t *testing.T) {
 		// today's 2: a Bulletin is outside the six, ADR-0015), then a
 		// second Bulletin over the allowance.
 		picks: []pickJSON{
-			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
-			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
-			{"id": goFix.ID, "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "patch to 1.27.3"},
-			{"id": "leade003", "kind": "case-study", "vertical": "infrastructure-cloud", "slug": "acme-cells", "angle": "c"},
-			{"id": "leade004", "kind": "concept", "vertical": "apis-networking", "slug": "request-hedging", "angle": "d"},
-			{"id": second.ID, "kind": "bulletin", "beat": "os-browsers-and-runtimes", "slug": "node-24-9-1-security-release", "angle": "upgrade"},
+			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a", "aim": anAim},
+			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b", "aim": anAim},
+			{"id": goFix.ID, "kind": "bulletin", "beat": "security", "slug": "go-net-http-request-smuggling", "angle": "patch to 1.27.3", "aim": anAim},
+			{"id": "leade003", "kind": "case-study", "vertical": "infrastructure-cloud", "slug": "acme-cells", "angle": "c", "aim": anAim},
+			{"id": "leade004", "kind": "concept", "vertical": "apis-networking", "slug": "request-hedging", "angle": "d", "aim": anAim},
+			{"id": second.ID, "kind": "bulletin", "beat": "os-browsers-and-runtimes", "slug": "node-24-9-1-security-release", "angle": "upgrade", "aim": anAim},
 		},
 	})
 	if !strings.Contains(r.out, "Bulletins: up to 1") {
@@ -457,15 +462,15 @@ func fullDays(n int) map[string][]string {
 // before any make lead.
 func TestDryRun_TodayGetsOneBriefAndOneExplainerAndRefusesTheRest(t *testing.T) {
 	brief := func(id, slug string) pickJSON {
-		return pickJSON{"id": id, "kind": "brief", "slug": slug, "explainers": []string{"metastable-failures"}, "angle": "a"}
+		return pickJSON{"id": id, "kind": "brief", "slug": slug, "explainers": []string{"metastable-failures"}, "angle": "a", "aim": anAim}
 	}
 	r := dryRun(t, dryRunSetup{
 		pieces: fullDays(3),
 		picks: []pickJSON{
 			brief("leadr001", "lfs-overload"),
-			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
+			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a", "aim": anAim},
 			brief("leadr002", "vllm-plugin"),
-			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
+			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b", "aim": anAim},
 		},
 	})
 	today := time.Now().In(india).Format(time.DateOnly)
@@ -497,9 +502,9 @@ func TestDryRun_ALiveBriefTodayLeavesOnlyTheExplainersSlot(t *testing.T) {
 	r := dryRun(t, dryRunSetup{
 		pieces: pieces,
 		picks: []pickJSON{
-			{"id": "leadr001", "kind": "brief", "slug": "lfs-overload", "explainers": []string{"metastable-failures"}, "angle": "a"},
-			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a"},
-			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b"},
+			{"id": "leadr001", "kind": "brief", "slug": "lfs-overload", "explainers": []string{"metastable-failures"}, "angle": "a", "aim": anAim},
+			{"id": "leade001", "kind": "concept", "vertical": "distributed-systems", "slug": "retry-budgets", "angle": "a", "aim": anAim},
+			{"id": "leade002", "kind": "concept", "vertical": "databases-storage", "slug": "write-ahead-logs", "angle": "b", "aim": anAim},
 		},
 	})
 	gap := time.Now().In(india).AddDate(0, 0, -3).Format(time.DateOnly)
