@@ -11,12 +11,15 @@ package builder
 // A Bulletin byline's profile (content/authors/) is written the other way
 // round, for the day Reviewers exist (spec "Style guides are the
 // persona"): while none is listed, this step puts back the sentence the
-// nine older profiles carry. Those nine keep their wording in both states
-// until the Author says otherwise (ticket 10).
+// older House Bylines' profiles carry, so no profile names Reviewers who
+// do not exist yet. Those older profiles keep their wording in both
+// states.
 //
 // builder/reviewers_on_pages_test.go and bulletin_byline_test.go build the
 // repository's own pages and profiles in both states, so a change to the
-// wording in content/ that this step no longer finds fails them.
+// wording in content/ that this step no longer finds fails them. The step
+// itself does not fail a build on a passage it does not find: fixture
+// pages in other tests carry none of them.
 func init() {
 	// Before every step that inserts a block into a page or profile:
 	// replacing prose parses the Markdown again.
@@ -41,7 +44,7 @@ what is wrong or unclear, and decides whether the piece is published. We
 publish only as many pieces as the Author can verify this way.`,
 		withReviewers: `Named Reviewers verify every piece before it is published. Each is a real
 person, named with their public profiles on the
-[About page](/about/#who-is-behind-hastcode), and a verified piece names who
+[About page](` + ownerSectionURL + `), and a verified piece names who
 checked it. A draft is only the start: the Reviewer researches every claim
 against its first-party source, checks every number, diagram and code
 sample, and rewrites what is wrong or unclear. The Author then decides
@@ -50,17 +53,15 @@ pieces as the Reviewers can verify this way.`,
 	}},
 }
 
-// withReviewersDescription is About's description once a Reviewer is
-// listed, in place of today's "verified and edited by one person".
-var withReviewersDescription = map[string]proseSwap{
-	aboutURL: {
-		today:         "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, researched, verified and edited by one person.",
-		withReviewers: "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, checked claim by claim by named Reviewers.",
-	},
+// aboutDescription is About's description once a Reviewer is listed, in
+// place of today's "verified and edited by one person".
+var aboutDescription = proseSwap{
+	today:         "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, researched, verified and edited by one person.",
+	withReviewers: "HastCode explains how real systems are built: architecture Explainers and short Briefs for backend engineers, checked claim by claim by named Reviewers.",
 }
 
 // Before a Reviewer is listed, a profile that says named Reviewers verify
-// says what the nine older profiles say instead.
+// says what the older House Bylines' profiles say instead.
 const (
 	reviewersVerifyProfile = "Pieces published under this name are verified by named Reviewers, who check every claim against its Source before release."
 	oneVerifierProfile     = "Pieces published under this name are researched, verified and edited by the one person behind HastCode, who is accountable for them."
@@ -80,8 +81,8 @@ func sayWhoVerifies(s *site) error {
 		for _, w := range withReviewersWording[url] {
 			p.Body.ReplaceProse(w.today, w.withReviewers)
 		}
-		if d, ok := withReviewersDescription[url]; ok && p.Description == d.today {
-			p.Description = d.withReviewers
+		if url == aboutURL && p.Description == aboutDescription.today {
+			p.Description = aboutDescription.withReviewers
 		}
 	}
 	return nil

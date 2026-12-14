@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/PuerkitoBio/goquery"
+
 	"hastcode.com/site/builder"
 	"hastcode.com/site/internal/buildtest"
 )
@@ -120,6 +122,14 @@ func TestReviewersOnPages_WithReviewersNeitherPageSaysOnePersonVerifies(t *testi
 		if !strings.Contains(policy, want) {
 			t.Errorf("the Editorial Policy does not say %q:\n%s", want, policy)
 		}
+	}
+	// The Reviewers are named in About's owner section, where the Verified
+	// by line links too.
+	link := buildtest.Page(t, out, "/editorial-policy/").Find(`a[href="/about/` + ownerSection + `"]`).FilterFunction(func(_ int, a *goquery.Selection) bool {
+		return a.Text() == "About page"
+	})
+	if link.Length() != 1 {
+		t.Errorf("the Editorial Policy's \"About page\" links About's owner section %d times, want once", link.Length())
 	}
 	about := pageText(t, out, "/about/")
 	for _, want := range []string{
