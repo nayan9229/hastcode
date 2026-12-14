@@ -98,12 +98,40 @@ func TestBulletinByline_ABeatSiteYAMLLeavesWithoutABylineIsABuildError(t *testin
 	}
 }
 
-// A site that maps no beat at all credits its Bulletins to the Publisher
-// (ADR-0015), so an author on one fails, naming the fix.
-func TestBulletinByline_AnAuthorWhereSiteYAMLMapsNoBeatIsABuildError(t *testing.T) {
-	_, res := buildtest.Build(t, previewConfig(), beatBylinesTree(t, beatBulletin(beatBylines[0])))
+// A site that maps no beat at all has no byline for any Bulletin, and a
+// Bulletin is never credited to the Publisher (GLOSSARY): one fails the
+// build with or without an author, naming the fix.
+func TestBulletinByline_ABulletinWhereSiteYAMLMapsNoBeatIsABuildError(t *testing.T) {
+	cfg := previewConfig()
+	cfg.Bylines.Bulletins = nil
+	for name, author := range map[string]string{"no author": "", "an author": "nadia-okafor"} {
+		t.Run(name, func(t *testing.T) {
+			b := beatBulletin(beatBylines[0])
+			b.Author = author
+			out, res := buildtest.Build(t, cfg, beatBylinesTree(t, b))
 
-	buildtest.RequireErrorRule(t, res, bulletinFile, "byline-area", `remove author "nadia-okafor": site.yaml maps no Bulletin beat to a House Byline`)
+			buildtest.RequireErrorRule(t, res, bulletinFile, "byline-area", "site.yaml names none for the security beat: add security under bylines.bulletins in site.yaml")
+			if buildtest.Exists(out, bulletinURL) {
+				t.Errorf("page %s was written for a Bulletin with no byline", bulletinURL)
+			}
+		})
+	}
+}
+
+// A beat mapped to a slug with no Author file fails the site and the
+// Bulletin itself, so its page is never rendered without a byline.
+func TestBulletinByline_ABylineWithNoAuthorFileFailsTheBulletin(t *testing.T) {
+	cfg := previewConfig()
+	cfg.Bylines.Bulletins["security"] = "nobody"
+	b := buildtest.ValidBulletin()
+	b.Author = "nobody"
+	out, res := buildtest.Build(t, cfg, buildtest.NewTree().WithBulletin(b))
+
+	buildtest.RequireErrorRule(t, res, "", "byline-area", `site.yaml bylines names "nobody", which is not a House Byline`)
+	buildtest.RequireErrorRule(t, res, bulletinFile, "byline-area", `House Byline "nobody" is not an organization-kind Author file`)
+	if buildtest.Exists(out, bulletinURL) {
+		t.Errorf("page %s was written for a Bulletin whose byline has no Author file", bulletinURL)
+	}
 }
 
 func TestBulletinByline_EachBeatsBulletinShowsItsLinkedNameWithHouseByline(t *testing.T) {

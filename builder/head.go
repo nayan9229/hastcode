@@ -35,9 +35,8 @@ type articleHead struct {
 	// Published and Modified keep the frontmatter's offset; they are
 	// written as RFC 3339 so they match the visible <time> values.
 	Published, Modified time.Time
-	// Author is s.author(byline) for an Explainer, a Brief or a Bulletin
-	// with its beat's byline, and s.publisherCredit() for a Bulletin
-	// without one.
+	// Author is s.author(byline): the Piece's Author, or a Bulletin's
+	// beat's House Byline.
 	Author   schema.Author
 	Section  string   // articleSection: the Vertical name for Explainers
 	Keywords []string // tags
@@ -105,14 +104,6 @@ func (s *site) author(a *content.Author) schema.Author {
 		URL:    s.absURL(authorURL(a.Slug)),
 		SameAs: a.SameAs,
 	}
-}
-
-// publisherCredit is the Publisher, HastCode, as a Bulletin's author
-// (ADR-0015): the Organization, with the About page (which says who is
-// behind the site) as its url. The article's publisher stays
-// s.organization().
-func (s *site) publisherCredit() schema.Author {
-	return schema.Author{Type: "Organization", Name: views.PublicationName, URL: s.absURL(aboutURL)}
 }
 
 // organization is the publisher, HastCode. Set Context (and add

@@ -22,10 +22,9 @@ type Bulletin struct {
 	Slug        string
 	Title       string
 	Description string
-	// Author is the Author file slug of the beat's House Byline, or ""
-	// on a site whose bylines.bulletins maps no beat, which credits its
-	// Bulletins to the Publisher. The build checks it against that
-	// mapping (rule byline-area).
+	// Author is the Author file slug of the beat's House Byline. The
+	// build checks it against site.yaml's bylines.bulletins (rule
+	// byline-area).
 	Author string
 	// Tags are free-form labels; the first names the Bulletin's beat, one
 	// of BulletinBeats.

@@ -9,8 +9,7 @@ import (
 // Bylines is the area → House Byline mapping (ADR-0019), site.yaml
 // "bylines": the Author file slug a new Piece is credited to. `make lead`
 // writes it into a skeleton's author. A Bulletin takes its beat's byline
-// (ADR-0021); only a site that maps no beat credits its Bulletins to the
-// Publisher (ADR-0015).
+// (ADR-0021), never the Publisher.
 type Bylines struct {
 	// SwitchOverDay is the first Publication Day on which an Explainer or
 	// Brief must carry its area's byline (rule byline-area); Pieces

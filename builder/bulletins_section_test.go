@@ -41,6 +41,7 @@ func sectionBulletins() ([]buildtest.Bulletin, builder.Config) {
 	chrome.Title = "Chrome 143 fixes an exploited V8 type confusion"
 	chrome.Description = "Chrome 143.0.7499.61 fixes CVE-2026-13021, exploited in the wild. Update every desktop browser."
 	chrome.Tags = []string{"os-browsers-and-runtimes", "chrome"}
+	chrome.Author = "kenji-hallberg"
 	chrome.Published = "2026-11-23T10:00:00+05:30"
 	chrome.LeadPublished = "2026-11-22T21:00:00Z"
 	chrome.SourceURL = "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop.html"
@@ -51,6 +52,7 @@ func sectionBulletins() ([]buildtest.Bulletin, builder.Config) {
 	k8s.Title = "Kubernetes 1.31 reaches end of life"
 	k8s.Description = "Kubernetes 1.31 gets no more patches after 20 November 2026. Upgrade clusters to 1.32 or later."
 	k8s.Tags = []string{"cloud-and-developer-tools", "kubernetes"}
+	k8s.Author = "tomas-eklund"
 	k8s.Published = "2026-11-20T10:00:00+05:30"
 	k8s.LeadPublished = "2026-11-19T18:00:00Z"
 	k8s.SourceURL = "https://kubernetes.io/releases/"
@@ -220,8 +222,14 @@ func TestBulletinsFeed_CarriesEveryLiveBulletinInFullAndTheSiteFeedToo(t *testin
 		}
 	}
 	raw := readStatic(t, out, "/bulletins/feed.xml")
-	if !strings.Contains(raw, "<dc:creator>HastCode</dc:creator>") || !strings.Contains(raw, "<category>Bulletins</category>") {
-		t.Errorf("Bulletins feed items are not credited to HastCode in category Bulletins:\n%.1200s", raw)
+	// Each item is credited to its beat's House Byline, never the Publisher.
+	for _, byline := range []string{"Nadia Okafor", "Kenji Hallberg", "Tomas Eklund"} {
+		if !strings.Contains(raw, "<dc:creator>"+byline+"</dc:creator>") {
+			t.Errorf("Bulletins feed credits no item to %s:\n%.1200s", byline, raw)
+		}
+	}
+	if strings.Contains(raw, "<dc:creator>HastCode</dc:creator>") || !strings.Contains(raw, "<category>Bulletins</category>") {
+		t.Errorf("Bulletins feed items are credited to HastCode, or not in category Bulletins:\n%.1200s", raw)
 	}
 
 	site := itemLinks(readFeed(t, out, "/feed.xml"))
@@ -398,7 +406,8 @@ func TestBulletins_NoFeedOrAgentFileSaysNews(t *testing.T) {
 // With the switch off, or on with only drafts, the section does not exist
 // in either mode: a Preview still renders each draft at its own URL for
 // review, but no index, menu link, feed, sitemap, IndexNow or WebSub
-// entry, or search result leads to it, and the link gate passes.
+// entry, or search result leads to it (only its byline's page lists it,
+// in a Preview), and the link gate passes.
 func TestBulletinsSection_AbsentWhileTheSwitchIsOffOrOnlyDraftsExist(t *testing.T) {
 	bs, _ := sectionBulletins()
 	var drafts []buildtest.Bulletin
@@ -430,12 +439,19 @@ func TestBulletinsSection_AbsentWhileTheSwitchIsOffOrOnlyDraftsExist(t *testing.
 					t.Errorf("%s was written", u)
 				}
 			}
-			if hits := linksToBulletins(t, out); len(hits) > 0 {
+			hits := linksToBulletins(t, out)
+			if tc.mode == builder.Preview {
+				hits = exceptBylinePages(hits)
+			}
+			if len(hits) > 0 {
 				t.Errorf("pages link to Bulletins: %v", hits)
 			}
 			for _, u := range htmlPages(t, out) {
 				if strings.HasPrefix(u, "/bulletins/") {
 					continue // the draft itself, in a Preview
+				}
+				if tc.mode == builder.Preview && strings.HasPrefix(u, "/authors/") {
+					continue // a byline's page lists its drafts in a Preview
 				}
 				if strings.Contains(readStatic(t, out, u), "/bulletins") {
 					t.Errorf("%s mentions /bulletins", u)

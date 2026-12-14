@@ -1,8 +1,0 @@
-package views
-
-// PublisherCredit credits a Piece to the Publisher, HastCode, in place of
-// a byline (a Bulletin, ADR-0015). It links the About page, which says who
-// is behind the site. Tests select on .credit a.p-author.
-templ PublisherCredit(publisher Link) {
-	<p class="credit">By <a class="p-author h-card" href={ templ.SafeURL(publisher.URL) }>{ publisher.Name }</a></p>
-}

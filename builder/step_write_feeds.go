@@ -33,8 +33,8 @@ const feedLength = 50
 // writeFeeds writes the full-text RSS 2.0 feeds (spec "URLs"): /feed.xml
 // (every piece: Explainers, Briefs and live Bulletins), /{vertical}/feed.xml
 // (that Vertical's Explainers), /briefs/feed.xml and, while the Bulletins
-// section is live, /bulletins/feed.xml (a Bulletin is credited to
-// HastCode). Feeds run in the write phase, after the link gate, and list
+// section is live, /bulletins/feed.xml (a Bulletin is credited to its
+// beat's House Byline). Feeds run in the write phase, after the link gate, and list
 // only pieces whose page was written.
 func writeFeeds(s *site) error {
 	var all, briefs []feedItem
@@ -76,7 +76,7 @@ func writeFeeds(s *site) error {
 		}
 		it, err := s.withFullText(feedItem{
 			url: bulletinURL(b), title: b.Title, description: b.Description,
-			category: bulletinsLabel, author: views.PublicationName,
+			category: bulletinsLabel, author: s.bulletinByline(b).Name,
 			published: b.Published,
 		}, b.Body)
 		if err != nil {

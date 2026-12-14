@@ -429,9 +429,8 @@ optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`,
 and `author` (the beat's House Byline; rule `byline-area` in
 `step_validate_bulletin_byline.go`, validate 37, fails another author or
 none, a `bylines.bulletins` key that is not a beat and, once any beat is
-mapped, a beat with no entry; only a site that maps no beat, as
-`buildtest.Config()` does, credits its Bulletins to the Publisher with no
-`author`). `vertical` and `kind` parse
+mapped, a beat with no entry; a Bulletin on a beat with no byline fails
+in every config, as none is credited to the Publisher). `vertical` and `kind` parse
 (`ForeignKeys`) only to fail `bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
 with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
 36, errors in production and preview, every message ending "see

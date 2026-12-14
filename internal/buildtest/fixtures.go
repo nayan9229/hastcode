@@ -24,12 +24,16 @@ import (
 // Tree is a fixture content tree: content-relative path -> file bytes.
 type Tree map[string][]byte
 
-// NewTree returns a tree holding the default Author and the transparency
+// NewTree returns a tree holding the default Author, the Bulletin beats'
+// House Bylines (BulletinBylines, which Config maps) and the transparency
 // pages (TransparencyPages) every page's footer links, so the broken-link
 // gate passes. Add pieces with the With* methods; drop files with Without.
 func NewTree() Tree {
 	t := Tree{}
 	t.WithAuthor(DefaultAuthor())
+	for _, a := range BulletinBylines() {
+		t.WithAuthor(a)
+	}
 	for _, p := range TransparencyPages() {
 		t.WithPage(p)
 	}
@@ -283,6 +287,36 @@ func DefaultAuthor() Author {
 	}
 }
 
+// beatBylines are the Bulletin beats and their House Bylines' names, as
+// site.yaml maps them (ADR-0021).
+var beatBylines = []struct{ beat, slug, name string }{
+	{"security", "nadia-okafor", "Nadia Okafor"},
+	{"cloud-and-developer-tools", "tomas-eklund", "Tomas Eklund"},
+	{"os-browsers-and-runtimes", "kenji-hallberg", "Kenji Hallberg"},
+	{"ai-platforms", "anjali-subramanian", "Anjali Subramanian"},
+	{"standards-and-protocols", "devon-gallagher", "Devon Gallagher"},
+}
+
+// BulletinBylines are the five Bulletin beats' House Bylines, as
+// organization-kind Authors with no photo or links.
+func BulletinBylines() []Author {
+	authors := make([]Author, 0, len(beatBylines))
+	for _, bb := range beatBylines {
+		authors = append(authors, Author{Slug: bb.slug, Kind: "organization", Name: bb.name,
+			Body: bb.name + " is HastCode's house byline for " + bb.beat + " Bulletins, not a real individual.\n"})
+	}
+	return authors
+}
+
+// bulletinBylineSlugs is Config's bylines.bulletins: beat -> byline slug.
+func bulletinBylineSlugs() map[string]string {
+	m := make(map[string]string, len(beatBylines))
+	for _, bb := range beatBylines {
+		m[bb.beat] = bb.slug
+	}
+	return m
+}
+
 // Markdown renders the fixture as a content file.
 func (a Author) Markdown() string {
 	var b strings.Builder
@@ -364,8 +398,11 @@ func Config() builder.Config {
 		Mode:            builder.Production,
 		GAMeasurementID: GAMeasurementID,
 		OwnerName:       OwnerName,
-		ToolsDir:        RepoRoot(),
-		Images:          builder.ImageConfig{CacheDir: SharedImageCacheDir(), Fast: true},
+		// A Bulletin is never credited to the Publisher: each beat has its
+		// byline (ADR-0021), whose Author file NewTree holds.
+		Bylines:  builder.Bylines{Bulletins: bulletinBylineSlugs()},
+		ToolsDir: RepoRoot(),
+		Images:   builder.ImageConfig{CacheDir: SharedImageCacheDir(), Fast: true},
 		Verticals: []builder.Vertical{
 			{Slug: "distributed-systems", Name: "Distributed Systems", Description: "Consensus, replication and clocks.", Order: 1},
 			{Slug: "databases-storage", Name: "Databases & Storage", Description: "Storage engines, indexes and transactions.", Order: 2},

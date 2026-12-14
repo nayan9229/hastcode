@@ -12,8 +12,7 @@ type Bulletin struct {
 	Slug        string
 	Title       string
 	Description string
-	// Author is the beat's House Byline (ADR-0021); "" credits the
-	// Publisher on a site that maps no beat, as Config does (ADR-0015).
+	// Author is the beat's House Byline (ADR-0021), as Config maps it.
 	Author string
 	// Tags are the `tags`; one names the Bulletin's beat.
 	Tags      []string
@@ -36,15 +35,16 @@ type Bulletin struct {
 }
 
 // ValidBulletin returns a draft Bulletin, as every Bulletin is while
-// site.yaml's bulletins_enabled is off: the three sections, a beat tag,
-// one source_url, published in India time and no hero, so the build draws
-// its title card. Set Draft false, Verified and cfg.BulletinsEnabled to
+// site.yaml's bulletins_enabled is off: the three sections, the security
+// beat's tag and byline, one source_url, published in India time and no
+// hero, so the build draws its title card. Set Draft false, Verified and cfg.BulletinsEnabled to
 // test a live one.
 func ValidBulletin() Bulletin {
 	return Bulletin{
 		Slug:        "go-net-http-request-smuggling",
 		Title:       "Go 1.27.3 fixes request smuggling in net/http",
 		Description: "Go 1.27.3 and 1.26.9 fix a request smuggling flaw in net/http servers. Upgrade and rebuild every HTTP service.",
+		Author:      "nadia-okafor",
 		Tags:        []string{"security", "go"},
 		Published:   "2026-11-24T09:30:00+05:30",
 		// The release, 23 November in the US: 11 hours before Published.

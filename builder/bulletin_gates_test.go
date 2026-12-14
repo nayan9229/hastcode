@@ -185,6 +185,7 @@ func TestBulletinGate_EachOfTheFiveBeatsPasses(t *testing.T) {
 		t.Run(beat, func(t *testing.T) {
 			b := buildtest.ValidBulletin()
 			b.Tags = []string{beat, "go"}
+			b.Author = buildtest.Config().Bylines.Bulletins[beat]
 			requireBulletinPasses(t, b, "bulletin-beat")
 		})
 	}

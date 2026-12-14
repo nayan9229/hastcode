@@ -32,20 +32,12 @@ func renderBulletins(s *site) error {
 	return nil
 }
 
-// bulletinPage maps a Bulletin to its view model. With its beat's House
-// Byline, the NewsArticle's author is that byline as an Organization and
-// the page shows it, labelled (ADR-0021). Without one it is credited to
-// the Publisher: author and publisher are both HastCode, the author's url
-// the About page, and the page shows no byline. The publisher is HastCode
-// either way.
+// bulletinPage maps a Bulletin to its view model. The NewsArticle's author
+// is its beat's House Byline as an Organization, and the page shows it,
+// labelled (ADR-0021); the publisher is HastCode.
 func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.BulletinPage {
 	hero := s.heroView(b.File)
-	author := s.publisherCredit()
-	var byline *views.Link
-	if a := s.authors[b.Author]; a != nil {
-		author = s.author(a)
-		byline = &views.Link{Name: a.Name, URL: authorURL(a.Slug)}
-	}
+	byline := s.bulletinByline(b)
 	page := s.articlePage(articleHead{
 		Type:        schema.TypeNewsArticle,
 		URL:         bulletinURL(b),
@@ -54,7 +46,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Hero:        hero,
 		Published:   b.Published,
 		Modified:    b.Published, // a Bulletin is never revised in place
-		Author:      author,
+		Author:      s.author(byline),
 		Verified:    b.Verified,
 		Reviewer:    b.Reviewer,
 		Keywords:    b.Tags,
@@ -65,8 +57,7 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Page:        page,
 		Title:       b.Title,
 		Description: b.Description,
-		Byline:      byline,
-		Credit:      views.Link{Name: views.PublicationName, URL: aboutURL},
+		Byline:      views.Link{Name: byline.Name, URL: authorURL(byline.Slug)},
 		Published:   b.Published,
 		Verifier:    s.verifier(b.Verified, b.Reviewer),
 		Hero:        hero,
@@ -76,6 +67,12 @@ func bulletinPage(s *site, b *content.Bulletin, lead, body string) views.Bulleti
 		Newsletter:  views.Newsletter{Source: bulletinURL(b)},
 		Searchable:  s.isLive(b),
 	}
+}
+
+// bulletinByline is b's House Byline. Rule byline-area fails every
+// Bulletin without one, so a Bulletin that passed the gates has it.
+func (s *site) bulletinByline(b *content.Bulletin) *content.Author {
+	return s.authors[b.Author]
 }
 
 // bulletinTrail is a Bulletin's breadcrumb trail: Home, Bulletins, the

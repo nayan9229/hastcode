@@ -34,6 +34,7 @@ func TestBulletin_WithNothingForTheReaderToDoStillBuilds(t *testing.T) {
 	b.Title = "Cloudflare Workers raises the CPU limit to 5 minutes"
 	b.Description = "Cloudflare Workers paid plans now allow 5 minutes of CPU time per request, up from 30 seconds. Nothing needs to change."
 	b.Tags = []string{"cloud-and-developer-tools", "workers"}
+	b.Author = "tomas-eklund"
 	b.SourceURL = "https://developers.cloudflare.com/workers/platform/changelog/"
 	b.Body = noActionBulletinBody
 

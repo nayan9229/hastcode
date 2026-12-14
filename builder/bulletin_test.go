@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -16,8 +17,9 @@ import (
 
 // Bulletins (ADR-0015): a short, dated report of one first-party document,
 // built only as drafts until the Author turns site.yaml's bulletins_enabled
-// on. buildtest.Config maps no beat to a byline, so these Bulletins are
-// credited to the Publisher; bulletin_byline_test.go covers the bylines.
+// on. buildtest.Config maps each beat to its House Byline, and
+// ValidBulletin is a security Bulletin credited to Nadia Okafor;
+// bulletin_byline_test.go covers every beat.
 
 const (
 	bulletinURL  = "/bulletins/go-net-http-request-smuggling/"
@@ -84,6 +86,12 @@ func linksToBulletins(t *testing.T, out string) []string {
 	return hits
 }
 
+// exceptBylinePages drops the hits on Author pages: in a Preview a byline's
+// page lists its draft Bulletins, for the review (ticket 06).
+func exceptBylinePages(hits []string) []string {
+	return slices.DeleteFunc(hits, func(hit string) bool { return strings.HasPrefix(hit, "/authors/") })
+}
+
 // The switch parses from site.yaml and is off when absent. Its committed
 // value is the Author's to change (ADR-0015), so no test asserts it;
 // scripts/daily/docs_test.go checks site.yaml carries the key.
@@ -130,13 +138,15 @@ func TestBulletinsSwitchOff_ProductionPassesWithADraftAndNothingLinksToIt(t *tes
 	}
 }
 
+// Its byline's page lists the draft in a Preview, for the review (ticket
+// 06); no other page links it.
 func TestBulletinsSwitchOff_PreviewRendersTheDraftButNoPageLinksToIt(t *testing.T) {
 	out := buildtest.MustBuild(t, previewConfig(), buildtest.ValidTree().WithBulletin(buildtest.ValidBulletin()))
 
 	if !buildtest.Exists(out, bulletinURL) {
 		t.Fatalf("draft Bulletin %s was not written in a Preview", bulletinURL)
 	}
-	if hits := linksToBulletins(t, out); len(hits) > 0 {
+	if hits := exceptBylinePages(linksToBulletins(t, out)); len(hits) > 0 {
 		t.Errorf("pages link to Bulletins while bulletins_enabled is off: %v", hits)
 	}
 }
@@ -293,24 +303,26 @@ func TestBulletin_ShowsItsDateAndTimeInIndiaTime(t *testing.T) {
 	}
 }
 
-func TestBulletin_IsCreditedToHastCodeWithNoByline(t *testing.T) {
+// A Bulletin is never credited to the Publisher (GLOSSARY): its page shows
+// its beat's House Byline and no Publisher credit.
+func TestBulletin_IsCreditedToItsBeatsBylineNeverThePublisher(t *testing.T) {
 	out := buildtest.MustBuild(t, previewConfig(), bulletinTree())
 	doc := buildtest.Page(t, out, bulletinURL)
 
-	credit := doc.Find("article.h-entry .credit a.p-author")
-	if credit.Length() != 1 || credit.Text() != "HastCode" || credit.AttrOr("href", "") != "/about/" {
-		t.Errorf("credit = %d links, text %q, href %q; want one link to /about/ named HastCode",
-			credit.Length(), credit.Text(), credit.AttrOr("href", ""))
+	byline := doc.Find("article.h-entry .byline a.p-author")
+	if byline.Length() != 1 || byline.Text() != "Nadia Okafor" || byline.AttrOr("href", "") != "/authors/nadia-okafor/" {
+		t.Errorf("byline = %d links, text %q, href %q; want one link to /authors/nadia-okafor/ named Nadia Okafor",
+			byline.Length(), byline.Text(), byline.AttrOr("href", ""))
 	}
-	if n := doc.Find("article.h-entry .byline").Length(); n != 0 {
-		t.Errorf("found %d bylines; a Bulletin is credited to the Publisher, not a byline", n)
+	if n := doc.Find("article.h-entry .credit").Length(); n != 0 {
+		t.Errorf("found %d Publisher credits; a Bulletin is credited to its beat's byline", n)
 	}
-	if n := doc.Find(`a[href^="/authors/"]`).Length(); n != 0 {
-		t.Errorf("the Bulletin links %d Author pages, want none", n)
+	if n := doc.Find(`article.h-entry header a[href="/about/"]`).Length(); n != 0 {
+		t.Errorf("the Bulletin's header links the About page %d times as its credit, want none", n)
 	}
 }
 
-func TestBulletinJSONLD_NewsArticleByTheHastCodeOrganization(t *testing.T) {
+func TestBulletinJSONLD_NewsArticleByTheBylineOrganizationPublishedByHastCode(t *testing.T) {
 	out := buildtest.MustBuild(t, previewConfig(), bulletinTree())
 	doc := buildtest.Page(t, out, bulletinURL)
 	news := buildtest.JSONLDOfType(t, doc, "NewsArticle")
@@ -328,8 +340,8 @@ func TestBulletinJSONLD_NewsArticleByTheHastCodeOrganization(t *testing.T) {
 		}
 	}
 	author, _ := news["author"].(map[string]any)
-	if author["@type"] != "Organization" || author["name"] != "HastCode" || author["url"] != "https://hastcode.test/about/" {
-		t.Errorf("author = %#v, want Organization HastCode with url https://hastcode.test/about/", author)
+	if author["@type"] != "Organization" || author["name"] != "Nadia Okafor" || author["url"] != "https://hastcode.test/authors/nadia-okafor/" {
+		t.Errorf("author = %#v, want Organization Nadia Okafor with url https://hastcode.test/authors/nadia-okafor/", author)
 	}
 	publisher, _ := news["publisher"].(map[string]any)
 	if publisher["@type"] != "Organization" || publisher["name"] != "HastCode" {
@@ -342,7 +354,7 @@ func TestBulletinJSONLD_NewsArticleByTheHastCodeOrganization(t *testing.T) {
 		t.Error("a Bulletin carries an Article block; it must be a NewsArticle only")
 	}
 	if buildtest.JSONLDOfType(t, doc, "Person") != nil || strings.Contains(doc.Find(`script[type="application/ld+json"]`).Text(), `"Person"`) {
-		t.Error("a Bulletin's structured data names a Person; it is credited to the Publisher")
+		t.Error("a Bulletin's structured data names a Person; its House Byline is an Organization")
 	}
 }
 
@@ -399,7 +411,7 @@ func TestBulletin_HasAMarkdownTwin(t *testing.T) {
 		"Canonical: https://hastcode.test" + bulletinURL + "\n",
 		"Kind: Bulletin\n",
 		"Published: 2026-11-24\n",
-		"Author: HastCode\n",
+		"Author: Nadia Okafor (house byline)\n",
 		"Source: https://go.dev/doc/devel/release#go1.27.3\n",
 		"## Who is affected and what to do\n",
 	} {
