@@ -18,7 +18,7 @@
 
 ## Comments
 
-**2026-12-14, all criteria met (implementer).** Branch `feat/news-desk-02-technical-changes`, commits `2dfb570` (build-seam tests), `8f5ef98` (daily prompts), `f7557be` (glossary, guide, template, runbook, README, site.yaml, editorial skill, code comments), `19f0723` (the Bulletins feature's ticket 13 note), then merge `5b7eabc` with `feat/news-desk` (tickets 03 and 04; one conflict in `scripts/daily/select.md`, resolved by keeping ticket 04's `aim` and this ticket's Bulletin angle).
+**2026-12-14, all criteria met (implementer).** Branch `feat/news-desk-02-technical-changes`, commits `2dfb570` (build-seam tests), `8f5ef98` (daily prompts), `f7557be` (glossary, guide, template, runbook, README, site.yaml, editorial skill, code comments), `19f0723` (the Bulletins feature's ticket 13 note), then merge `5b7eabc` with `feat/news-desk` (tickets 03 and 04; one conflict in `scripts/daily/select.md`, resolved by keeping ticket 04's `aim` and this ticket's Bulletin angle). Two more merges followed as the branch moved: `8539025` (ticket 06: the glossary, guide, template, editorial skill and `internal/content/bulletin.go` keep ticket 06's byline crediting with this ticket's scope) and `b6ddd44` (ticket 09: the runbook keeps its Reviewer entry, the template its `reviewer:` note, beside this ticket's wording).
 
 Tests that prove each criterion:
 
@@ -30,7 +30,7 @@ Tests that prove each criterion:
 - Runbook: `TestRunbook_TurningBulletinsOnHasNoGateAndKeepsTheLawyerQuestion`, with `TestRunbook_EveryCommandItNamesExists` and `TestRunbook_BulletinsSectionGivesItsCommands`. The two "Gate" sections became "Advice: ask a lawyer about India's IT Rules" (question wording unchanged) and "Advice: look at your checking time" (`make minutes`, no longer a condition).
 - site.yaml: `TestSiteYAML_TheBulletinsSwitchCommentNamesNoGate`.
 - Ticket 13 of the Bulletins feature: comment added, pointing at ADR-0020 and news-desk ticket 13. Its checklist is untouched.
-- `make test`: passed in full on 2026-12-14 after the merge (exit 0; every package ok, builder 165 s).
+- `make test`: passed in full on 2026-12-14 after the last merge, `b6ddd44` (exit 0; every package ok).
 
 Also changed, to keep one rule everywhere: README (the switch paragraph and the daily section), the runbook's section 4 and glossary lines on Phase 0, the editorial skill's Bulletin line, the daily script's header comment, and comments in `internal/content/bulletin.go`, `builder/builder.go`, `builder/step_validate_bulletins_switch.go` and `scripts/daily/docs_test.go`. The document examples dropped "filing or regulator's decision" (government policy is now excluded) for "deprecation notice, root-cause report or specification".
 
