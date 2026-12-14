@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -157,6 +158,60 @@ func TestPiece_TheDrafterCompilesIntoTheAimAndTheFactCheckerChecksAsBefore(t *te
 				t.Errorf("the per-Piece step wrote into the Piece itself:\n%s", got)
 			}
 		})
+	}
+}
+
+// googleOnFanOut is Google's warning, word for word from its AI
+// optimization guide (docs/research/query-first-news-desk-seo-aeo-gaps.md,
+// Part B §2).
+const googleOnFanOut = "While it might be tempting to create separate content for every possible variation of how " +
+	"people might search (for example, by focusing on other queries that people have asked, or fan-out queries), " +
+	"doing so primarily to manipulate rankings or generative AI responses in Google Search violates Google's " +
+	"scaled content abuse spam policy."
+
+// The method is written once (spec "Query-first lives in one guide"): the
+// guide states it, and the chooser, the drafter and the editorial skill
+// point at it.
+func TestTheQueryFirstGuideStatesTheMethodOnceAndEveryDraftingRunPointsAtIt(t *testing.T) {
+	guide := readRepo(t, queryFirstGuide)
+	// The seven steps, in the spec's order, as a numbered list.
+	at := 0
+	for i, step := range []string{"Source", "Primary query", "Follow-up queries", "Gap", "Artifact", "Overlap", "Skeleton"} {
+		heading := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(strconv.Itoa(i+1)+". **"+step+".**"))
+		loc := heading.FindStringIndex(guide)
+		if loc == nil || loc[0] < at {
+			t.Errorf("%s does not state step %d, %q, in order", queryFirstGuide, i+1, step)
+			continue
+		}
+		at = loc[0]
+	}
+	flat := strings.Join(strings.Fields(guide), " ")
+	for _, want := range []string{
+		googleOnFanOut,
+		"One event becomes one Piece",
+		"the Source's own fields",
+		"checked by web search",
+		"never fetch a search results page by program",
+		"four to six",
+		"60 to 80 words",
+		"every kind",
+		"new drafts only",
+	} {
+		if !strings.Contains(strings.ToLower(flat), strings.ToLower(want)) {
+			t.Errorf("%s does not say %q", queryFirstGuide, want)
+		}
+	}
+	for _, doc := range []string{"scripts/daily/select.md", "scripts/daily/draft.md", ".claude/skills/hastcode-editorial/SKILL.md"} {
+		if !strings.Contains(readRepo(t, doc), queryFirstGuide) {
+			t.Errorf("%s does not point at %s", doc, queryFirstGuide)
+		}
+	}
+	// The skill points at the guide instead of repeating the method.
+	skill := readRepo(t, ".claude/skills/hastcode-editorial/SKILL.md")
+	_, step3, _ := strings.Cut(skill, "\n## 3. ")
+	step3, _, _ = strings.Cut(step3, "\n## ")
+	if regexp.MustCompile(`(?m)^\d\. `).MatchString(step3) {
+		t.Errorf("the editorial skill's step 3 still lists the method's steps; point at %s instead:\n%s", queryFirstGuide, step3)
 	}
 }
 

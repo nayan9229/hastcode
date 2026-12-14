@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 The URL in the arguments is the Lead's **Source**. The result is one Piece on a branch with `draft: true`, built and checked, plus a **review packet** for the Author. Everything after that (verifying claims, `verified:`, removing `draft: true`, `make release`, merging, pushing, publishing) is the Author's (CLAUDE.md "Releasing", ADR-0007, ADR-0012); the hooks refuse it anyway.
 
-**Research first, then compile.** The queries, the gaps and the skeleton are settled before any prose (steps 1–4); the draft is compiled into that skeleton (step 5).
+**Research first, then compile.** The queries, the gaps and the skeleton are settled before any prose (steps 1–4); the draft is compiled into that skeleton (step 5). The method is `docs/editorial/query-first-guide.md`; this skill does not repeat it.
 
 The repo owns the rules. Each step names the file that owns them; read it at that step. Where this skill and a guide disagree, the guide wins, and the build enforces it.
 
@@ -32,29 +32,11 @@ The byline comes from `site.yaml` `bylines:` (the build's `byline-area` rule fai
 
 Done when you can name the kind, the Vertical, the byline slug, and (for a Brief) the Explainer it links.
 
-## 3. Reverse-engineer the queries
+## 3. Aim the Piece
 
-Write a short research note; it goes into the review packet.
+Read `docs/editorial/query-first-guide.md` and settle its steps 2 to 6 for this Source: the primary query, the follow-up queries (from the byline's templates and the Source's own fields, checked with WebSearch, never by fetching a results page), the gap, the artifact (the guide's tables by beat and by area) and the overlap check. One event is one Piece. Write the aim as a short research note; it goes into the review packet, never into the Piece.
 
-1. **Primary query**: the exact phrase an engineer searches (entity + mechanism, e.g. "kafka consumer rebalance storm").
-2. **Fan-out queries**: four to six follow-ups that answer engines and People Also Ask expand into: the mechanism, the numbers or cost, a comparison, the failure or edge case, the action to take. Use WebSearch to see what is actually asked and ranked.
-3. **Citation gap**: read the top three to five results. List what they miss that we can add with sourced facts: exact units, the diagram, the failure mechanism, a comparison table, a when-to-adopt rule.
-4. **Information gain**: the one artifact this Piece adds, by area, in the byline's own style:
-
-   | Area (byline) | Artifact |
-   | --- | --- |
-   | AI/ML Systems (Priya Castellan) | Latency and memory budget table, plus a request-routing diagram |
-   | Distributed Systems (Idris Calloway) | Failure-chain timeline (sequence diagram) and what each guarantee did |
-   | Databases & Storage (Noor Halvorsen) | Read or write path down to disk, plus a workload trade-off table |
-   | Infrastructure & Cloud (Kofi Lindqvist) | Control plane vs data plane map with unit costs and blast radius |
-   | Languages & Runtimes (Lennart Ise) | Before/after trace of what the runtime does with a few lines of code |
-   | APIs & Networking (Callum Rook) | One request hop by hop, what crosses the wire at each |
-   | Comparisons (Mira Vance) | One diagram sending the same request through every option, plus a trade-off table |
-   | Briefs (Selin Ardent) | The architectural cause, named in one sentence, linked to the Explainer that teaches it |
-
-5. **Overlap check**: `grep -ril "<entity or mechanism>" content/`. When a live Piece already explains the mechanism, don't write a second one: write a Brief that links it, or link it as the first internal link and in `related`.
-
-Done when the note has the primary query, the fan-out queries, the gap, the artifact and the internal link(s).
+Done when the note has the primary query, the follow-up queries, the gap, the artifact and the internal link(s).
 
 ## 4. Lock the skeleton
 
@@ -62,16 +44,13 @@ Branch first, as its own command: `git switch -c content/<byline-slug>/<piece-sl
 
 When the Lead is in the Intake queue (`.intake/queue.md`), run `make lead ID=<id> KIND=<kind> VERTICAL=<vertical>` (a Brief adds `EXPLAINER=<slug>`): it writes the template, the byline and the dates. Otherwise copy `docs/editorial/<kind>-template.md` to the kind's content path, set `author:` to the byline, and keep `draft: true`.
 
-Map each fan-out query to one H2 in the template's order. A Brief has exactly two sections (`## What happened`, `## Why it matters`): put the queries' answers inside them instead.
+Lay the skeleton out as the query-first guide's step 7 says: the title and opening on the primary query, one section per follow-up query (a Brief's or a Bulletin's fixed sections take one sentence each instead).
 
 ## 5. Compile the draft
 
-Write in the byline's style, inside the kind's template and guide:
+Write in the byline's style, inside the kind's template and guide, and as the query-first guide's "Compiling the skeleton" says (answer first, each section opens with its answer, the artifact fills the gap). Also:
 
-- **Answer first.** The opening (an Explainer's hook and TL;DR, a Brief's "What happened") states what happened, how it works and what it costs, with numbers and units, in about 60–80 words.
 - **Link early.** The internal link from step 3 sits in the first or second paragraph.
-- **Each H2 answers its query.** The heading is a plain statement (`question-heading` warns on "?"); its first 40–60 words answer the query on their own, then the evidence follows.
-- **The information gain artifact**: the diagram in Mermaid and the table in Markdown, every number with its unit and a Source link.
 - **Limits**: state what the Source leaves out or never measured, and mark reconstructions "we infer".
 - **Close on the Reader's system**: when to adopt the idea, when to ignore it, what to watch.
 - **Short paragraphs**: two or three sentences each.
@@ -93,7 +72,7 @@ Done when the build passes with no error and no warning in the new Piece.
 Reply with:
 
 - Kind, byline, branch, file path.
-- Primary query, fan-out queries, the citation gap and the information gain artifact.
+- The aim: the primary query, the follow-up queries, the gap and the artifact.
 - Title and description, with their character counts.
 - Source URL and its first-post date (UTC); for a Brief, whether it is still inside 3 days.
 - Every claim for the Author to check, each with its Source link, and everything marked "we infer".
