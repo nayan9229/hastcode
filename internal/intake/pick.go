@@ -54,7 +54,8 @@ type PickOptions struct {
 // The skeleton is the kind's template (Templates/<kind>-template.md) with
 // the Lead filled in and nothing written for the Author: the title from
 // the Lead, the kind, the Vertical, the area's House Byline in `author`
-// (Bylines; a Bulletin has none), a provisional `published` (and, for an
+// (Bylines; a Bulletin's is its beat's, and on a beat mapped to none it
+// has no author line), a provisional `published` (and, for an
 // Explainer, `reviewed`) at the pick time in India time (content.India,
 // +05:30, so a pick just after midnight in India carries the India day),
 // the Lead's link in Sources (a
@@ -131,24 +132,29 @@ type pick struct {
 	slug       string
 	path       string // content-relative, slash-separated
 	explainers []string
-	byline     string // the area's House Byline; empty for a Bulletin
+	byline     string // the area's House Byline; empty for a Bulletin on an unmapped beat
 	now        time.Time
 }
 
 // byline is the House Byline p's skeleton is credited to (site.yaml
-// bylines, ADR-0019), the same answer rule byline-area checks: none for a
-// Bulletin, credited to the Publisher (ADR-0015). It refuses an area
-// site.yaml maps to no byline.
+// bylines, ADR-0019, ADR-0021), the same answer rule byline-area checks:
+// a Bulletin's beat's, or none for a beat mapped to none, which leaves the
+// Bulletin credited to the Publisher (ADR-0015). It refuses any other
+// area site.yaml maps to no byline.
 func (in *Intake) byline(p pick) (string, error) {
-	byline := in.Bylines.For(p.kind, p.vertical)
+	area := p.vertical
+	if p.isBulletin() {
+		area = p.beat
+	}
+	byline := in.Bylines.For(p.kind, area)
 	if byline != "" || p.isBulletin() {
 		return byline, nil
 	}
-	area := "Vertical " + p.vertical
+	missing := "Vertical " + p.vertical
 	if p.isBrief() {
-		area = "Briefs"
+		missing = "Briefs"
 	}
-	return "", fmt.Errorf("intake: site.yaml bylines names no House Byline for %s; add it (ADR-0019)", area)
+	return "", fmt.Errorf("intake: site.yaml bylines names no House Byline for %s; add it (ADR-0019)", missing)
 }
 
 // isBrief and isBulletin report whether p makes a Brief or a Bulletin

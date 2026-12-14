@@ -2,6 +2,7 @@ package intake_test
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"hastcode.com/site/internal/intake"
@@ -77,5 +78,29 @@ func TestPick_ABriefSkeletonCarriesTheBriefsByline(t *testing.T) {
 
 	if got := s.Frontmatter["author"]; got != "selin-ardent" {
 		t.Errorf("a Brief has author %#v, want the Briefs byline selin-ardent", got)
+	}
+}
+
+// A security Bulletin skeleton carries the security beat's House Byline
+// (ADR-0021), from the repository's own site.yaml.
+func TestPick_ASecurityBulletinSkeletonCarriesItsBeatsByline(t *testing.T) {
+	in := newPickIntake(t)
+
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{}))
+
+	if got := s.Frontmatter["author"]; got != "nadia-okafor" {
+		t.Errorf("a security Bulletin has author %#v, want the security byline nadia-okafor", got)
+	}
+}
+
+// A Bulletin on a beat site.yaml maps to no byline is credited to the
+// Publisher (ADR-0015): its skeleton has no author line at all.
+func TestPick_ABulletinSkeletonOnABeatWithNoBylineCarriesNone(t *testing.T) {
+	in := newPickIntake(t)
+
+	s := readSkeleton(t, in, mustPick(t, in, advisoryLead, intake.PickOptions{Beat: "ai-platforms"}))
+
+	if slices.Contains(s.Keys, "author") {
+		t.Errorf("a Bulletin on an unmapped beat has author %#v, want no author key", s.Frontmatter["author"])
 	}
 }
