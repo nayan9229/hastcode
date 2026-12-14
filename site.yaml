@@ -53,6 +53,24 @@ owner_name: ""
 # search engines use them to tell who the person is. Any other form fails
 # the build (owner-links). Only the Author fills them in; empty is fine.
 owner_same_as: []
+# Reviewers (ADR-0021): the real people who verify drafts, claim by claim,
+# before the Author releases them. Each has a short id (what make release
+# REVIEWER=<id> writes on a Piece as reviewer:), their name as Readers should
+# see it, and their public profile pages, one full https:// address per
+# line (any other form fails the build, reviewer-links), e.g.
+#   reviewers:
+#     - id: first-last
+#       name: First Last
+#       same_as:
+#         - https://github.com/first-last
+# A Piece released with a Reviewer shows "Verified by <name>", linking their
+# first profile, and names them as reviewedBy; Pieces verified before keep
+# the owner. A Piece naming an id not listed here fails the build
+# (reviewer-unknown); a Reviewer is never a House Byline
+# (reviewer-not-byline). Only the Author lists them, each with that
+# person's agreement to be named; once one is listed, every release must
+# name one.
+reviewers: []
 # House Bylines (ADR-0019): the Author file (content/authors/<slug>.md) a
 # new Piece is credited to, by area. make lead writes it into a skeleton's
 # author. Each Vertical's Explainers take its byline; every Brief takes

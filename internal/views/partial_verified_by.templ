@@ -2,8 +2,9 @@ package views
 
 import "time"
 
-// Verifier is who checked a Piece and when (ADR-0019): the Author's name,
-// the About section that says who they are, and the `verified` day.
+// Verifier is who checked a Piece and when (ADR-0019, ADR-0021): the
+// Reviewer the Release recorded, linking their profile, or else the owner,
+// linking the About section that says who they are; and the `verified` day.
 type Verifier struct {
 	Name string
 	URL  string
@@ -15,8 +16,8 @@ type Verifier struct {
 func (v Verifier) Line() string { return "Verified by " + v.Name + " on " + humanDate(v.On) }
 
 // VerifiedBy shows "Verified by <name> on <day>" in a Piece's header; nil
-// (no owner_name, or no `verified` date) shows nothing, so the site never
-// names a check that did not happen.
+// (no Reviewer and no owner_name, or no `verified` date) shows nothing, so
+// the site never names a check that did not happen.
 templ VerifiedBy(v *Verifier) {
 	if v != nil {
 		<p class="verified-by">Verified by <a href={ templ.SafeURL(v.URL) }>{ v.Name }</a> on <time datetime={ v.On.Format(time.DateOnly) }>{ humanDate(v.On) }</time></p>

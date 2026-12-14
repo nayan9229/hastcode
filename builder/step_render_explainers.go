@@ -58,6 +58,7 @@ func explainerPage(s *site, e *content.Explainer, lead, body string) views.Expla
 		Modified:    e.Reviewed, // dateModified is the last Review, never the build time
 		Author:      s.author(author),
 		Verified:    e.Verified,
+		Reviewer:    e.Reviewer,
 		Section:     vertical.Name,
 		Keywords:    e.Tags,
 		Breadcrumbs: []views.Link{
@@ -75,7 +76,7 @@ func explainerPage(s *site, e *content.Explainer, lead, body string) views.Expla
 		Author:       views.Link{Name: author.Name, URL: authorURL(author.Slug)},
 		Published:    e.Published,
 		Reviewed:     e.Reviewed,
-		Verifier:     s.verifier(e.Verified),
+		Verifier:     s.verifier(e.Verified, e.Reviewer),
 		Hero:         hero,
 		LeadHTML:     lead,
 		BodyHTML:     body,

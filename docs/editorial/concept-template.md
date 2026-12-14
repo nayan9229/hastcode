@@ -3,8 +3,9 @@
 # as a skeleton at content/explainers/<vertical>/<slug>.md; to start by
 # hand, copy it there. Follow docs/editorial/concept-writing-guide.md.
 # Replace every TODO(author) line: a production build fails while one is
-# left. `verified:` is added by the Author alone, after checking every
-# claim against its Source (ADR-0007); an agent never writes it.
+# left. `verified:` and `reviewer:` are written by the Author's Release
+# alone, once a Reviewer has checked every claim against its Source
+# (ADR-0007, ADR-0021); an agent never writes them.
 title: "TODO(author): {concept}: the one-line answer, in the words a Reader searches"
 description: "TODO(author): one sentence, 150 characters at most: what {concept} is and why it matters."
 kind: concept

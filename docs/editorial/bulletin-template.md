@@ -8,9 +8,10 @@
 # on any Bulletin that is not a draft (bulletins-off). A Bulletin takes its
 # beat's House Byline from site.yaml bylines.bulletins (ADR-0021); on a
 # beat mapped to none it is credited to HastCode, the Publisher, and has no
-# author line. It has no kind, vertical or reviewed. `verified:` is added by the Author alone,
-# after checking every claim against its Source (ADR-0007); an agent
-# never writes it.
+# author line. It has no kind, vertical or reviewed. `verified:` and
+# `reviewer:` are written by the Author's Release alone, once a Reviewer
+# has checked every claim against its Source (ADR-0007, ADR-0021); an
+# agent never writes them.
 # Scope (ADR-0020): what changed in a product, platform or specification,
 # whether or not the Reader has anything to do. Never funding, layoffs,
 # earnings, acquisitions, court rulings, government policy, people stories,

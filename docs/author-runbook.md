@@ -54,11 +54,13 @@ section lists the bylines but names nobody; nothing is blocked. Before you
 turn Bulletins on it must be filled in: with Bulletins on, `make build`
 stops on a blank name.
 
-The same name also signs every Piece you verified. With `owner_name`
-filled in, each Piece that has a `verified:` date shows "Verified by
-First Last on <that date>" under its dates, linking the About section,
-and tells search engines you are the person who checked it. Pieces with
-no `verified:` date show no such line. To let search engines match that
+The same name also signs every Piece you verified before Reviewers
+(section 4, "Releasing with a Reviewer"). With `owner_name` filled in,
+each Piece that has a `verified:` date and no `reviewer:` shows
+"Verified by First Last on <that date>" under its dates, linking the
+About section, and tells search engines you are the person who checked
+it. A Piece released with a Reviewer names that Reviewer instead. Pieces
+with no `verified:` date show no such line. To let search engines match that
 name to you, list your public profile pages under it in `site.yaml`,
 one full `https://` address per line, replacing `owner_same_as: []`:
 
@@ -307,6 +309,47 @@ draft's own time: India time for a draft ending in `+05:30`, so
 releasing at 00:30 in India gives `verified:` the new India day. Only
 you run it; an agent never does.
 `make release DRY=1` shows what it would do.
+
+#### Releasing with a Reviewer
+
+A Reviewer is a real person who verifies drafts, claim by claim, before
+you release them (ADR-0021); you are one too, for a draft you verify
+yourself. List each one in `site.yaml` under `reviewers:`, with their
+agreement to be named: a short id, their name as Readers should see it,
+and their public profile pages, one full `https://` address per line:
+
+```yaml
+reviewers:
+  - id: first-last
+    name: First Last
+    same_as:
+      - https://github.com/first-last
+```
+
+While the list is empty, releasing works exactly as above. Once anyone is
+on it, every release names the Reviewer who verified the drafts it
+releases, by id:
+
+```sh
+make release REVIEWER=first-last DRY=1   # the plan, with the Reviewer's name on every line
+make release REVIEWER=first-last
+```
+
+It writes `reviewer: first-last` under `verified:` on each Piece, and the
+commit reads "Release <day>: <titles>, verified by First Last". The Piece
+then shows "Verified by First Last on <day>", linking their first
+profile, and tells search engines that person checked it. Pieces released
+before keep showing the owner. Without `REVIEWER=`, or with an id not in
+the list, it stops before changing anything and lists the ids. Never
+type `reviewer:` by hand: the build fails a Piece whose Reviewer is not
+in `site.yaml` (`reviewer-unknown`).
+
+Two Reviewers on one day: one release each, naming its own files.
+
+```sh
+make release REVIEWER=first-last FILES="content/briefs/a.md"
+make release REVIEWER=other-person FILES="content/explainers/v/b.md"
+```
 
 A day holds two Explainers and Briefs: one Brief and one Explainer, or
 two of one kind when the other has none. Plus one Bulletin, which never
@@ -742,6 +785,9 @@ well (research §3.8).
   in India time.
 - `verified` is yours alone (`make release` writes it when you run it).
   Same day as `published` or later, never before, never in the future.
+- `reviewer` is your Release's too (`REVIEWER=`, section 4): it names the
+  real person who verified the piece, and only someone in `site.yaml`'s
+  `reviewers:`. Never a house byline.
 - A Brief must be published within 72 hours of its Lead's date. A Brief
   draft older than that cannot be published; delete it or turn the topic
   into an Explainer later.
@@ -775,6 +821,7 @@ well (research §3.8).
 - **Source**: the first-party page a claim comes from.
 - **Fact Pack**: the fetched JSON beside a Repo Profile.
 - **Draft**: `draft: true` in the file; shows locally and in previews, never in production.
-- **Verified**: `verified: YYYY-MM-DD`; your record that you checked every claim.
+- **Verified**: `verified: YYYY-MM-DD`; your record that every claim was checked.
+- **Reviewer**: a real, named person who verified a draft; `reviewer:` records who, beside `verified:`.
 - **Phase 0**: the first 14 days you log your checking minutes (`make minutes`); a record, no longer a condition for Bulletins (ADR-0020).
 - **Publish**: a git tag made by `scripts/publish.sh`; `cf` is production, `vl` is QA.

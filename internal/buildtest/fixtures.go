@@ -104,7 +104,10 @@ type Explainer struct {
 	Reviewed    string
 	// Verified is the `verified` date (YYYY-MM-DD) only the Author sets on
 	// real content; fixtures set it to test the gate.
-	Verified  string
+	Verified string
+	// Reviewer is the `reviewer` id (site.yaml reviewers) a Release writes
+	// beside verified; fixtures set it to test the Reviewer record.
+	Reviewer  string
 	Author    string
 	Hero      string
 	HeroAlt   string
@@ -239,6 +242,7 @@ func (e Explainer) Markdown() string {
 	field(&b, "published", e.Published)
 	field(&b, "reviewed", e.Reviewed)
 	field(&b, "verified", e.Verified)
+	field(&b, "reviewer", e.Reviewer)
 	field(&b, "author", e.Author)
 	field(&b, "hero", e.Hero)
 	field(&b, "hero_alt", e.HeroAlt)
