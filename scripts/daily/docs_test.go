@@ -129,6 +129,16 @@ var bulletinBylineGuides = []bulletinBylineGuide{
 		neighbour: "Priya Castellan",
 		avoids:    []string{"Launch-day pieces", "Pricing", "Model-against-model pieces"},
 	},
+	{
+		slug: "devon-gallagher",
+		lens: "What does the specification change, and who must implement it?",
+		says: []string{
+			"`RFC <n> explained`", "`<RFC> vs <RFC it updates>`", "`<spec> <version> what changed`",
+			"| Section | Old rule | New rule |", "who must implement by when",
+		},
+		neighbour: "Callum Rook",
+		avoids:    []string{"Court rulings", "government policy"},
+	},
 }
 
 // bylineGuideSections are the sections every byline guide has, plus the
