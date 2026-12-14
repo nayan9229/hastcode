@@ -111,6 +111,30 @@ func TestWrite_RefusesALinkThatIsNotAnHTTPAddressBeforeAnySession(t *testing.T) 
 	}
 }
 
+// Spec story 31: a link that is already an open or picked Lead is refused
+// before the paid resolving session, not after it.
+func TestWrite_RefusesALinkThatIsAlreadyALeadBeforeAnySession(t *testing.T) {
+	for _, decision := range []string{"open", "picked"} {
+		t.Run(decision, func(t *testing.T) {
+			root := writeRoot(t, nil)
+			writeFile(t, filepath.Join(root, ".intake", "state.json"), `{"version": 1, "leads": {"abc123": {
+  "id": "abc123", "source": "Go blog", "title": "Go 1.27.3 is released",
+  "link": "https://go.dev/doc/devel/release#go1.27.3", "kind": "bulletin", "vertical": "",
+  "first_seen": "2026-12-14T09:00:00Z", "decision": "`+decision+`"}}, "sources": {}}`, 0o644)
+			// The same document, as the Author might paste it.
+			out, code, log := runWrite(t, root, []string{resolved(t, goAdvisory())},
+				"LINK=https://www.go.dev/doc/devel/release/?utm_source=x#go1.27.3", "DRY=1",
+				"RELEASE="+releaseCommand(t), "INTAKE="+intakeCommand(t))
+			if code == 0 || !strings.Contains(out, "is already Lead abc123") || !strings.Contains(out, decision) {
+				t.Errorf("want a refusal naming Lead abc123, %s, got %d:\n%s", decision, code, out)
+			}
+			if n := sessions(log); n != 0 {
+				t.Errorf("a link already a Lead started %d Claude sessions", n)
+			}
+		})
+	}
+}
+
 // writeRoot is a scratch repo root for make write: the scripts, the repo's
 // site.yaml and a content tree holding the live Concept metastable-failures
 // plus pieces (path -> frontmatter lines).
@@ -181,7 +205,7 @@ func TestWriteDryRun_ALinkAKeywordAndATopicEachProduceAPlan(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			root := writeRoot(t, nil)
-			out, code, log := runWrite(t, root, []string{resolved(t, c.pick)}, c.input, "DRY=1", "RELEASE="+release)
+			out, code, log := runWrite(t, root, []string{resolved(t, c.pick)}, c.input, "DRY=1", "RELEASE="+release, "INTAKE="+intakeCommand(t))
 			if code != 0 {
 				t.Fatalf("make write DRY=1 %s: exit %d\n%s", c.input, code, out)
 			}
@@ -298,7 +322,7 @@ func TestWrite_RefusesASlugAnyPieceAlreadyUses(t *testing.T) {
 	t.Run("the session's slug", func(t *testing.T) {
 		root := writeRoot(t, bulletin)
 		out, code, _ := runWrite(t, root, []string{resolved(t, goAdvisory())},
-			"LINK=https://go.dev/doc/devel/release#go1.27.3", "DRY=1", "RELEASE="+release)
+			"LINK=https://go.dev/doc/devel/release#go1.27.3", "DRY=1", "RELEASE="+release, "INTAKE="+intakeCommand(t))
 		if code == 0 || !strings.Contains(out, "slug go-net-http-request-smuggling is already used by a Piece") {
 			t.Errorf("want the used slug refused, got %d:\n%s", code, out)
 		}

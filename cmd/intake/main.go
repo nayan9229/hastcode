@@ -10,6 +10,7 @@
 //	                                            a Bulletin takes its Source's beat, or -beat)
 //	go run ./cmd/intake -link <url> -kind k [-title t] [-slug s] [-published rfc3339] [-vertical v] [-explainer …] [-beat b]
 //	                                            start a draft skeleton from a link outside the queue (no request made)
+//	go run ./cmd/intake -check-link <url>       refuse a link -link would refuse as already a Lead, writing nothing
 //
 // The Verticals and House Bylines come from -config (site.yaml), read
 // once. The queue and the
@@ -52,6 +53,8 @@ type options struct {
 	// set records which of the two flags appeared at all, so an empty ID
 	// (`make lead-dismiss` without ID=) is a usage error, never a run.
 	dismiss, pick string
+	// checkLink is -check-link: make write's check before its session.
+	checkLink string
 	set           map[string]bool
 	pickOptions   intake.PickOptions
 	// link is -link, -title and -published: a document outside the queue.
@@ -73,6 +76,7 @@ func main() {
 	flag.StringVar(&o.stateDir, "state", ".intake", "local state directory (gitignored): the queue and the seen-state")
 	flag.StringVar(&o.dismiss, "dismiss", "", "dismiss the Lead with this ID for good")
 	flag.StringVar(&o.pick, "pick", "", "pick the Lead with this ID: write its draft skeleton")
+	flag.StringVar(&o.checkLink, "check-link", "", "refuse this link if -link would: not an http(s) address, or already an open or picked Lead; writes nothing")
 	flag.StringVar(&o.pickOptions.Kind, "kind", "", "with -pick: override the Lead's suggested kind")
 	flag.StringVar(&o.pickOptions.Vertical, "vertical", "", "with -pick: override the Lead's Vertical")
 	flag.StringVar(&o.explainers, "explainer", "", "with -pick of a Brief: the slug(s) of the Explainer(s) it links, comma-separated")
@@ -93,8 +97,8 @@ func run(o options) int {
 	switch {
 	case flag.NArg() > 0:
 		return usage(fmt.Sprintf("unexpected argument %q", flag.Arg(0)))
-	case countSet(o, "dismiss", "pick", "link") > 1:
-		return usage("-dismiss, -pick and -link are exclusive")
+	case countSet(o, "dismiss", "pick", "link", "check-link") > 1:
+		return usage("-dismiss, -pick, -link and -check-link are exclusive")
 	case o.set["dismiss"] && o.dismiss == "":
 		return usage("-dismiss needs a Lead ID (make lead-dismiss ID=<id>)")
 	case o.set["pick"] && o.pick == "":
@@ -105,7 +109,7 @@ func run(o options) int {
 		return usage("-kind, -vertical, -explainer, -beat and -slug go with -pick or -link")
 	case !o.set["link"] && (o.link.Title != "" || o.published != ""):
 		return usage("-title and -published go with -link")
-	case countSet(o, "dismiss", "pick", "link") > 0 && o.maxAge != "":
+	case countSet(o, "dismiss", "pick", "link", "check-link") > 0 && o.maxAge != "":
 		return usage("-max-age goes with a run, not -dismiss, -pick or -link")
 	}
 	if o.published != "" {
@@ -147,6 +151,8 @@ func run(o options) int {
 	switch {
 	case o.set["dismiss"]:
 		err = in.Dismiss(ctx, o.dismiss)
+	case o.set["check-link"]:
+		err = in.CheckLink(o.checkLink)
 	case o.set["pick"] || o.set["link"]:
 		var file string
 		if o.set["link"] {

@@ -65,11 +65,8 @@ func (in *Intake) PickLink(_ context.Context, doc LinkLead, opts PickOptions) (s
 		return "", fmt.Errorf("intake: a Bulletin needs the date of its document, as it is published at most %s after it (ADR-0015); give it with PUBLISHED= (RFC 3339)",
 			plural(int(BulletinMaxAge.Hours()), "hour"))
 	}
-	st, err := loadState(in.StateDir)
+	st, err := in.loadUnpicked(doc.Link)
 	if err != nil {
-		return "", err
-	}
-	if err := st.checkUnpicked(doc.Link); err != nil {
 		return "", err
 	}
 	now := in.pickTime()
@@ -88,6 +85,33 @@ func (in *Intake) PickLink(_ context.Context, doc LinkLead, opts PickOptions) (s
 		lead.Title = linkTitlePlaceholder
 	}
 	return in.writeSkeleton(st, lead, opts, now)
+}
+
+// CheckLink refuses, writing nothing, a link PickLink would refuse for
+// itself: one checkLink refuses, or one that is already an open or picked
+// Lead. make write asks before its paid resolving session (spec story 31).
+func (in *Intake) CheckLink(link string) error {
+	if err := in.checkStateDir(); err != nil {
+		return err
+	}
+	if _, err := checkLink(link); err != nil {
+		return err
+	}
+	_, err := in.loadUnpicked(link)
+	return err
+}
+
+// loadUnpicked loads the state, refusing a link that is already an open or
+// picked Lead.
+func (in *Intake) loadUnpicked(link string) (*state, error) {
+	st, err := loadState(in.StateDir)
+	if err != nil {
+		return nil, err
+	}
+	if err := st.checkUnpicked(link); err != nil {
+		return nil, err
+	}
+	return st, nil
 }
 
 // maxLinkLength bounds a link given by hand; browsers and crawlers cap

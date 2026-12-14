@@ -40,6 +40,9 @@ intake() { if [ -n "${INTAKE:-}" ]; then "$INTAKE" "$@"; else go run ./cmd/intak
 
 DRY="${DRY:-}"
 python3 scripts/daily/resolve.py check "$SELECT_SCHEMA"
+# A link that is already an open or picked Lead is refused now, before the
+# paid session, not by the skeleton writer after it (spec story 31).
+if [ -n "${LINK:-}" ]; then intake -config site.yaml -state .intake -check-link "$LINK"; fi
 command -v "$CLAUDE" >/dev/null || { echo "make write needs Claude Code (claude) on PATH" >&2; exit 2; }
 if [ -z "$DRY" ] && ! { git diff --quiet && git diff --cached --quiet; }; then
   echo "make write commits its draft: commit or stash your tracked changes first" >&2; exit 2
