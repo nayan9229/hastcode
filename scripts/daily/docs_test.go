@@ -159,20 +159,7 @@ func TestBulletinBylineStyleGuidesHaveTheSectionsQueriesArtifactAndTableBudget(t
 			doc := "docs/editorial/bylines/" + g.slug + ".md"
 			guide := readRepo(t, doc)
 			checkGuideDefersToTheSharedGuides(t, doc, guide)
-			for _, h := range bylineGuideSections {
-				if !strings.Contains(guide, "\n"+h+"\n") {
-					t.Errorf("%s has no %q section", doc, h)
-				}
-			}
-			if !strings.HasPrefix(guideSection(guide, "## Lens"), g.lens) {
-				t.Errorf("%s \"Lens\" does not open with %q", doc, g.lens)
-			}
-			for _, want := range append(g.says,
-				"The table counts toward the 250 words", "counts every table cell (`bulletin-length`)") {
-				if !strings.Contains(guide, want) {
-					t.Errorf("%s does not say %q", doc, want)
-				}
-			}
+			checkGuideHasTheSectionsLensAndArtifact(t, doc, guide, g)
 			if !strings.Contains(guideSection(guide, "## How it differs from the other bylines"), "vs "+g.neighbour) {
 				t.Errorf("%s \"How it differs\" does not set it against %s", doc, g.neighbour)
 			}
@@ -189,6 +176,24 @@ func TestBulletinBylineStyleGuidesHaveTheSectionsQueriesArtifactAndTableBudget(t
 				t.Errorf("%s speaks as a person (\"I\"): %q", doc, i)
 			}
 		})
+	}
+}
+
+func checkGuideHasTheSectionsLensAndArtifact(t *testing.T, doc, guide string, g bulletinBylineGuide) {
+	t.Helper()
+	for _, h := range bylineGuideSections {
+		if !strings.Contains(guide, "\n"+h+"\n") {
+			t.Errorf("%s has no %q section", doc, h)
+		}
+	}
+	if !strings.HasPrefix(guideSection(guide, "## Lens"), g.lens) {
+		t.Errorf("%s \"Lens\" does not open with %q", doc, g.lens)
+	}
+	for _, want := range append(g.says,
+		"The table counts toward the 250 words", "counts every table cell (`bulletin-length`)") {
+		if !strings.Contains(guide, want) {
+			t.Errorf("%s does not say %q", doc, want)
+		}
 	}
 }
 
