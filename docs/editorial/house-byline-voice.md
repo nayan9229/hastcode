@@ -14,9 +14,11 @@ own style in `docs/editorial/bylines/<slug>.md`: its lens, how its pieces
 open, its structure and its signature moves. Where the two disagree, this
 guide and the kind's writing guide win.
 
-Use this guide when drafting or editing any Explainer or Brief. A Bulletin
-follows the voice rules below too, but it carries no byline: it is credited
-to HastCode, the Publisher ([the Bulletin writing guide](bulletin-writing-guide.md)).
+Use this guide when drafting or editing any Explainer, Brief or Bulletin.
+A Bulletin carries its beat's House Byline where `site.yaml` maps one under
+`bylines.bulletins` (ADR-0021), with "(house byline)" beside the name on
+the page; on a beat mapped to none it is credited to HastCode, the
+Publisher ([the Bulletin writing guide](bulletin-writing-guide.md)).
 
 ## Who the House Bylines are (as a voice)
 

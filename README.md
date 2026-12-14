@@ -406,8 +406,10 @@ slug (`[text](raft-leader-election)`) or `/{vertical}/{slug}` (slash and
 rewritten to the canonical trailing-slash URL (`brief_links.go`). The first
 ad slot follows "What happened".
 
-**Bulletins** (ADR-0015, GLOSSARY "Bulletin"). A short, dated report of
-one first-party document, credited to the Publisher, HastCode.
+**Bulletins** (ADR-0015, ADR-0021, GLOSSARY "Bulletin"). A short, dated
+report of one first-party document, credited to its beat's House Byline
+(`site.yaml` `bylines.bulletins`; today `security: nadia-okafor`) or, on a
+beat mapped to none, to the Publisher, HastCode.
 `content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
 (`content.ParseBulletin`): `title`, `description`, `tags` (the first names
 its beat, one of `content.BulletinBeats`: `security`,
@@ -418,9 +420,12 @@ reports, the Lead's, RFC 3339 with offset; `make lead KIND=bulletin` writes
 it; optional to parse, required by `bulletin-lead-age`), `source_url` (the
 one first-party document; a list parses, into `SourceURLs`, so
 `bulletin-source` can name the count),
-optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`.
-`author`, `vertical` and `kind` parse (`ForeignKeys`) only to fail
-`bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
+optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`,
+and `author` (the beat's House Byline; rule `byline-area` in
+`step_validate_bulletin_byline.go`, validate 37, fails another author or
+none on a mapped beat, an author on an unmapped one, and a
+`bylines.bulletins` key that is not a beat). `vertical` and `kind` parse
+(`ForeignKeys`) only to fail `bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
 with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
 36, errors in production and preview, every message ending "see
 docs/editorial/bulletin-writing-guide.md"): ≤ 250 words incl. headings
@@ -430,8 +435,8 @@ to do", "Why it matters", in that order, with nothing before the first
 (`bulletin-source`; that it is first-party is the Author's check);
 `lead_published` present, not after `published` and at most 72 hours
 before it, each in its own offset (`bulletin-lead-age`); the first tag a
-beat and no second beat (`bulletin-beat`); no `author`, `vertical` or
-`kind` (`bulletin-keys`); an Explainer link is optional, but each names a
+beat and no second beat (`bulletin-beat`); no `vertical` or `kind`
+(`bulletin-keys`); an Explainer link is optional, but each names a
 live Explainer by its path `/{vertical}/{slug}/` (an unknown or draft one
 is `broken-link`, a bare slug is `bulletin-explainer-link`) and
 `explainers` lists exactly the linked slugs (`bulletin-explainer-link`).
@@ -441,10 +446,13 @@ The prose warnings run on Bulletins too. The page
 affected and what to do", "Why it matters" (spelled in `builder/bulletin.go`;
 the first ad slot follows "What changed"), its date and time in India time
 (`content.India`, "24 November 2026, 09:30 IST"; the `<time datetime>` and JSON-LD keep the
-frontmatter's offset), "By HastCode" linking `/about/` in place of a byline
+frontmatter's offset), its byline linking the byline's Author page with
+"(house byline)" beside it (`views.HouseByline`, `partial_byline.templ`,
+`.byline a.p-author`) or, with no `author`, "By HastCode" linking `/about/`
 (`partial_credit.templ`, `.credit a.p-author`), the source's host, a
-NewsArticle whose author is the HastCode Organization with the About page
-as its url (`s.publisherCredit()`) and whose publisher is `s.organization()`,
+NewsArticle whose author is the byline as an Organization (`s.author`) or
+else the HastCode Organization with the About page as its url
+(`s.publisherCredit()`), and whose publisher is `s.organization()`,
 the breadcrumb Home > Bulletins > the Bulletin (Home > the Bulletin while
 the section is not live: a draft in a Preview), the title card when it
 names no `hero` (eyebrow "BULLETIN"), and a Markdown twin. A Bulletin is a
@@ -549,7 +557,7 @@ and Bulletin with a `verified` date shows "Verified by <owner_name> on
 the name linking `/about/#who-is-behind-hastcode`; its Markdown twin
 carries the same line, and its Article or NewsArticle gains `reviewedBy`, a
 Person with `owner_same_as` as `sameAs` (`builder/verifier.go`). The
-`author` stays the House Byline or, on a Bulletin, the Publisher. Blank
+`author` stays the House Byline or, on a Bulletin with none, the Publisher. Blank
 `owner_name` or no `verified` date: no line, no `reviewedBy`. Rule
 `owner-links` (`step_validate_owner_links.go`) fails any `owner_same_as`
 entry that is not an absolute https URL. Tests:
@@ -1368,7 +1376,7 @@ the Lead, `kind` and `vertical` (the Source's, or `KIND=`/`VERTICAL=`), a
 `published` (and `reviewed` for an Explainer) at the pick time in India
 time (`+05:30`, `content.India`; spec "India day", 2026-11-24), which
 `make daily` may move to a Gap Day and `make release` keeps, `author`
-set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; none for a Bulletin),
+set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; a Bulletin's beat's, ADR-0021, and no `author` line on a beat mapped to none),
 `draft: true`, no `verified` and no `hero` (the build draws the title card),
 every template heading in order, the template's `TODO(author)` hints left
 for the Author, and the Lead's link as the one line in `## Sources`. An

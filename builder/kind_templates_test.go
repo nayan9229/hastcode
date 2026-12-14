@@ -30,10 +30,6 @@ type kindTemplate struct {
 	// does with its `explainers` frontmatter, even when the prose is not.
 	links *strings.Replacer
 	rules []string // the kind's structural gates
-	// publisher marks a kind credited to the Publisher (a Bulletin): no
-	// `author` key, where every other kind's is a TODO(author) placeholder
-	// for its area's House Byline, which make lead fills (ADR-0019).
-	publisher bool
 }
 
 var explainerTemplateRules = []string{"frontmatter", "tldr", "sources", "diagram", "trade-offs-table", "hero-missing"}
@@ -109,13 +105,13 @@ var kindTemplates = []kindTemplate{
 			"tags":           `["security", "http"]`,
 			"published":      `"2026-10-21T14:30:00+05:30"`,
 			"lead_published": `"2026-10-21T08:00:00+05:30"`,
+			"author":         `nadia-okafor`,
 			"source_url":     `https://runtime.example.com/releases/4.2.1`,
 		},
 		tokens: strings.NewReplacer(),
 		rules: []string{"frontmatter", "bulletins-off", "broken-link", "hero-missing",
 			"bulletin-length", "bulletin-sections", "bulletin-source", "bulletin-lead-age",
-			"bulletin-beat", "bulletin-keys", "bulletin-explainer-link"},
-		publisher: true,
+			"bulletin-beat", "bulletin-keys", "bulletin-explainer-link", "byline-area"},
 	},
 }
 
@@ -162,9 +158,6 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 			t.Errorf("%s frontmatter has no %s placeholder", k.file, key)
 		}
 	}
-	if k.publisher && regexp.MustCompile(`(?m)^author:`).MatchString(fm) {
-		t.Errorf("%s names an author: this kind is credited to the Publisher", k.file)
-	}
 	if !strings.Contains("\n"+fm+"\n", "\ndraft: true\n") {
 		t.Errorf("%s frontmatter lacks draft: true", k.file)
 	}
@@ -185,10 +178,11 @@ func (k kindTemplate) fill(t *testing.T, fillBody bool) []byte {
 }
 
 // kindTemplateConfig builds the filled templates as Production would at
-// Publish, with the Bulletins switch on.
+// Publish, with the Bulletins switch on and the security beat's byline.
 func kindTemplateConfig() builder.Config {
 	cfg := buildtest.Config()
 	cfg.BulletinsEnabled = true
+	cfg.Bylines.Bulletins = map[string]string{"security": "nadia-okafor"}
 	return cfg
 }
 

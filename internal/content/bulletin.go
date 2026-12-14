@@ -13,15 +13,20 @@ import (
 // Bulletin is a short, dated report of one first-party document (a
 // release, security advisory, changelog, deprecation notice, root-cause
 // report or specification): what changed, who is affected and, when there
-// is anything to do, what to do (ADR-0015, ADR-0020). It is credited
-// to the Publisher, HastCode, so it has no author; it has no kind,
-// Vertical or review date either. File is relative to the content
-// directory; the slug is its basename.
+// is anything to do, what to do (ADR-0015, ADR-0020). It carries its
+// beat's House Byline where site.yaml maps one (ADR-0021), else it is
+// credited to the Publisher, HastCode; it has no kind, Vertical or review
+// date. File is relative to the content directory; the slug is its
+// basename.
 type Bulletin struct {
 	File        string
 	Slug        string
 	Title       string
 	Description string
+	// Author is the Author file slug of the beat's House Byline, or ""
+	// for a Bulletin credited to the Publisher. The build checks it
+	// against site.yaml's bylines.bulletins (rule byline-area).
+	Author string
 	// Tags are free-form labels; the first names the Bulletin's beat, one
 	// of BulletinBeats.
 	Tags      []string
@@ -47,7 +52,7 @@ type Bulletin struct {
 	HeroAlt    string
 	Draft      bool
 	// ForeignKeys are the keys of other kinds the frontmatter carries,
-	// of author, vertical and kind, in that order. They parse, so the
+	// of vertical and kind, in that order. They parse, so the
 	// build can say plainly why a Bulletin has none of them.
 	ForeignKeys []string
 	Body        *markdown.Document
@@ -69,6 +74,7 @@ var BulletinBeats = []string{
 type bulletinFrontmatter struct {
 	Title         string    `yaml:"title"`
 	Description   string    `yaml:"description"`
+	Author        string    `yaml:"author"`
 	Tags          []string  `yaml:"tags"`
 	Published     string    `yaml:"published"`
 	LeadPublished string    `yaml:"lead_published"`
@@ -79,7 +85,6 @@ type bulletinFrontmatter struct {
 	HeroAlt       string    `yaml:"hero_alt"`
 	Draft         bool      `yaml:"draft"`
 	// Keys of other kinds, read only to be reported (ForeignKeys).
-	Author   yaml.Node `yaml:"author"`
 	Vertical yaml.Node `yaml:"vertical"`
 	Kind     yaml.Node `yaml:"kind"`
 }
@@ -90,7 +95,7 @@ func (fm *bulletinFrontmatter) foreignKeys() []string {
 	for _, k := range []struct {
 		name string
 		node yaml.Node
-	}{{"author", fm.Author}, {"vertical", fm.Vertical}, {"kind", fm.Kind}} {
+	}{{"vertical", fm.Vertical}, {"kind", fm.Kind}} {
 		if k.node.Kind != 0 {
 			keys = append(keys, k.name)
 		}
@@ -120,10 +125,9 @@ func (v *oneOrMore) UnmarshalYAML(n *yaml.Node) error {
 }
 
 // ParseBulletin parses a Bulletin file (content/bulletins/<slug>.md).
-// author, vertical and kind parse into ForeignKeys, for the build to
-// reject by name; any other key (reviewed, related, sources) is an
-// unknown key and rejected here: a Bulletin is credited to the Publisher
-// and rests on its one source_url.
+// vertical and kind parse into ForeignKeys, for the build to reject by
+// name; any other key (reviewed, related, sources) is an unknown key and
+// rejected here: a Bulletin rests on its one source_url.
 func ParseBulletin(file string, data []byte) (*Bulletin, error) {
 	front, body, err := splitFrontmatter(data)
 	if err != nil {
@@ -156,6 +160,7 @@ func ParseBulletin(file string, data []byte) (*Bulletin, error) {
 		Slug:          strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)),
 		Title:         fm.Title,
 		Description:   fm.Description,
+		Author:        fm.Author,
 		Tags:          fm.Tags,
 		Published:     published,
 		LeadPublished: lead,

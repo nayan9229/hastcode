@@ -200,9 +200,10 @@ func TestBulletinGate_TheRetiredStandardsBeatFailsNamingTheFiveBeats(t *testing.
 		`unknown beat "standards-and-regulation": the first tag names the beat, one of security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms, standards-and-protocols`)
 }
 
-func TestBulletinGate_AnAuthorVerticalOrKindFails(t *testing.T) {
+// An author is no longer refused by bulletin-keys: rule byline-area
+// checks it against the beat's byline (bulletin_byline_test.go).
+func TestBulletinGate_AVerticalOrKindFails(t *testing.T) {
 	for key, message := range map[string]string{
-		`author: "mira-vance"`:            "remove author: a Bulletin is credited to HastCode",
 		`vertical: "distributed-systems"`: "remove vertical: a Bulletin has a beat",
 		`kind: "concept"`:                 "remove kind: a Bulletin is its own kind of Piece",
 	} {

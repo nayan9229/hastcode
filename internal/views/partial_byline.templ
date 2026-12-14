@@ -7,3 +7,11 @@ package views
 templ Byline(author Link) {
 	<p class="byline">By <a class="p-author h-card" href={ templ.SafeURL(author.URL) }>{ author.Name }</a></p>
 }
+
+// HouseByline is Byline with "(house byline)" beside the name, so no
+// Reader takes the name for a real individual (ADR-0015, ADR-0021). A
+// Bulletin uses it; the other kinds keep Byline. Tests select on
+// .byline a.p-author.
+templ HouseByline(author Link) {
+	<p class="byline">By <a class="p-author h-card" href={ templ.SafeURL(author.URL) }>{ author.Name }</a> <span class="house-byline">(house byline)</span></p>
+}
