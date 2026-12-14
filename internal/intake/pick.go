@@ -58,7 +58,7 @@ type PickOptions struct {
 // the Lead filled in and nothing written for the Author: the title from
 // the Lead (its slug, the file name, too, unless opts.Slug), the kind, the
 // Vertical, the area's House Byline in `author` (Bylines; a Bulletin's is
-// its beat's, and on a beat mapped to none it has no author line), a
+// its beat's), a
 // provisional `published` (and, for an
 // Explainer, `reviewed`) at the pick time in India time (content.India,
 // +05:30, so a pick just after midnight in India carries the India day),

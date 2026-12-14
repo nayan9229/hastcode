@@ -4,7 +4,7 @@ This guide layers one byline's style on top of two others. It never overrides th
 
 ## Area
 
-AI platforms Bulletins: every Bulletin whose beat, its first tag, is `ai-platforms`, once `site.yaml` `bylines.bulletins` maps that beat to this byline; until then such a Bulletin is credited to HastCode. Its one document is the platform's or project's own, about running models in production: a model deprecation or retirement notice, a lifecycle page that changed, a rate-limit or quota change, an API version that removes a parameter, a model card's serving requirements, or a serving engine's release notes (vLLM and its peers). A new model's launch, a price change and a benchmark of one model against another are not this byline's Bulletins (below). A flaw in an inference server belongs to security.
+AI platforms Bulletins: every Bulletin whose beat, its first tag, is `ai-platforms`, which `site.yaml` `bylines.bulletins` maps to this byline. Its one document is the platform's or project's own, about running models in production: a model deprecation or retirement notice, a lifecycle page that changed, a rate-limit or quota change, an API version that removes a parameter, a model card's serving requirements, or a serving engine's release notes (vLLM and its peers). A new model's launch, a price change and a benchmark of one model against another are not this byline's Bulletins (below). A flaw in an inference server belongs to security.
 
 ## Lens
 

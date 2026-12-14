@@ -4,7 +4,7 @@ This guide layers one byline's style on top of two others. It never overrides th
 
 ## Area
 
-Cloud and developer tools Bulletins: every Bulletin whose beat, its first tag, is `cloud-and-developer-tools`, once `site.yaml` `bylines.bulletins` maps that beat to this byline; until then such a Bulletin is credited to HastCode. Its one document is the provider's or project's own: a cloud service's announcement or changelog entry, a quotas or limits page that changed, a deprecation notice with dates, or the release notes of a developer tool (a CI service, a container or orchestration tool, a package manager, an infrastructure-as-code tool, a Git host). A model platform's change belongs to AI platforms, a language runtime's own release to OS, browsers and runtimes, and an advisory to security. A launch post that states no limit, no date and no mechanism is not a Bulletin: there is nothing a Reader can check.
+Cloud and developer tools Bulletins: every Bulletin whose beat, its first tag, is `cloud-and-developer-tools`, which `site.yaml` `bylines.bulletins` maps to this byline. Its one document is the provider's or project's own: a cloud service's announcement or changelog entry, a quotas or limits page that changed, a deprecation notice with dates, or the release notes of a developer tool (a CI service, a container or orchestration tool, a package manager, an infrastructure-as-code tool, a Git host). A model platform's change belongs to AI platforms, a language runtime's own release to OS, browsers and runtimes, and an advisory to security. A launch post that states no limit, no date and no mechanism is not a Bulletin: there is nothing a Reader can check.
 
 ## Lens
 

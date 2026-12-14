@@ -411,8 +411,10 @@ ad slot follows "What happened".
 
 **Bulletins** (ADR-0015, ADR-0021, GLOSSARY "Bulletin"). A short, dated
 report of one first-party document, credited to its beat's House Byline
-(`site.yaml` `bylines.bulletins`; today `security: nadia-okafor`) or, on a
-beat mapped to none, to the Publisher, HastCode.
+(`site.yaml` `bylines.bulletins`, which maps all five: `security:
+nadia-okafor`, `cloud-and-developer-tools: tomas-eklund`,
+`os-browsers-and-runtimes: kenji-hallberg`, `ai-platforms:
+anjali-subramanian`, `standards-and-protocols: devon-gallagher`).
 `content/bulletins/<slug>.md` -> `/bulletins/<slug>/`. Frontmatter
 (`content.ParseBulletin`): `title`, `description`, `tags` (the first names
 its beat, one of `content.BulletinBeats`: `security`,
@@ -426,8 +428,10 @@ one first-party document; a list parses, into `SourceURLs`, so
 optional `explainers`, `draft`, `verified`, optional `hero`/`hero_alt`,
 and `author` (the beat's House Byline; rule `byline-area` in
 `step_validate_bulletin_byline.go`, validate 37, fails another author or
-none on a mapped beat, an author on an unmapped one, and a
-`bylines.bulletins` key that is not a beat). `vertical` and `kind` parse
+none, a `bylines.bulletins` key that is not a beat and, once any beat is
+mapped, a beat with no entry; only a site that maps no beat, as
+`buildtest.Config()` does, credits its Bulletins to the Publisher with no
+`author`). `vertical` and `kind` parse
 (`ForeignKeys`) only to fail `bulletin-keys`; `reviewed`, `related`, `sources` or any other key fails
 with `frontmatter`. The shape (`step_validate_bulletin_shape.go`, validate
 36, errors in production and preview, every message ending "see
@@ -543,7 +547,7 @@ About, the Editorial Policy ("One person, the Author, verifies every
 piece"), Contact and Mira Vance's page describe one person. Mira Vance's
 page and the Editorial Policy link `/about/#who-is-behind-hastcode`; the
 Editorial Policy also has a "Bulletins" section (one first-party document,
-credited to HastCode). While `owner_name` is blank, every build warns
+credited to the house byline for its beat). While `owner_name` is blank, every build warns
 (rule `owner-name`, `step_validate_owner_name.go`) and the section lists
 the bylines but names nobody; a daily release is never blocked; once
 `bulletins_enabled` is true, a blank name fails a Production build (a
@@ -560,7 +564,7 @@ and Bulletin with a `verified` date shows "Verified by <owner_name> on
 the name linking `/about/#who-is-behind-hastcode`; its Markdown twin
 carries the same line, and its Article or NewsArticle gains `reviewedBy`, a
 Person with `owner_same_as` as `sameAs` (`builder/verifier.go`). The
-`author` stays the House Byline or, on a Bulletin with none, the Publisher. Blank
+`author` stays the House Byline. Blank
 `owner_name` or no `verified` date: no line, no `reviewedBy`. Rule
 `owner-links` (`step_validate_owner_links.go`) fails any `owner_same_as`
 entry that is not an absolute https URL. Tests:
@@ -1417,7 +1421,7 @@ the Lead, `kind` and `vertical` (the Source's, or `KIND=`/`VERTICAL=`), a
 `published` (and `reviewed` for an Explainer) at the pick time in India
 time (`+05:30`, `content.India`; spec "India day", 2026-11-24), which
 `make daily` may move to a Gap Day and `make release` keeps, `author`
-set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; a Bulletin's beat's, ADR-0021, and no `author` line on a beat mapped to none),
+set to the area's House Byline (`site.yaml` `bylines`, ADR-0019; a Bulletin's beat's, ADR-0021; a pick on an area or beat with none is refused),
 `draft: true`, no `verified` and no `hero` (the build draws the title card),
 every template heading in order, the template's `TODO(author)` hints left
 for the Author, and the Lead's link as the one line in `## Sources`. An

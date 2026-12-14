@@ -15,8 +15,9 @@ import (
 )
 
 // Bulletins (ADR-0015): a short, dated report of one first-party document,
-// credited to the Publisher, built only as drafts until the Author turns
-// site.yaml's bulletins_enabled on.
+// built only as drafts until the Author turns site.yaml's bulletins_enabled
+// on. buildtest.Config maps no beat to a byline, so these Bulletins are
+// credited to the Publisher; bulletin_byline_test.go covers the bylines.
 
 const (
 	bulletinURL  = "/bulletins/go-net-http-request-smuggling/"

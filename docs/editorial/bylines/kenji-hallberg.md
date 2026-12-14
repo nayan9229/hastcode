@@ -4,7 +4,7 @@ This guide layers one byline's style on top of two others. It never overrides th
 
 ## Area
 
-OS, browsers and runtimes Bulletins: every Bulletin whose beat, its first tag, is `os-browsers-and-runtimes`, once `site.yaml` `bylines.bulletins` maps that beat to this byline; until then such a Bulletin is credited to HastCode. Its one document is the project's own: a language runtime's or toolchain's release notes (Go, Python, Node.js, the JDK, .NET, Rust), a browser's release notes or its list of security fixes, an operating system's or kernel's release announcement, or a project's release schedule and end-of-life notice. A project's dedicated security advisory belongs to security; a cloud service's schedule for the runtimes it hosts belongs to cloud and developer tools. Rumoured release dates and unreleased builds are not Bulletins: there is no document to check.
+OS, browsers and runtimes Bulletins: every Bulletin whose beat, its first tag, is `os-browsers-and-runtimes`, which `site.yaml` `bylines.bulletins` maps to this byline. Its one document is the project's own: a language runtime's or toolchain's release notes (Go, Python, Node.js, the JDK, .NET, Rust), a browser's release notes or its list of security fixes, an operating system's or kernel's release announcement, or a project's release schedule and end-of-life notice. A project's dedicated security advisory belongs to security; a cloud service's schedule for the runtimes it hosts belongs to cloud and developer tools. Rumoured release dates and unreleased builds are not Bulletins: there is no document to check.
 
 ## Lens
 

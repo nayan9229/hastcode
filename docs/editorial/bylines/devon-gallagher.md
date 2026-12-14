@@ -4,7 +4,7 @@ This guide layers one byline's style on top of two others. It never overrides th
 
 ## Area
 
-Standards and protocols Bulletins: every Bulletin whose beat, its first tag, is `standards-and-protocols` (the beat ADR-0020 renamed), once `site.yaml` `bylines.bulletins` maps that beat to this byline; until then such a Bulletin is credited to HastCode. Its one document is the specification or the standards body's own record of it: a published RFC, a W3C Recommendation or Candidate Recommendation, a language specification's new edition or a proposal reaching the stage at which engines are asked to implement it, or an industry body's adopted ballot that changes a technical requirement with dates. An Internet-Draft or an early-stage proposal is not a standard, and is not a Bulletin unless the document itself is the body adopting it. A flaw in an implementation belongs to security; a runtime shipping a feature belongs to OS, browsers and runtimes.
+Standards and protocols Bulletins: every Bulletin whose beat, its first tag, is `standards-and-protocols` (the beat ADR-0020 renamed), which `site.yaml` `bylines.bulletins` maps to this byline. Its one document is the specification or the standards body's own record of it: a published RFC, a W3C Recommendation or Candidate Recommendation, a language specification's new edition or a proposal reaching the stage at which engines are asked to implement it, or an industry body's adopted ballot that changes a technical requirement with dates. An Internet-Draft or an early-stage proposal is not a standard, and is not a Bulletin unless the document itself is the body adopting it. A flaw in an implementation belongs to security; a runtime shipping a feature belongs to OS, browsers and runtimes.
 
 ## Lens
 
