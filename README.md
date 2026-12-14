@@ -414,7 +414,7 @@ beat mapped to none, to the Publisher, HastCode.
 (`content.ParseBulletin`): `title`, `description`, `tags` (the first names
 its beat, one of `content.BulletinBeats`: `security`,
 `cloud-and-developer-tools`, `os-browsers-and-runtimes`, `ai-platforms` or
-`standards-and-regulation`), `published` (RFC 3339 with offset, India time
+`standards-and-protocols`), `published` (RFC 3339 with offset, India time
 `+05:30` for new ones), `lead_published` (the date of the document it
 reports, the Lead's, RFC 3339 with offset; `make lead KIND=bulletin` writes
 it; optional to parse, required by `bulletin-lead-age`), `source_url` (the
@@ -1137,7 +1137,7 @@ are listed under "Bulletins" in the queue):
     site: https://security.example.com/
     feed: https://security.example.com/advisories.xml
     kind: bulletin
-    beat: security    # security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-regulation
+    beat: security    # security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-protocols
     terms: "Read 2026-11-24 at https://security.example.com/terms: advisories may be linked and reported with credit."
     reason: The vendor's own security advisories, each one a patch a Reader must apply.
 ```
@@ -1178,7 +1178,7 @@ terms or licence page on 2026-11-24:
 | `cloud-and-developer-tools` | GitHub Changelog |
 | `os-browsers-and-runtimes` | Go blog, Rust blog, Python Insider, Node.js releases, Kubernetes releases: the runtime release feeds already watched, still `kind: brief` with their Vertical, so they feed Briefs as before; they name the beat (and a `terms` note) for a `KIND=bulletin` pick |
 | `ai-platforms` | Google DeepMind blog, the one AI-platform changelog, chosen from research §2.2 (why is in the comment above its entry) |
-| `standards-and-regulation` | IETF Last Call, EU Digital Strategy |
+| `standards-and-protocols` | IETF Last Call (EU Digital Strategy was removed with the rename, ADR-0020: it carried only the Commission's decisions and policy) |
 
 AWS Security Bulletins, approved with them, was left out: the AWS Site
 Terms grant only "a limited license to access and make personal use" and

@@ -29,7 +29,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 | Cloud and developer tools | `cloud-and-developer-tools` |
 | OS, browsers and runtimes | `os-browsers-and-runtimes` |
 | AI platforms | `ai-platforms` |
-| Standards and regulation | `standards-and-regulation` |
+| Standards and protocols | `standards-and-protocols` |
 
 **Bylines by beat.** `site.yaml`'s `bylines.bulletins` maps a beat to its House Byline. Today it maps one: `security` to Nadia Okafor ([style guide](bylines/nadia-okafor.md)). A Bulletin on a mapped beat takes that byline; a Bulletin on any other beat is credited to HastCode until its beat gets one.
 

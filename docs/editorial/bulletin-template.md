@@ -13,7 +13,7 @@
 # never writes it.
 title: "TODO(author): {product} {version or change}: what changed, in a few words"
 description: "TODO(author): one sentence, 150 characters at most: what changed and what the Reader should do."
-tags: ["TODO(author): the beat tag (security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-regulation), then one to three lower-case tags"]
+tags: ["TODO(author): the beat tag (security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms or standards-and-protocols), then one to three lower-case tags"]
 published: "TODO(author): RFC 3339 in India time, at most 3 days after the Lead, e.g. 2026-11-24T09:30:00+05:30"
 lead_published: "TODO(author): the Lead's date, when the document the Bulletin reports was published, RFC 3339 with its offset, e.g. 2026-11-23T18:00:00+05:30"
 author: "TODO(author): the beat's House Byline slug, from site.yaml bylines.bulletins (make lead writes it); delete this line on a beat mapped to none"

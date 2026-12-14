@@ -478,7 +478,7 @@ make lead ID=abcd1234 KIND=case-study VERTICAL=databases-storage
 needs `EXPLAINER=<slug>` naming the live Explainer it links. A Bulletin
 needs a Lead at most 3 days old with a date, and a beat: add
 `BEAT=security` (or `cloud-and-developer-tools`, `os-browsers-and-runtimes`,
-`ai-platforms`, `standards-and-regulation`) when its Source names none.
+`ai-platforms`, `standards-and-protocols`) when its Source names none.
 It lands in `content/bulletins/` and stays `draft: true` while Bulletins
 are switched off. If `make intake` prints `undated <Source>: "…" not
 listed`, that item had no date, so it can never be a Bulletin; nothing to
