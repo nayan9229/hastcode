@@ -54,16 +54,17 @@ type Bulletin struct {
 	Body        *markdown.Document
 }
 
-// BulletinBeats are the five beats a Bulletin covers (ADR-0015), each
-// spelled as the one tag that names it, in the guide's order: security;
-// cloud and developer tools; OS, browsers and runtimes; AI platforms;
-// standards and regulation. A beat is not a Vertical.
+// BulletinBeats are the five beats a Bulletin covers (ADR-0015, the fifth
+// renamed by ADR-0020), each spelled as the one tag that names it, in the
+// guide's order: security; cloud and developer tools; OS, browsers and
+// runtimes; AI platforms; standards and protocols. A beat is not a
+// Vertical. scripts/daily.sh and scripts/daily/select.md copy this list.
 var BulletinBeats = []string{
 	"security",
 	"cloud-and-developer-tools",
 	"os-browsers-and-runtimes",
 	"ai-platforms",
-	"standards-and-regulation",
+	"standards-and-protocols",
 }
 
 type bulletinFrontmatter struct {

@@ -29,7 +29,7 @@ Five beats, all for the same Reader. Each is one tag value; a Bulletin's `tags` 
 | Cloud and developer tools | `cloud-and-developer-tools` |
 | OS, browsers and runtimes | `os-browsers-and-runtimes` |
 | AI platforms | `ai-platforms` |
-| Standards and regulation | `standards-and-regulation` |
+| Standards and protocols | `standards-and-protocols` |
 
 **Out of scope:** deals, layoffs, funding, earnings and gadgets. They rarely have a first-party document a Reader must act on.
 

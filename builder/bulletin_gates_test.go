@@ -181,13 +181,23 @@ func TestBulletinGate_AMissingUnknownOrSecondBeatFails(t *testing.T) {
 }
 
 func TestBulletinGate_EachOfTheFiveBeatsPasses(t *testing.T) {
-	for _, beat := range []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-regulation"} {
+	for _, beat := range []string{"security", "cloud-and-developer-tools", "os-browsers-and-runtimes", "ai-platforms", "standards-and-protocols"} {
 		t.Run(beat, func(t *testing.T) {
 			b := buildtest.ValidBulletin()
 			b.Tags = []string{beat, "go"}
 			requireBulletinPasses(t, b, "bulletin-beat")
 		})
 	}
+}
+
+// ADR-0020 retired the fifth beat's old name: a Bulletin still tagged
+// with it fails, and the error lists the five beats it can use.
+func TestBulletinGate_TheRetiredStandardsBeatFailsNamingTheFiveBeats(t *testing.T) {
+	b := buildtest.ValidBulletin()
+	b.Tags = []string{"standards-and-regulation", "ietf"}
+
+	requireBulletinFails(t, b, "bulletin-beat",
+		`unknown beat "standards-and-regulation": the first tag names the beat, one of security, cloud-and-developer-tools, os-browsers-and-runtimes, ai-platforms, standards-and-protocols`)
 }
 
 func TestBulletinGate_AnAuthorVerticalOrKindFails(t *testing.T) {
