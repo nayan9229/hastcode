@@ -825,3 +825,112 @@ Reviewer: __
 
 </details>
 
+## Run 20261215-180207
+
+### iOS 27.3 features: Siri AI app intents and daily usage limits
+
+`content/bulletins/ios-27-3-siri-ai-app-intents-usage-limits.md` · bulletin · 248 words · fact-checker: 30 claims checked, 8 fixed, 2 removed
+
+**Asked for** (`make write`):
+- Keyword: `ios 27.3 features`
+
+**Publish within 72 hours of the Lead's date**, by 2026-12-17 13:30 IST (`lead_published` plus 72 hours). A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.
+
+Source: https://support.apple.com/en-us/149076 · beat `os-browsers-and-runtimes`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: ios 27.3 features
+- Follow-up queries:
+  - ios 27.3 siri ai usage limits icloud+
+  - ios 27.3 siri ai supported devices and countries
+  - ios 27.3 siri ai new languages
+  - ios 27.3 safari vertical tabs adaptive dark mode
+  - ios 27.3 developer changes app intents neurlfilter storekit
+- Gap: The top results are third-party feature roundups, and their Siri AI usage-limit figures come from betas and disagree (a base of 20 requests in one, multipliers up to 20x in another). None puts each shipped 27.3 feature next to the devices it needs, the regions where it is unavailable (the EU and mainland China) and whether the server-model daily cap applies. None separates what an iPhone owner gets from what a developer must change.
+- Artifact: One table, each row an iOS 27.3 change (Siri AI app intents, 1,000-item requests, multi-accessory Home control, new languages, usage limits, Safari Vertical Tabs and Adaptive Dark Mode, Health redesign, iPhone Duo unlock options). Its columns: required devices, regions where it is unavailable, whether the daily usage limit applies, and the action; each cell linked to Apple's iOS 27.3 page, with the usage-limit row linked to support.apple.com/en-us/127901.
+
+**Drafter asks you to check:**
+- [ ] Follow-up query 'ios 27.3 developer changes app intents neurlfilter storekit' is left out. The 149076 page has no developer.apple.com link, and neither 149076 nor 127901 mentions PIR shard counts, NEURLFilter Info.plist keys or StoreKit. Add it only if you cite Apple's iOS 27.3 developer release notes yourself (that would be a second document).
+- [ ] Date: the page shows 'Published Date: December 14, 2026' with no time or time zone, so the body gives the date only. lead_published (2026-12-14T13:30:00+05:30) was kept as given; please check the time.
+- [ ] Devices: Siri AI, the Siri AI actions in Safari and the Health app headings read 'All iPhone 16 models and later, iPhone 15 Pro, iPhone 15 Pro Max'. The body shortens this to 'an iPhone 15 Pro, 15 Pro Max, or iPhone 16 and later'.
+- [ ] Regions: 149076 says 'Siri AI is not available in the EU or mainland China' and 'The redesigned Health app is not available in mainland China.' The iCloud+ boost exclusion in 127901 reads 'China, Brazil, the EU, UK, or South Korea' (it says China, not mainland China). The table cell uses 127901's wording.
+- [ ] Safari Vertical Tabs, Adaptive Dark Mode and the iPhone Duo items have no device or region qualifier on 149076. The table says 'None named' for Safari and 'iPhone Duo' for Duo. Only the general note 'Some features may not be available in all regions or on all iPhone models' applies.
+- [ ] 'Can apply' and 'Not listed' in the Daily limit column are our reading. 127901 lists Siri AI as a limited category and does not list Safari, Health or iPhone Duo. Neither page says which individual Siri AI features use server-side models.
+- [ ] Before/after: the iOS 27.2 section footer says 'Usage limits may apply for some Apple Intelligence features' (linked to apple.com/apple-intelligence). The 27.3 footer says 'Daily usage limits apply for some Apple Intelligence and Siri AI features' (linked to support.apple.com/148587). Check the paraphrase.
+- [ ] iCloud+ multipliers from the 127901 table: 200 GB up to 2X, 2 TB up to 5X, 6 TB up to 10X, 12 TB up to 20X of the Standard Device Limit; 50 GB and Free get the standard limit. The body gives only 2x at 200 GB and 20x at 12 TB.
+- [ ] 127901 lists 'third-party apps using Apple Foundation Models in Private Cloud Compute' among the limited categories. The body says 'Apps using Apple Foundation Models on Apple's servers (Private Cloud Compute) also have daily limits'. 'Apple's servers' is our gloss of Private Cloud Compute.
+- [ ] New languages per 149076: Chinese (Traditional), Vietnamese, Turkish and Norwegian.
+- [ ] '1,000-item requests' paraphrases 'up to 1,000 emails, messages, photos, and files in one request'. 'Multi-accessory Home control' paraphrases controlling multiple smart home accessories and scenes in one request. 'iPhone Duo unlock options' covers Unlock with Front Camera and Close to Lock (Reachability is also listed, but it is not an unlock option).
+- [ ] Why it matters has a 'we infer' sentence about a feature failing later in the day. The claim 'neither page says what an over-limit request returns' is a statement about both pages; please confirm it.
+- [ ] The fetch tool converted the pages to markdown, so the quoted wording above may differ slightly from the live pages. Check it there.
+- [ ] Description is about 148 characters by hand count; please confirm it is 150 or fewer.
+
+**Fact-checker could not confirm:**
+- [ ] lead_published 2026-12-14T13:30:00+05:30: page shows only 'Published Date: December 14, 2026', no time; kept as given
+- [ ] author: kenji-hallberg kept despite 'no author' instruction: site.yaml bylines.bulletins maps os-browsers-and-runtimes to kenji-hallberg and byline-area fails without it
+- [ ] 'Update to iOS 27.3' action implied by update notes page, not stated as an instruction
+- [ ] 'Can apply'/'Not listed' Daily limit cells are our reading of 127901's category list
+- [ ] Quotes came through a fetch agent capped at 125 chars per quote; some long 149076 bullets were read in pieces, not whole
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What changed".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Bulletin is 250 words at most, headings included (`bulletin-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the document restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Why it matters: false 'neither page says what an over-limit request returns' replaced; 127901 says user notified, Siri AI advanced requests paused, reset around midnight local time; now 'we infer' + reset time, notes only app's response unstated
+- Fixed: Why it matters/description: unsupported 'server-side models metered daily' removed; description now 'sets daily limits on some AI features' (148 chars)
+- Fixed: Custom app intents: 'in Messages, Mail and Safari' -> 'in apps such as Messages, Mail and Safari' (source: 'apps like')
+- Fixed: iPhone Duo: 'unlock options' -> 'lock and unlock options' (Close to Lock is a lock setting), body and table
+- Fixed: 'daily limits' link moved from 148587 (never says 'daily') to 149076, whose 27.3 footer says 'Daily usage limits apply'
+- Fixed: Health row 'Siri AI iPhone' -> 'Same iPhones as Siri AI; not mainland China'
+- Fixed: 'Apple's servers (Private Cloud Compute)' -> 127901 wording 'Third-party apps using Apple Foundation Models in Private Cloud Compute'
+- Fixed: 27.2 vs 27.3 limits sentence reworded: 'Where iOS 27.2 said usage limits may apply, 27.3 says daily limits apply'
+- Removed: Sentence '200 GB iCloud+ plan raises the daily limit up to 2x; 12 TB, up to 20x' (accurate, cut for 250-word cap; table keeps 'Up to 20x with iCloud+')
+- Removed: 'custom' dropped from description to fit 150 chars
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
