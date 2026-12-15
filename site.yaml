@@ -29,11 +29,11 @@ indexnow_key: 465f05c90b9917457c1ad83b8df48051
 # The publication's own profiles elsewhere (home Organization sameAs).
 same_as: []
 # Bulletins (ADR-0015, ADR-0020): the switch for the third kind of Piece.
-# Runbook section 7 says what to do first. While false, a Production
-# build fails on any Bulletin
-# that is not a draft (rule bulletins-off) and nothing links to Bulletins;
-# Previews and make dev still show draft Bulletins. Only the Author turns
-# it on.
+# Runbook section 7 says what to do first. While false, a Production build
+# fails on any Bulletin that is not a draft (rule bulletins-off) and no
+# page links to Bulletins, the beat bylines' profiles included; Previews
+# and make dev still render each draft Bulletin at its own URL for review.
+# Only the Author turns it on.
 bulletins_enabled: false
 # Owner (ADR-0015): enter the AdSense account holder's name here, as it
 # should appear to Readers, e.g. owner_name: "First Last". The About page
@@ -87,8 +87,8 @@ bylines:
   # Publication Day is on or after it must carry its area's byline below,
   # or the build fails (byline-area). Pieces published before it keep
   # mira-vance, which from this day covers Comparisons; Mira Vance's
-  # profile says so with this date. Every
-  # slug below must be an organization-kind Author file.
+  # profile says so with this date. Every slug below must be an
+  # organization-kind Author file.
   switch_over_day: 2026-12-08
   verticals:
     distributed-systems: idris-calloway

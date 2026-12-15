@@ -84,9 +84,9 @@ const authorLatestPieces = 20
 
 // authorPieces are the Author's latest published pieces, newest first.
 // Every piece type with a byline adds its own loop here. A House Byline's
-// Bulletins are listed as published, not as live, so a Preview lists
-// their drafts for the Author to review; Production loads no draft, and
-// fails a non-draft Bulletin while the switch is off (bulletins-off).
+// Bulletins are listed only when live, as everywhere else: none while
+// bulletins_enabled is off, and never a draft, so the Author reviews a
+// draft at its own URL in a Preview (ADR-0015).
 func (s *site) authorPieces(slug string) []views.AuthorPiece {
 	var pieces []views.AuthorPiece
 	for _, e := range s.publishedExplainers() {
@@ -99,7 +99,7 @@ func (s *site) authorPieces(slug string) []views.AuthorPiece {
 			pieces = append(pieces, views.AuthorPiece{Type: briefLabel, Title: b.Title, URL: briefURL(b), Published: b.Published})
 		}
 	}
-	for _, b := range s.publishedBulletins() {
+	for _, b := range s.liveBulletins() {
 		if b.Author == slug {
 			pieces = append(pieces, views.AuthorPiece{Type: bulletinLabel, Title: b.Title, URL: bulletinURL(b), Published: b.Published})
 		}

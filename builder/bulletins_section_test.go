@@ -439,19 +439,12 @@ func TestBulletinsSection_AbsentWhileTheSwitchIsOffOrOnlyDraftsExist(t *testing.
 					t.Errorf("%s was written", u)
 				}
 			}
-			hits := linksToBulletins(t, out)
-			if tc.mode == builder.Preview {
-				hits = exceptBylinePages(hits)
-			}
-			if len(hits) > 0 {
+			if hits := linksToBulletins(t, out); len(hits) > 0 {
 				t.Errorf("pages link to Bulletins: %v", hits)
 			}
 			for _, u := range htmlPages(t, out) {
 				if strings.HasPrefix(u, "/bulletins/") {
 					continue // the draft itself, in a Preview
-				}
-				if tc.mode == builder.Preview && strings.HasPrefix(u, "/authors/") {
-					continue // a byline's page lists its drafts in a Preview
 				}
 				if strings.Contains(readStatic(t, out, u), "/bulletins") {
 					t.Errorf("%s mentions /bulletins", u)

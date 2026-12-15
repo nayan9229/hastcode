@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -86,12 +85,6 @@ func linksToBulletins(t *testing.T, out string) []string {
 	return hits
 }
 
-// exceptBylinePages drops the hits on Author pages: in a Preview a byline's
-// page lists its draft Bulletins, for the review (ticket 06).
-func exceptBylinePages(hits []string) []string {
-	return slices.DeleteFunc(hits, func(hit string) bool { return strings.HasPrefix(hit, "/authors/") })
-}
-
 // The switch parses from site.yaml and is off when absent. Its committed
 // value is the Author's to change (ADR-0015), so no test asserts it;
 // scripts/daily/docs_test.go checks site.yaml carries the key.
@@ -138,15 +131,15 @@ func TestBulletinsSwitchOff_ProductionPassesWithADraftAndNothingLinksToIt(t *tes
 	}
 }
 
-// Its byline's page lists the draft in a Preview, for the review (ticket
-// 06); no other page links it.
+// No page links the draft, its byline's page included: the Author reviews
+// it at its own URL.
 func TestBulletinsSwitchOff_PreviewRendersTheDraftButNoPageLinksToIt(t *testing.T) {
 	out := buildtest.MustBuild(t, previewConfig(), buildtest.ValidTree().WithBulletin(buildtest.ValidBulletin()))
 
 	if !buildtest.Exists(out, bulletinURL) {
 		t.Fatalf("draft Bulletin %s was not written in a Preview", bulletinURL)
 	}
-	if hits := exceptBylinePages(linksToBulletins(t, out)); len(hits) > 0 {
+	if hits := linksToBulletins(t, out); len(hits) > 0 {
 		t.Errorf("pages link to Bulletins while bulletins_enabled is off: %v", hits)
 	}
 }

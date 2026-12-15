@@ -190,14 +190,17 @@ func TestBulletinByline_TheNewsArticleNamesTheBylineAsAnOrganizationAndHastCodeA
 	}
 }
 
-// Each beat byline's page lists its Bulletins: a draft only in a Preview,
-// a live one in Production. Its disclosure is the house-byline one, with no
-// photo, personal link or Person. It says named Reviewers verify only
-// while site.yaml lists one (ADR-0021, ticket 10); with none it says what
-// the nine older profiles say, the one person behind HastCode.
+// Each beat byline's page lists its live Bulletins only: like every other
+// page it never links a draft, in a Preview either, and lists none while
+// bulletins_enabled is off (ADR-0015). Its
+// disclosure is the house-byline one, with no photo, personal link or
+// Person. It says named Reviewers verify only while site.yaml lists one
+// (ADR-0021); with none it says the one person behind HastCode verifies.
 func TestBulletinByline_EachBylinesPageListsItsBulletinsAndSaysItIsAHouseName(t *testing.T) {
 	live, liveCfg := liveBulletin()
 	liveCfg.BulletinsEnabled = true
+	previewOn := previewConfig()
+	previewOn.BulletinsEnabled = true
 
 	for _, bb := range beatBylines {
 		for name, tc := range map[string]struct {
@@ -205,9 +208,10 @@ func TestBulletinByline_EachBylinesPageListsItsBulletinsAndSaysItIsAHouseName(t 
 			draft  bool
 			listed bool
 		}{
-			"draft in a Preview":  {previewConfig(), true, true},
-			"draft in Production": {buildtest.Config(), true, false},
-			"live Bulletin":       {liveCfg, false, true},
+			"draft in a Preview, switch off": {previewConfig(), true, false},
+			"draft in a Preview, switch on":  {previewOn, true, false},
+			"draft in Production":            {buildtest.Config(), true, false},
+			"live Bulletin":                  {liveCfg, false, true},
 		} {
 			b := beatBulletin(bb)
 			if !tc.draft {
