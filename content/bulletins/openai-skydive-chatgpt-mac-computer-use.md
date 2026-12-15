@@ -9,6 +9,8 @@ title: "ChatGPT Skydive usage limits: 2.7 to 25 hours a week on Mac"
 description: "Skydive, OpenAI's faster computer use for the ChatGPT Mac app, draws on existing ChatGPT and Codex limits. Update the app and budget the hours."
 tags: ["ai-platforms", "openai", "computer-use", "usage-limits"]
 published: "2026-12-16T00:18:38+05:30"
+verified: 2026-12-16
+reviewer: johan-s
 lead_published: "2026-12-14T13:30:00+05:30"
 author: anjali-subramanian
 source_url: "https://openai.com/index/meet-skydive/"
@@ -16,7 +18,6 @@ source_url: "https://openai.com/index/meet-skydive/"
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

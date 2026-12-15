@@ -9,14 +9,15 @@ kind: concept
 vertical: infrastructure-cloud
 tags: ["power-smoothing", "ai-infrastructure", "datacenter-power", "energy-storage", "gpu-clusters"]
 published: "2026-12-16T00:17:32+05:30"
-reviewed: "2026-12-16T00:17:32+05:30"
+verified: 2026-12-16
+reviewer: johan-s
+reviewed: "2026-12-16T00:33:43+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [meta-prometheus-supercluster]
-draft: true
 ---
 
 Meta's [Prometheus supercluster](/ai-ml-systems/meta-prometheus-supercluster/) trains frontier models on GPUs that compute, then communicate, in step. Meta reports [load fluctuations of 30-40% within the cluster](https://engineering.fb.com/2026/10/19/data-center-engineering/inside-prometheus-meta-gigawatt-scale-supercluster/), and a major job starting or pausing can shift more than tens of megawatts in seconds. Engineers from Microsoft, OpenAI and NVIDIA traced the same swing [on DGX-H100 racks](https://arxiv.org/html/2508.14318v2#S1.F1). Its energy sits [between 0.2 and 3 Hz](https://arxiv.org/html/2508.14318v2#S3.SS1), a band where long power lines and nearby power plants have resonances of their own. Their answer comes in layers: fill the idle gaps with work, hold each GPU above a power floor, and buffer the rest in rack-level energy storage. This piece puts the swing beside the grid bands it must stay out of, then shows what each layer damps, what it wastes and where it runs out.
