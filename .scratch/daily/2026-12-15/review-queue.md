@@ -934,3 +934,114 @@ Reviewer: __
 
 </details>
 
+## Run 20261215-181600
+
+### Merkle Tree Certificates: how issuing by logging shrinks TLS
+
+`content/explainers/apis-networking/merkle-tree-certificates.md` · concept · 2300 words · fact-checker: 72 claims checked, 14 fixed, 1 removed
+
+**Asked for** (`make write`):
+- Topic: `post-quantum cybersecurity`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: merkle tree certificates how they work
+- Follow-up queries:
+  - merkle tree certificates vs x.509 certificate chain
+  - landmark-relative vs standalone merkle tree certificate fallback
+  - post-quantum ML-DSA certificate size tls handshake bytes
+  - merkle tree certificates cosigner mirror role
+  - merkle tree certificates chrome quantum-resistant root store 2027
+- Gap: The top results are the IETF PLANTS drafts (several versions with differing terms) and academic papers. None sets out, in one place and in plain terms, what each form of certificate puts on the wire and who signed it. That covers a classical X.509 chain with SCTs, a post-quantum ML-DSA chain, a standalone MTC and a landmark-relative MTC. Nor do they say when a client must fall back from the small form to the large one, or that the server's ML-DSA public key and handshake signature remain.
+- Artifact: One table, one row per form: classical ECDSA chain with two SCTs, ML-DSA X.509 chain with two SCTs, standalone MTC, landmark-relative MTC. Columns: signatures carried, who signs each, what the client must already hold (roots, landmarks), bytes of authentication overhead, and when that form is used or falls back. Every byte count carries its unit and links its Source: the draft's 7,260 and 9,927 bytes for ML-DSA-44 and ML-DSA-65, and Cloudflare's under 1 kB inclusion proof and about 40x larger signatures.
+
+**Drafter asks you to check:**
+- [ ] Our arithmetic, not stated by any Source: 192 bytes for the classical row (3 × Cloudflare's 64-byte ECDSA-P256 figure; real DER ECDSA signatures run about 70–72 bytes). 5,224 bytes for a standalone MTC (384-byte proof + 2 × 2,420), which assumes the CA cosigner key is also ML-DSA-44. 3,732 bytes for the server's ML-DSA-44 key + CertificateVerify, marked 'we infer'.
+- [ ] Chrome QR Root Program policy details came partly from a fetch summary, not verbatim text: 'Mirroring Cosigner Keys MUST be ML-DSA-44' (§3.1 anchor #31-mirroring-cosigner-key-generation-and-use). Verbatim: the Introduction quote and the §2.4 'MUST provide both Standalone and Landmark-relative' quote. Check every anchor ID on googlechrome.github.io/chromerootprogram/cqrp/policy/. The old /cqrp/draft-policy/ URL now redirects there.
+- [ ] The 'at least two cosignatures' rule is cited to Cloudflare's post, which quoted Chrome's draft policy. Confirm policy 1.0.0 still says this.
+- [ ] Cloudflare Lead has no visible byline (the sidebar shows Mari Galicer). Sources credits 'Cloudflare'. Confirm the author.
+- [ ] Lead heading anchors were not checked, so Cloudflare links have no #fragment. Draft-09 anchors (#section-1-2, #section-6.5-5/6/7, #section-6.4.2-3, #section-8.2-1/5/6, #section-8.2.1-8/10, #section-10.4-1/2, #section-10.1.2-2, #section-5.2-6, #section-3-1, #section-3-9.3.1, #section-3-9.4.1, #section-3-4.3.2.2.1, #section-6.2-4/5, #section-2.1-2.2.1, #section-12.2-1, #appendix-C) came from the fetch: spot-check them.
+- [ ] The bootstrap-mtc post title renders as 'Keeping the Internet fast and secure- introducing Merkle Tree Certificates'. We normalised it to a colon. Its authors (Valenta, Gonçalves, Westerbaan) come from the author sidebar.
+- [ ] RFC 9954 §1.2/§1.3 quote and link were reused from the live hybrid-post-quantum-key-exchange Piece, not re-fetched in this session.
+- [ ] '9% faster' at median: Cloudflare does not say which time it measured (handshake vs TTFB). The Piece says so. The caveat that most of the gain came from intermediate elision is a paraphrase.
+- [ ] The experiment's start date was not found. The hook says only that Cloudflare wound it down in August 2026 ('began winding down … last month (August 2026)').
+- [ ] The Lead links two draft names (draft-ietf-plants-merkle-tree-certs and draft-ietf-transcert-merkle-tree-certs). The Piece cites plants-09 (2 Dec 2026, in WG Last Call).
+- [ ] The draft gives no figure for how long browsers take to receive new landmark subtrees. The Piece says so rather than estimating it.
+
+**Fact-checker could not confirm:**
+- [ ] Cloudflare Lead (pq-ca-with-mtcs) author: only name in the author block is Mari Galicer, but there is no visible byline and the JSON-LD has no author field; Sources still credits 'Cloudflare'
+- [ ] Cloudflare blog heading anchor ids not exposed by the fetch; Cloudflare links remain without #fragment
+- [ ] 5,224-byte standalone figure assumes the CA cosigner key is ML-DSA-44; Chrome policy mandates ML-DSA-44 only for mirroring cosigner keys
+- [ ] bootstrap-mtc title renders 'secure- introducing'; Piece normalises it to a colon
+- [ ] Diagram's 'Update service (browser vendor)' participant is our framing; the draft says only that landmark subtrees are predistributed in the background
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Hook: 'wound down in August 2026' -> 'began winding down in August 2026' (Cloudflare: 'began winding down the experiment last month (August 2026)')
+- Fixed: Hook: unlinked CA-signs-checkpoint clause linked to Cloudflare; 'A cosigner countersigns that checkpoint' -> linked 'Cosigners then vouch for the log' (draft #section-3-1)
+- Fixed: Glossary: removed unsupported claim that Cloudflare calls a cosigned checkpoint a 'cosigned tree head' (post never equates them)
+- Fixed: Glossary: Cosigner and Inclusion proof definitions aligned to draft #section-2.1 wording ('signs views of an issuance log, to assert correct operation'; 'sequence of hashes that ... proves some entry is contained in some checkpoint or subtree')
+- Fixed: MTCProof fields: added missing 'extensions' field (draft #section-6.2-8)
+- Fixed: 'signatures ... nothing in a landmark-relative one' -> landmark-relative 'can omit them', linked #section-6.4-1 (draft says MAY include cosignatures)
+- Fixed: Landmark allocation: 'at most once per interval' -> 'at most once per time interval' linked #section-6.4.2-2.4.1
+- Fixed: Standalone MTC size: '5,224 bytes' -> 'about 5,224 bytes' (our arithmetic omits cosignature framing)
+- Fixed: Mirroring cosigner: 'keeps its own copy' linked to C2SP tlog-mirror; 'only appends' -> view consistency linked #section-5.3.2-3; 'at lower cost' (not in #section-10.1.2-2) -> 'comparable, if not cheaper' linked #section-10.2-2
+- Fixed: Two-cosignature rule: re-cited from Cloudflare's summary of the draft policy to Chrome policy 1.0.0 #245-criteria-for-chrome-usability, scoped to standalone certificates; Cloudflare 'plans to run a cosigner' -> 'will implement its mirroring cosigner' (post wording)
+- Fixed: #section-8.2-6: 'We infer the reason' replaced by the draft's own stated GREASE reason, quoted short and verbatim
+- Fixed: 'Renewing early leaves time for the next landmark...' marked 'We infer' (no Source states it)
+- Fixed: 'A CT log accepts certificates from anyone and returns a signed promise per entry' (unsupported) -> linked draft facts #section-1-3 and #section-1-1
+- Fixed: Sources: RFC 9954 entry given title, authors and date (Hybrid Key Exchange in TLS 1.3, Stebila/Fluhrer/Gueron, July 2026)
+- Removed: Parenthetical: Cloudflare's post calls a cosigned checkpoint a 'cosigned tree head' (not supported)
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
