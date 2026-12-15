@@ -34,7 +34,7 @@ same_as: []
 # page links to Bulletins, the beat bylines' profiles included; Previews
 # and make dev still render each draft Bulletin at its own URL for review.
 # Only the Author turns it on.
-bulletins_enabled: false
+bulletins_enabled: true
 # Owner (ADR-0015): enter the AdSense account holder's name here, as it
 # should appear to Readers, e.g. owner_name: "First Last". The About page
 # then names the owner under "Who writes HastCode" as the one person who
