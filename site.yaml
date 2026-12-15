@@ -42,7 +42,7 @@ bulletins_enabled: false
 # bylines. Only the Author fills it in. While blank, every build warns
 # (owner-name) and the section lists the bylines but names nobody; with
 # bulletins_enabled true, a blank name fails a Production build.
-owner_name: ""
+owner_name: "Rahul P"
 # The verifier (ADR-0019): with owner_name filled in, every Piece with a
 # verified: date shows "Verified by <owner_name> on <that date>", and its
 # structured data names that person as reviewedBy. owner_same_as are their
@@ -72,7 +72,11 @@ owner_same_as: []
 # name one. From then on About names each Reviewer with their profiles and
 # says they verify, as do the Editorial Policy and the Bulletin bylines'
 # profiles; while none is listed, those pages say the Author verifies.
-reviewers: []
+reviewers:
+  - id: johan-s
+    name: Johan S
+  - id: kati
+    name: Kati
 # House Bylines (ADR-0019): the Author file (content/authors/<slug>.md) a
 # new Piece is credited to, by area. make lead writes it into a skeleton's
 # author. Each Vertical's Explainers take its byline; every Brief takes
