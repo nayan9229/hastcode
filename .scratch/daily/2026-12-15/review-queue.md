@@ -1045,3 +1045,125 @@ Reviewer: __
 
 </details>
 
+## Run 20261215-181653
+
+### Composio OAuth tokens: envelope encryption after the May breach
+
+`content/explainers/infrastructure-cloud/composio-credential-isolation.md` · case-study · 2450 words · fact-checker: 78 claims checked, 15 fixed, 3 removed
+
+**Asked for** (`make write`):
+- Topic: `Composio`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: composio oauth token security envelope encryption
+- Follow-up queries:
+  - composio may 2026 breach what happened
+  - composio proxy execute how it works
+  - composio api keys hashed what if leaked
+  - composio customer managed kms credential proxy
+  - composio ip allowlist api key 403
+  - envelope encryption per-tenant key kms oauth tokens
+- Gap: The top results split in two. Third-party write-ups of the May 2026 incident give counts and a timeline but no design, and Composio's own pages list the controls one by one. None shows in one place where the plaintext provider token exists on each path: default Composio Cloud, Proxy Execute, customer-managed KMS, and BYOC. None says which control limits what when a Composio API key leaks, when the token store is copied, or when the execution runtime is compromised, and none states what no control stops: an agent misusing scopes it legitimately holds, or a deleted connection that is not revoked at the provider.
+- Artifact: A Mermaid control-plane vs data-plane map of one tool call from app → Composio API → execution runtime (decrypt with per-org key unwrapped by KMS KEK) → provider API. It marks where the token is plaintext, and has a dashed branch for the customer-managed KMS proxy in the customer's cloud. Beside it, a blast-radius table: rows for leaked Composio API key, copied token store, compromised runtime, and agent misusing granted scopes; columns for what the attacker gets and the control that limits it (hash-only keys + IP allowlist with 403, AES-256-GCM envelope encryption + KMS KEK, customer-managed KMS, session scopes/approval). Each cell is linked to the Source. The Source's figures (≈0.3% of active connections, 5,001 GitHub connections, 5,241 API keys) are kept with the post's caveat that these are different categories.
+
+**Drafter asks you to check:**
+- [ ] Anchors on the Lead (#envelope-encryption, #hashed-api-keys, #proxy-execute, #customer-managed-kms, #ip-allowlisting, #appsecure-verification) and on the incident page (#v-2026-05-27-17-26-*, #credential-access-and-encryption, #independent-review) came from in-page link targets. Confirm each one resolves.
+- [ ] Several claims that link only once per paragraph or section are covered by that link, not repeated, to keep the page under the size cap. These include the blast-radius table, which links only its last row and says its Sources are in the sections above. Check each claim against its paragraph's Source.
+- [ ] Our arithmetic: GitHub is 5,001 of 5,042 connections in the bulletin's per-toolkit table (about 99%). The 5,042 is our sum of the table rows as read through a fetch tool. Recount it on the live page (May 27 copy, 'Who is impacted').
+- [ ] 5,241 API keys: the Lead says 'potentially exposed'; the May bulletin says an auxiliary cache service the attacker likely had access to 'had 5,241 API keys during the breach window'. The draft uses both, credited separately. Check the wording.
+- [ ] Key deletion times are given as the bulletin states them ('11:00 PM PST', 22 and 23 May). In May that is really PDT, and the page's own UTC conversion (6:00 AM UTC) matches PDT. We did not convert. 'The response left customers one day' is our reading of the two times.
+- [ ] 'Gmail OAuth tokens of Composio employees': the bulletin says 'certain Composio employees' in the May 25/27 copies and 'a certain Composio employee' in the May 23 copies.
+- [ ] 'The attacker's 24 IP addresses' comes from the IOC section count as read through a fetch tool. Recount it.
+- [ ] BYOC: the Lead never names BYOC. The BYOC row and paragraph rest on docs.composio.dev/docs/security/token-custody#deployment-options (Enterprise; AWS, Google Cloud or Azure; credentials stored and decrypted in the customer's account). The docs do not say who holds BYOC key material, and the draft says so.
+- [ ] The architecture post (Brendan O'Leary, 9 Sep 2026) is the Source for: the runtime retains no credential afterward; one container per execution; the KEK 'rotates on its own schedule'; raw tokens 'would bypass Composio's execution logs and policies'; master-key revocation kills every credential; '?revoke_on_delete=true' defaults to false. Its section anchors other than #question-one-can-your-staff-read-our-tokens were not visible, so those claims link the bare URL.
+- [ ] Inferences labelled in the text: Proxy Execute plaintext sits in the same runtime; which service calls KMS; the IP check runs at the edge; a per-organization key limits one unwrapped key to one organization; the customer proxy attaches the token itself; master-key revocation also stops healthy connections.
+- [ ] The diagram omits the refresh-token decrypt location (orchestration does 'token refresh'; no Source says where it is decrypted). The text says so.
+- [ ] Proxy Execute permission names ('Session tool execution' / 'Proxy execute (Legacy)', Write only) come from the permissions docs. The 403 for toolkits with tool lists or hint filters is ToolRouterV2_ProxyExecutionDisabled per the Proxy Execute docs.
+- [ ] Approval settings are described as experimental, per docs/sessions/tool-access. The architecture post says 'Human approval is yours to build'; the draft follows the docs.
+- [ ] NIST SP 800-38D URL (csrc.nist.gov/pubs/sp/800/38/d/final) was not fetched. It is cited only to define GCM. Confirm it resolves.
+- [ ] The June 4 changelog (docs.composio.dev/reference/changelog#2026-06-04) returned 404, so the draft gives no dates for when token redaction, scoped keys or allowlisting shipped.
+- [ ] Every follow-up query is answered from first-party Sources; none was dropped. 'Envelope encryption per-tenant key kms oauth tokens' is answered for Composio's design only, with GCM defined from NIST.
+- [ ] related: lists github-nx-console-token-breach and bee-zero-operator-access, both live. The Nx Console piece is also linked inline in the close.
+
+**Fact-checker could not confirm:**
+- [ ] DOM ids for the architecture post's #question-one-can-your-staff-read-our-tokens and the Lead's six anchors: the fetch tool strips id= attributes. The heading slugs match, and the Lead's own in-page links use these targets. Check them in a browser.
+- [ ] Bulletin anchors (#v-2026-05-27-17-26-*, #credential-access-and-encryption, #independent-review) were confirmed as in-page link targets, not as DOM ids. The bulletin fetch was cut at about 40K of 110K characters, though the whole May 27 block was read word for word.
+- [ ] The May 23 and May 25 bulletin wording on Gmail (singular or plural 'employee') was not in the part read. The draft now follows the May 27 copy.
+- [ ] The bulletin says '11:00 PM PST' with a UTC conversion (6:00 AM UTC) that only matches PDT. The draft keeps the bulletin's 'PST' as written.
+- [ ] 'One container per execution' and the edge handling 'authentication' come from the architecture post's text diagram. They are cited to the bare post or the #question-one anchor.
+- [ ] NIST SP 800-38D resolves and calls GCM 'authenticated encryption with associated data'. 'Detects tampering' is our gloss, not NIST's words.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Proxy Execute section: replaced the made-up quote "A `readOnlyHint` filter is not a read-only policy for proxy calls" (on none of the four docs pages) with the docs' real reason, quoted: "A proxy request names an endpoint, not a tool". Also dropped the wording that hint filters 'do not reach' proxy calls. The docs say such calls are refused.
+- Fixed: IP allowlisting: removed 'Today it is opt-in' (no Source says it). The two-weeks restriction now links the bulletin's 'Things we have done so far' (May 27 copy). 'Customers still need to configure restrictions for their workloads' now links the Lead's #ip-allowlisting.
+- Fixed: API-key connections: 'must be rotated at the provider, because Composio cannot revoke them' changed to the bulletin's wording: Composio 'cannot revoke for you', advice to revoke and rotate at the provider. Link moved to #v-2026-05-27-17-26-recommendations.
+- Fixed: Key deletion: 'deleted from 11:00 PM PST on 23 May' changed to 'at'. 'Projects without new keys broke' changed to 'production projects that did not rotate to new keys would break', linked to the Recommendations section. 'Left customers one day' is now labelled as our reading.
+- Fixed: Gmail: 'Gmail OAuth tokens of Composio employees' changed to 'the Gmail OAuth token of certain Composio employees', as the May 27 copy has it.
+- Fixed: Intro: the claim that the app and model never receive the token is now limited to the default Composio Cloud, as the Lead says, and linked to #envelope-encryption.
+- Fixed: Description: 'only in a per-call runtime' changed to 'only at execution time'. It was wrong for the customer-managed-key proxy.
+- Fixed: TL;DR: 'Proxy Execute reaches any endpoint' changed to 'endpoints that have no predefined tool'. Calls are limited to the connection's domain.
+- Fixed: Hashed keys: 'which Composio must decrypt to call providers' changed to the Lead's 'must use to authenticate provider requests', with a link.
+- Fixed: 'The project is the isolation boundary' (no Source) replaced with the token-custody statement that a key for one project cannot use another project's connected accounts, with a link.
+- Fixed: Edge or control-plane placement of the IP check is now labelled 'we infer', with a link to the architecture post.
+- Fixed: Envelope section: removed a near-verbatim, unquoted Lead sentence. The ciphertext and KMS-unwrap reasoning is now labelled 'we infer'.
+- Fixed: Proxy Execute section: the near-verbatim, unquoted Lead sentence is now paraphrased. Same for the action-permissions bullet on unfiltered toolkits.
+- Fixed: Added the missing links: the FAQ fix (no IP restriction), the 5,241 cache-service claim (#who-is-impacted), the 'four layers' quote (action-permissions page, where the quote actually sits), and the August 2026 whitepaper.
+- Fixed: Split one 32-word sentence (sentence-length warning).
+- Removed: 'Today it is opt-in.' (IP allowlisting): no Source
+- Removed: The made-up quote "A `readOnlyHint` filter is not a read-only policy for proxy calls."
+- Removed: 'the project is the isolation boundary' (replaced with sourced wording)
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
