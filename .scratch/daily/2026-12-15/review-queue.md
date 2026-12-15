@@ -609,3 +609,102 @@ Reviewer: __
 
 </details>
 
+## Run 20261215-175537
+
+### Windows Insider builds drop Legacy BIOS: UEFI only from January 2027
+
+`content/bulletins/windows-insider-builds-drop-legacy-bios.md` · bulletin · 221 words · fact-checker: 16 claims checked, 4 fixed, 1 removed
+
+**Asked for** (`make write`):
+- Keyword: `microsoft dropping legacy bios 2027`
+
+**Publish within 72 hours of the Lead's date**, by 2026-12-17 05:30 IST (`lead_published` plus 72 hours). A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.
+
+Source: https://blogs.windows.com/windows-insider/2026/12/14/announcing-new-builds-for-11-december-2026/ · beat `os-browsers-and-runtimes`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: windows insider builds legacy bios uefi only january 2027
+- Follow-up queries:
+  - how to check if my pc uses legacy bios or uefi msinfo32 bios mode
+  - hyper-v generation 1 vm windows insider builds stop
+  - does legacy bios removal affect current windows 11 versions
+  - windows insider legacy bios devices no longer offered new builds
+  - keep receiving windows insider builds uefi or generation 2 vm
+- Gap: Coverage from the same day mixes up the January 2027 Insider-only step with claims about a named next release (27H2) that the Source never makes. It also does not say clearly who is affected when: released versions are untouched. Searches turn up nothing that links the Gen1 VM check and the msinfo32 BIOS Mode check to this change. No top result has one table covering each machine type: whether it is still offered new builds, how to check it, and what to do.
+- Artifact: An 'am I affected' table with one row each for: physical PC with BIOS Mode Legacy, physical PC with BIOS Mode UEFI, Hyper-V Generation 1 VM, Hyper-V Generation 2 VM, and a machine running a released Windows version. Columns: offered new Insider builds from early January 2027 (yes/no), whether new builds start on it, how to check (msinfo32 BIOS Mode, VM generation), and the action (none; move to a UEFI device; use a Generation 2 VM). Every cell is linked to the Windows Insider Blog post of 14 December 2026.
+
+**Drafter asks you to check:**
+- [ ] Date: the post says only "Starting in early January 2027". No exact day is given, so none appears in the Piece.
+- [ ] Effects: check the exact wording that Legacy BIOS devices "will no longer be offered new builds" and that "new builds will not start up on these devices". Hyper-V Generation 1 VMs are named as included.
+- [ ] Check: msinfo32 BIOS Mode "Legacy" means the device is affected. The post does not say what BIOS Mode reads on a UEFI device, so that row says "PC with UEFI firmware" and quotes no msinfo32 value.
+- [ ] The Yes/Yes cells for UEFI PCs and Generation 2 VMs come from the post's advice to keep flighting on a UEFI device or a Generation 2 VM. The post never says in so many words that new builds are offered to and start on them. Confirm you accept that reading.
+- [ ] Left out, Source silent: how to see a Hyper-V VM's generation (for example in Hyper-V Manager) is not in the post. So 'how to check' for the VM rows is only the generation named in the row.
+- [ ] Left out, Source silent: what happens to an Insider build already installed on a Legacy BIOS machine after January. The post says nothing, and the Piece claims nothing.
+- [ ] Left out, Source silent: the BIOS notice names no Insider channel (Canary, Dev, Beta and so on). The Piece says only 'Windows Insider Preview builds'.
+- [ ] Released versions: the Piece says "Released versions of Windows are not affected" as the post does. Why it matters quotes "applies to future Windows releases only", the Piece's one quote, and says the post names no release. 27H2 does not appear in the post and is not mentioned.
+- [ ] Table shape: the table has 4 columns (Machine, Offered builds, Builds start, Action). Kenji Hallberg's style guide allows 3 at most, and the aim asked for a separate how-to-check column. As a compromise, the check is folded into the row labels (BIOS Mode Legacy, UEFI firmware, VM generation). Decide whether to keep 4 columns or merge further.
+- [ ] Why it matters has two inferences, each marked 'we infer' or worded as our analysis: that the cost falls on test labs, and that the machines to replace are older compatibility-test PCs and Generation 1 VM templates.
+- [ ] Metadata: the post's URL slug reads '11-december-2026', but its title and date say 14 December 2026. source_url and lead_published (2026-12-14T05:30:00+05:30) are kept as given. Confirm the post's own timestamp.
+- [ ] Title is 68 characters, a little over the checklist's ~65. Tags after the beat: windows, uefi, hyper-v.
+
+**Fact-checker could not confirm:**
+- [ ] lead_published time 05:30+05:30 (00:00 UTC): the post shows 'published December 14, 2026' but the fetch returned converted text with no machine-readable timestamp, so the hour and offset could not be checked. Kept as given. The 14 December date and the H1 'Announcing new builds for 14 December 2026' are confirmed; the URL slug's '11-december' is the post's own.
+- [ ] The brief said 'no author', but the bulletin guide and site.yaml bylines.bulletins map os-browsers-and-runtimes to kenji-hallberg, and the build fails without it (byline-area). author: kenji-hallberg is kept as written by make lead. The Author should confirm.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What changed".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Bulletin is 250 words at most, headings included (`bulletin-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the document restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Table cut from 4 columns to 3 (Machine | From early January 2027 | Action), as Kenji Hallberg's style guide allows at most 3. This also drops the unsourced Yes/Yes cells for UEFI PCs and Generation 2 VMs.
+- Fixed: The UEFI PC and Generation 2 VM rows are merged into one row that says 'Keeps flighting'. That follows the post's own wording: 'To keep flighting after the change, use a device that starts up with UEFI firmware or a Generation 2 VM.' It does not assert that builds are offered and start, which the post never says.
+- Fixed: Legacy BIOS and Generation 1 cells now read 'Not offered; new builds will not start', which matches the post's 'will no longer be offered new builds' and 'new builds will not start up on these devices'.
+- Fixed: Why it matters: 'The cost lands in test labs, not production fleets' was an inference stated as fact. It now opens with 'We infer'. The two inferences are merged into one sentence, and the release-naming point is joined to the quote sentence, so the section has 3 sentences as the guide asks.
+- Removed: Separate Yes/Yes 'Offered builds' and 'Builds start' cells for UEFI PCs and Hyper-V Generation 2 VMs: the post does not state them.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
