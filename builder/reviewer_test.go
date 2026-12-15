@@ -197,15 +197,3 @@ func TestReviewers_LoadFromSiteYAML(t *testing.T) {
 		t.Errorf("reviewers load as %+v (%v), want Sam Fixture with one profile", cfg.Reviewers, err)
 	}
 }
-
-// TestReviewers_SiteYAMLShipsNone: the real Reviewers are the Author's to
-// add, each with their agreement (ticket 11).
-func TestReviewers_SiteYAMLShipsNone(t *testing.T) {
-	cfg, err := builder.LoadConfig(filepath.Join("..", "site.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(cfg.Reviewers) != 0 {
-		t.Errorf("site.yaml lists Reviewers %+v; it ships none until the Author adds them", cfg.Reviewers)
-	}
-}

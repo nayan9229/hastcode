@@ -525,12 +525,27 @@ func TestWrite_TheDraftCountsAgainstTheDailyCaps(t *testing.T) {
 	if want := "today " + today + " has 0 Explainer and Brief slot(s) open"; !strings.Contains(out, want) {
 		t.Errorf("the plan does not say %q:\n%s", want, out)
 	}
-	cmd := exec.Command(release, "-content", "content", "-site", "site.yaml", "-dry")
+	cmd := exec.Command(release, append([]string{"-content", "content", "-site", "site.yaml", "-dry"}, reviewerFlag(t, root)...)...)
 	cmd.Dir = root
 	held, _ := cmd.CombinedOutput()
 	if want := "explainers/distributed-systems/retry-budgets.md is held: " + today + " has no slot left"; !strings.Contains(string(held), want) {
 		t.Errorf("the release step does not hold the draft over the cap (want %q):\n%s", want, held)
 	}
+}
+
+// reviewerFlag names the first Reviewer the repo's site.yaml (copied into
+// root) lists, which a release requires once any is listed (ADR-0021); none
+// while it lists none.
+func reviewerFlag(t *testing.T, root string) []string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, "site.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := regexp.MustCompile(`(?m)^reviewers:\n\s+- id: (\S+)`).FindSubmatch(data); m != nil {
+		return []string{"-reviewer", string(m[1])}
+	}
+	return nil
 }
 
 // The Makefile passes the Author's values to make write, to the skeleton
