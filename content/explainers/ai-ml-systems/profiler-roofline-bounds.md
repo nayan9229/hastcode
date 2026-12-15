@@ -9,14 +9,15 @@ kind: concept
 vertical: ai-ml-systems
 tags: ["roofline", "profiling", "all-reduce", "tensor-parallelism", "vllm"]
 published: "2026-12-14T22:48:02+05:30"
-reviewed: "2026-12-14T22:48:02+05:30"
+verified: 2026-12-15
+reviewer: johan-s
+reviewed: "2026-12-15T23:08:15+05:30"
 author: priya-castellan
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [expert-parallelism, disaggregated-inference]
-draft: true
 ---
 
 An AMD team profiled vLLM serving gpt-oss-120b on eight MI355X GPUs, and the trace blamed all-reduce: at TP8, collective ranges took [roughly half of the profiled step](https://vllm.ai/blog/2026-12-15-when-the-trace-blamed-all-reduce#when-the-profiling-trace-blamed-all-reduce). A bound check rejected that blame. Moving the all-reduce's bytes at the bandwidth the machine sustains takes [0.16 to 0.26 ms](https://vllm.ai/blog/2026-12-15-when-the-trace-blamed-all-reduce#tldr), yet the ranks waited 7.81 ms. The missing time sat in [130 to 160 ms host gaps](https://vllm.ai/blog/2026-12-15-when-the-trace-blamed-all-reduce#tldr), caused by incomplete HIP graph capture and CPU contention.

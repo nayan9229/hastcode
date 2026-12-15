@@ -8,7 +8,9 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["incident-response", "supply-chain", "github-actions", "secrets", "github"]
 published: "2026-12-13T22:48:01+05:30"
-reviewed: "2026-12-13T22:48:01+05:30"
+verified: 2026-12-15
+reviewer: johan-s
+reviewed: "2026-12-15T23:08:15+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -16,7 +18,6 @@ author: kofi-lindqvist
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 A malicious Nx Console 18.95.0 auto-updated on one GitHub employee's laptop. At about 15:21 UTC on 18 May 2026, it [sent that employee's GitHub CLI OAuth token to the attacker](https://blog.github.com/security/update-on-the-may-2026-github-security-incident/#what-happened). The token pushed secret-printing GitHub Actions workflows into internal repositories. By the end, the attacker had [run them in 11 repositories and copied about 4,300](https://blog.github.com/security/update-on-the-may-2026-github-security-incident/#summary). This is that chain in UTC, and which control held at each step.

@@ -9,7 +9,9 @@ kind: comparison
 vertical: languages-runtimes
 tags: ["python", "c-extensions", "stable-abi", "free-threading", "packaging"]
 published: "2026-12-15T22:48:01+05:30"
-reviewed: "2026-12-15T22:48:01+05:30"
+verified: 2026-12-15
+reviewer: johan-s
+reviewed: "2026-12-15T23:08:15+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +19,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
-draft: true
 ---
 
 In Python 3.15, "instead of a Stable ABI, we now have _two_ Stable ABIs," [writes Petr Viktorin on Python Insider](https://blog.python.org/2026/12/abi3t/). The classic one, `abi3`, now promises to load only on builds that keep the GIL. The new one, `abi3t` from [PEP 803](https://peps.python.org/pep-0803/#abstract), hides the `PyObject` layout. One wheel tagged `abi3.abi3t` then loads on both GIL and free-threaded builds of 3.15 and later, at the price of source changes. Version-specific wheels need no changes, but one build per Python version and per build type.

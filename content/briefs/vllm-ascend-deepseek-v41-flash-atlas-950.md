@@ -7,6 +7,8 @@ title: "vLLM Ascend on Atlas 950: wider expert parallelism, faster decode"
 description: "DeepSeek-V4.1-Flash on Atlas 950 decoded 93.7% more tokens per NPU at DEP64 than DEP8: each NPU held 7 experts, not 49."
 tags: ["expert-parallelism", "mixture-of-experts", "llm-inference", "vllm"]
 published: "2026-12-15T22:48:00+05:30"
+verified: 2026-12-15
+reviewer: johan-s
 author: selin-ardent
 source_url: "https://vllm.ai/blog/2026-12-14-atlas-950-superpod-deepseek-v41-flash"
 explainers: [expert-parallelism]
@@ -17,7 +19,6 @@ explainers: [expert-parallelism]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 sources: [{title: "Day 6: One More Thing, DeepSeek-V3/R1 Inference System Overview", url: "https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md"}]
-draft: true
 ---
 
 ## What happened

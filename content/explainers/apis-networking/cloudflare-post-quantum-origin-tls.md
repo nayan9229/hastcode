@@ -8,14 +8,15 @@ kind: case-study
 vertical: apis-networking
 tags: ["post-quantum", "tls", "ml-kem", "ml-dsa", "cloudflare"]
 published: "2026-12-14T22:48:02+05:30"
-reviewed: "2026-12-14T22:48:02+05:30"
+verified: 2026-12-15
+reviewer: johan-s
+reviewed: "2026-12-15T23:08:15+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [hybrid-post-quantum-key-exchange, http-connection-reuse]
-draft: true
 ---
 
 A request to a site behind Cloudflare rides on [two separate TLS connections](https://blog.cloudflare.com/pq-your-domain/), and in December 2026 they are not equally safe. [Over 70% of browser traffic](https://blog.cloudflare.com/pq-your-domain/) reaching Cloudflare uses the post-quantum key agreement X25519MLKEM768. On the hop to customer origins, [more than 30% of traffic](https://blog.cloudflare.com/pq-your-domain/) does. Cloudflare closes that gap with a monthly scan, an enforcement mode, Cloudflare Tunnel and ML-DSA certificates. We follow one request hop by hop, and mark what is post-quantum, what stays classical and what fails.
