@@ -7,8 +7,8 @@ description: "Skydive turns each host's links, bridges and flows into one Gremli
 kind: case-study
 vertical: apis-networking
 tags: ["network-observability", "topology", "flow-capture", "gremlin", "skydive"]
-published: "2026-12-15T23:26:25+05:30"
-reviewed: "2026-12-15T23:26:25+05:30"
+published: "2026-12-11T23:26:25+05:30"
+reviewed: "2026-12-11T23:26:25+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.

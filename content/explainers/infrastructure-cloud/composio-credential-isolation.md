@@ -8,8 +8,8 @@ description: "Composio decrypts OAuth tokens only at execution time, so apps and
 kind: case-study
 vertical: infrastructure-cloud
 tags: ["security", "encryption", "kms", "ai-agents", "composio"]
-published: "2026-12-15T23:48:46+05:30"
-reviewed: "2026-12-15T23:48:46+05:30"
+published: "2026-12-06T23:48:46+05:30"
+reviewed: "2026-12-06T23:48:46+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.

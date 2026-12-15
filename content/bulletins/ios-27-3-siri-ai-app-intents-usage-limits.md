@@ -11,6 +11,7 @@ tags: ["os-browsers-and-runtimes", "ios", "siri", "apple-intelligence"]
 published: "2026-12-15T23:35:38+05:30"
 lead_published: "2026-12-14T13:30:00+05:30"
 author: kenji-hallberg
+verified: 2026-12-16
 source_url: "https://support.apple.com/en-us/149076"
 # Optional: the slug of every Explainer the body links, and no other.
 # explainers: [raft-leader-election]
@@ -18,7 +19,6 @@ source_url: "https://support.apple.com/en-us/149076"
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

@@ -7,8 +7,8 @@ description: "Merkle Tree Certificates swap a chain of post-quantum signatures f
 kind: concept
 vertical: apis-networking
 tags: ["merkle-tree-certificates", "post-quantum", "tls", "ml-dsa", "certificate-transparency"]
-published: "2026-12-15T23:48:11+05:30"
-reviewed: "2026-12-15T23:48:11+05:30"
+published: "2026-12-11T23:48:11+05:30"
+reviewed: "2026-12-11T23:48:11+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.

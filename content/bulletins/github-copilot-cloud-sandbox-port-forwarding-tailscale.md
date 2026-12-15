@@ -8,7 +8,7 @@ title: "GitHub Copilot cloud sandboxes add port forwarding and Tailscale"
 description: "Private port forwarding rolls out in December; a Tailscale link needs a COPILOT_TAILSCALE_AUTH_KEY Agents secret and grants."
 tags: ["cloud-and-developer-tools", "github-copilot", "ai-agents", "tailscale"]
 published: "2026-12-15T22:48:01+05:30"
-verified: 2026-12-15
+verified: 2026-12-16
 reviewer: johan-s
 lead_published: "2026-12-15T21:12:40+05:30"
 author: tomas-eklund
