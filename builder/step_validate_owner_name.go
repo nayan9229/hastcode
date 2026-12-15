@@ -8,8 +8,8 @@ func init() {
 
 // ruleOwnerName: site.yaml's owner_name is blank, so the About page cannot
 // name who is behind HastCode (ADR-0015). Readers of a Bulletin, credited
-// to HastCode rather than a byline, need that name: while bulletins_enabled
-// is on, a blank name is an error in Production. Otherwise it only warns,
+// to a house byline, need the real person behind it: while
+// bulletins_enabled is on, a blank name is an error in Production. Otherwise it only warns,
 // and About's "Who writes HastCode" section lists the house bylines and
 // names nobody, so a daily release is never blocked.
 const ruleOwnerName = "owner-name"
