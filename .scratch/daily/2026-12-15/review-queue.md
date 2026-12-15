@@ -708,3 +708,120 @@ Reviewer: __
 
 </details>
 
+## Run 20261215-175438
+
+### Skydive network topology analyzer: how agents build one graph
+
+`content/explainers/apis-networking/skydive-network-topology-analyzer.md` · case-study · 2350 words · fact-checker: 62 claims checked, 14 fixed, 2 removed
+
+**Asked for** (`make write`):
+- Keyword: `skydive`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: skydive network topology analyzer how it works
+- Follow-up queries:
+  - skydive agent vs analyzer architecture
+  - skydive gremlin topology query
+  - skydive flow capture types afpacket ebpf sflow dpdk
+  - skydive topology probes netlink ovsdb kubernetes
+  - skydive capture interfaces that don't exist yet etcd
+  - skydive elasticsearch topology history
+- Gap: Top results are forks, mirrors, a 2016 slide deck, the Red Hat OpenStack 14 guide and Ansible module docs. None of them traces how a host's netlink and OVSDB events become nodes and edges in the analyzer's global graph, how a capture stored in etcd and matched by Gremlin starts on an interface that appears later, or why the graph's full history lets you troubleshoot interfaces that no longer exist. None states the project's current status (not archived, v0.28.0 latest, last commit July 2024).
+- Artifact: A Mermaid diagram of the path from host to graph: agent probes (netlink, OVSDB, Docker, NetNS, LLDP) and flow capture (AFPacket, PCAP, eBPF, sFlow, DPDK, OVS mirroring) feed the agent's in-memory graph and flow table. Notifications go over WebSocket to the analyzer's global graph, which adds origin and destination to flows. The analyzer writes to the Elasticsearch history store. Captures live in etcd, which agents watch. Gremlin, API and web UI readers sit on top (UI on :8082). Each hop is labelled with what crosses it, linked to the docs' Architecture section.
+
+**Drafter asks you to check:**
+- [ ] Status facts came from the GitHub API and need checking by hand: archived false; latest release v0.28.0 published 2021-08-17; newest commit a4452f2 (merge of PR #2448, OCP template apiVersion) dated 2024-07-17. The repo's pushed_at is 2025-09-19, which conflicts with that commit date. Check the commits page on master before relying on 'July 2024'.
+- [ ] Agent-to-analyzer WebSocket: the docs say only 'Graphs expose notifications over WebSocket connections.' The /ws/agent/topology path comes from code. agent/agent.go#L176 calls pod.NewPod(..., "/ws/agent/topology", g, ...). analyzer/server.go calls hub.NewHub(..., "/ws/agent/topology", ...) at about line 334; the count may be off by one, so that link has no line anchor. That the analyzer merges agents' graphs into one global graph is marked 'we infer'.
+- [ ] Flow transport (WebSocket /ws/agent/flow or UDP via flow.protocol) and the 'batch of one flow for UDP so raw packets fit' comment come from flow/client/flow_client.go, read without line numbers. Verify the comment's wording ('set it to 1 for udp to ensure that the flow can be sent even with rawpackets').
+- [ ] Flow enhancer fields: NodeTID, ANodeTID and BNodeTID are taken from the Gremlin docs' Has keys. flow.proto defines NodeTID but not ANodeTID or BNodeTID. Reading ANodeTID/BNodeTID as origin and destination is marked as our inference. Confirm the Gremlin page really lists all three.
+- [ ] Ports in the ledger come from the docs' examples: OVSDB 6640 (SKYDIVE_OVSDB_REMOTE_PORT, devstack, deployment page), etcd 12379 (devstack and RBAC curl, deployment page), Elasticsearch 9200 (getting-started config), analyzer 8082 (README). The sFlow 6343 example is linked to cli#flow-capture, but I am not sure which page states it. Confirm the page, or drop that cell.
+- [ ] Probe lists: agent probes Docker, Ethtool, LibVirt, LLDP, LXD, NetLINK, NetNS, Neutron, OVSDB, Opencontrail, runC, Socket Information and VPP; analyzer probes Istio, Kubernetes (k8s) and OVN. Check these against #topology-probes-supported. The quote 'from a remote global entity' comes from the docs' 'Probes which extract topological information from a remote global entity are analyzer probes.'
+- [ ] Capture types and their descriptions come from cli#flow-capture. The docs' spellings are kept (eBPF, sFlow). Confirm the CLI flag values match, since the CLI may expect lower case.
+- [ ] The Gremlin code block uses three expressions copied verbatim from the Gremlin docs: G.V().Has('Name', 'br-int', 'Type', 'ovsbridge').Out(), G.V().Has('Name', 'br-int').Flows() and G.At('-1m').V(). G.V().Has('Type', 'ovsbridge') is our own expression in the documented syntax. The docs site carries a 2017 Red Hat copyright and its licence was not confirmed; the repo is Apache-2.0. Decide whether these short expressions need a licence note.
+- [ ] 'At() takes a Unix timestamp, an RFC 1123 date or a Go duration' paraphrases the docs' At section. The At anchor was not confirmed, so the link points to the Gremlin page itself.
+- [ ] Release notes: v0.27.0 'Bump to elasticsearch v7' and v0.28.0 'Introduce Web UI v2' are cited to the releases pages.
+- [ ] The following are labelled as ours or as inferences: agents need elevated host privileges; the cost differences between capture types; the analyzer writes captures to etcd (hop 5); the container-crash times 10:01/10:02 and the new-hypervisor example. The docs give no retention setting and no benchmark, overhead or scale numbers.
+- [ ] The case-study template's 'options weighed' H2 was left out because the Source names no rejected alternatives. The 'problem' section states this.
+- [ ] Internal link /apis-networking/cilium/ and related: [cilium] point to the live Cilium Repo Profile (Hubble flow visibility). Check that the comparison sentence is fair.
+
+**Fact-checker could not confirm:**
+- [ ] Anchor ids could not be read from raw HTML; fetches returned converted markdown. These come from the pages' own nav links: #architecture, #topology-probes-supported, #flow-probes-supported, #flow-capture, #topology-requests, #history-and-datastore, #openstackdevstack, api#capture, api#topologyflow-request. cli#pcap-files is not in any nav. It is consistent with kramdown auto-ids (a '### PCAP files' heading exists) but unverified.
+- [ ] getting-started#openstackdevstack: the agent placed the SKYDIVE_OVSDB_REMOTE_PORT=6640 line in the DevStack parameter list. Confirm it sits under that heading.
+- [ ] v0.28.0 year (2021) and v0.27.0 year (2020) come from the GitHub releases API (published_at). The release HTML pages show only day and month.
+- [ ] analyzer/server.go hub.NewHub(..., "/ws/agent/topology", ...) is at line 333 by the fetch agent's count; the link is left without a line anchor. agent.go L176 (pod.NewPod) and L195-196 (flow.update/expire) are also agent counts from raw text.
+- [ ] The `eBPF` and `sFlow` capture-type spellings follow the docs' list. Whether the CLI accepts or requires lower case was not tested.
+- [ ] The README's 'central agent' read as the analyzer is now marked 'we infer'. The Author may want to confirm or reword it.
+- [ ] Cilium comparison: the /apis-networking/cilium/ Piece exists and is live. It sources Hubble flow visibility and current releases (1.20.x), so the sentence looks fair.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: TL;DR: the Source says 'aims to provide', not 'aims to give'. Linked the probes bullet to #architecture. 'Both reach the analyzer over WebSocket' corrected: flows go over WebSocket or UDP (flow_client.go).
+- Fixed: TL;DR: 'newest commit' changed to 'newest commit on master'. a4452f2 (2024-07-17) is confirmed newest by the commits page and the API, even though pushed_at is 2025-09-19.
+- Fixed: Ledger, OVSDB 6640: the deployment page doesn't mention it. It is in the DevStack parameters (SKYDIVE_OVSDB_REMOTE_PORT=6640), so the link now points to getting-started#openstackdevstack.
+- Fixed: Ledger, 6343: it appears only as the `--target 127.0.0.1:6343` of an ovssflow capture on cli#flow-capture. Cell relabelled 'sFlow target on 6343'.
+- Fixed: API links now go to the specific anchors api#capture and api#topologyflow-request.
+- Fixed: Agent probe spelling: LXD changed to the docs' 'Lxd'.
+- Fixed: sFlow capture type: removed the 'sent by a switch or bridge' gloss. The docs say only 'Socket reading sFlow frames'.
+- Fixed: flow.update/flow.expire link anchored at agent.go#L195-L196. Added that the docs point to the config file.
+- Fixed: Step 3: the README says agents forward 'to a central agent for further analysis' and never names the analyzer. Rewrote it as a short quote plus 'We infer that central agent means the analyzer'. The list of the analyzer's roles is now linked to #architecture and the README.
+- Fixed: Step 3: the UDP batch comment is now quoted verbatim ('to ensure that the flow can be sent even with rawpackets') and linked. Removed the 'still fits' gloss and added that the batch is larger for WebSocket.
+- Fixed: Step 4: the CLI docs' example is 'all OpenvSwitch whatever the number of Skydive agents you will start', not 'all OVS bridges'. Replaced with a short credited quote. The capture create --gremlin/--type claim is now linked to cli#flow-capture.
+- Fixed: Step 5: the v0.27.0 Elasticsearch v7 link now goes to the release tag, dated December 2020 (API published_at 2020-12-10). Added it to Sources.
+- Fixed: Step 6: the skydive.network docs repo has no licence (API license:null, LICENSE 404), so the three expressions copied from the Gremlin page were replaced with our own, labelled as ours, in the documented syntax. The `Out()` description is aligned to the docs: OpenvSwitch ports of a bridge. The At() formats claim (timestamp, RFC1123, Go duration) is now linked. `skydive client query` is linked to cli#topology-requests.
+- Fixed: Costs: commit a4452f2 changed two OpenShift templates, not one.
+- Removed: The 'sent by a switch or bridge' wording on the sFlow capture type (not in Source).
+- Removed: Three Gremlin expressions copied verbatim from skydive.network/documentation/api-gremlin. That repo has no licence, so they were replaced with our own expressions.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
