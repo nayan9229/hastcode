@@ -87,6 +87,12 @@ type Config struct {
 	// Release records one on each Piece it releases (reviewer:), and that
 	// Piece names them instead of the owner. Only the Author lists them.
 	Reviewers []Reviewer `yaml:"reviewers"`
+	// EditorialDesk, when set, is the name every verified Piece is
+	// "Verified by" (ADR-0022): an Organization, linking the Editorial
+	// Policy, in place of the owner and any Reviewer. It also stands in
+	// for owner_name on Bulletins (rule owner-name), and a Piece's
+	// reviewer: id is then not checked (rule reviewer-unknown).
+	EditorialDesk string `yaml:"editorial_desk"`
 	// Bylines is the area → House Byline mapping (ADR-0019).
 	Bylines Bylines `yaml:"bylines"`
 	// Mode is set by the caller (CLI flag), not the config file.

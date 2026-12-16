@@ -19,8 +19,9 @@ const ruleOwnerName = "owner-name"
 // only spaces counts as blank everywhere.
 func (s *site) ownerName() string { return strings.TrimSpace(s.cfg.OwnerName) }
 
+// The editorial desk, when set, answers for every Piece instead (ADR-0022).
 func checkOwnerName(s *site) error {
-	if s.ownerName() != "" {
+	if s.ownerName() != "" || s.editorialDesk() != "" {
 		return nil
 	}
 	if s.cfg.BulletinsEnabled && s.cfg.Mode == Production {

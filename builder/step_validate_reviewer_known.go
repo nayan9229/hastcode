@@ -10,7 +10,12 @@ func init() {
 // else.
 const ruleReviewerUnknown = "reviewer-unknown"
 
+// With the editorial desk set no Reviewer is named, so a reviewer: id an
+// earlier Release wrote is left unchecked rather than failing (ADR-0022).
 func checkReviewerKnown(s *site) error {
+	if s.editorialDesk() != "" {
+		return nil
+	}
 	check := func(file, id string) {
 		if id != "" && s.reviewer(id) == nil {
 			s.fail(file, ruleReviewerUnknown, "reviewer %q is not in site.yaml's reviewers: the Author adds that Reviewer there, or the release that wrote it named the wrong one", id)
