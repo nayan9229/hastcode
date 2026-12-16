@@ -355,6 +355,12 @@ make release REVIEWER=first-last FILES="content/briefs/a.md"
 make release REVIEWER=other-person FILES="content/explainers/v/b.md"
 ```
 
+With `editorial_desk` set in `site.yaml` (ADR-0022, today "HastCode
+Editorial"), no person is named: every verified Piece, old and new, shows
+"Verified by HastCode Editorial on <day>", linking the Editorial Policy.
+Keep `reviewers: []` and release with plain `make release`; `owner_name`
+may stay blank, Bulletins included.
+
 A day holds two Explainers and Briefs: one Brief and one Explainer, or
 two of one kind when the other has none. Plus one Bulletin, which never
 takes an Explainer's or a Brief's place. When a day has more drafts than

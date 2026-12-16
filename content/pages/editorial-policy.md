@@ -53,6 +53,9 @@ Author researches every claim against its first-party source, checks every numbe
 what is wrong or unclear, and decides whether the piece is published. We
 publish only as many pieces as the Author can verify this way.
 
+A verified piece says "Verified by HastCode Editorial" and the date. HastCode
+Editorial is the name the check above is signed with, not another person.
+
 ## Dates and Review
 
 Every Explainer shows when it was published and when it was last reviewed.
