@@ -38,10 +38,14 @@ hn_get() {
   esac
 }
 
+# Title matches are exact words: Algolia's default typo tolerance and prefix
+# matching count "Valley" for "Valkey" and "SpaceX" for "ASPA".
+EXACT=(--data-urlencode restrictSearchableAttributes=title
+  --data-urlencode typoTolerance=false --data-urlencode queryType=prefixNone)
+
 # hn_count QUERY FROM TO : stories whose title matches QUERY, created in [FROM, TO).
 hn_count() {
-  hn_get search --data-urlencode "query=$1" --data-urlencode tags=story \
-    --data-urlencode restrictSearchableAttributes=title \
+  hn_get search --data-urlencode "query=$1" --data-urlencode tags=story "${EXACT[@]}" \
     --data-urlencode "numericFilters=created_at_i>=$2,created_at_i<$3" \
     --data-urlencode hitsPerPage=0 | jq -e '.nbHits'
 }
@@ -81,8 +85,7 @@ cmd_hn_lift() {
   recent=$(hn_count "$q" "$from" "$to") || { jq -n '{status: "error", source: "hn"}'; return 0; }
   prior=$(hn_count "$q" "$prior_from" "$from") || { jq -n '{status: "error", source: "hn"}'; return 0; }
   base=$(hn_count "$q" "$base_from" "$prior_from") || base=0
-  body=$(hn_get search --data-urlencode "query=$q" --data-urlencode tags=story \
-    --data-urlencode restrictSearchableAttributes=title \
+  body=$(hn_get search --data-urlencode "query=$q" --data-urlencode tags=story "${EXACT[@]}" \
     --data-urlencode "numericFilters=created_at_i>=$from" \
     --data-urlencode hitsPerPage=100) || { printf '%s\n' "$body"; return 0; }
   # lift: stories in the window against the prior three windows' mean, +1
