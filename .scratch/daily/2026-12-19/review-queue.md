@@ -118,6 +118,207 @@ Reviewer: __
 
 </details>
 
+## Run 20261219-155856
+
+### RIPE NCC's RPKI trust anchor outage: the root had no fallback
+
+`content/briefs/ripe-ncc-rpki-trust-anchor-outage.md` · brief · 249 words · fact-checker: 24 claims checked, 7 fixed, 1 removed
+
+**Publish within 72 hours of the Lead's date**, with or after its Explainer: rpki-trust-anchor-tiebreaking
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: RIPE NCC RPKI trust anchor outage November 2026 Routinator
+- Follow-up queries:
+  - RIPE NCC trust anchor certificate not yet valid what happened
+  - Routinator RFC 10097 trust anchor tiebreaking support
+  - RPKI validator fails open Invalid prefixes become NotFound
+  - should I reject RPKI NotFound routes
+  - RPKI validation state in BGP communities RFC 10102 BCP 250
+- Gap: Searches for the event return only the 2020 RIPE invalid-certificate incident and the 2023 AFRINIC 'not yet valid' thread, with nothing on 18 November 2026. Nothing shows the minute-level timeline (publication 14:10:02 UTC, validity 14:25:43 UTC) or why Routinator dropped the whole TA while rpki-client (patched since 9.1, June 2024) did not. No result shows what that did to routes: Invalid turned NotFound and became visible, and Valid prefixes were lost where NotFound is rejected. RFC 10097 pages explain the rule in the abstract, not this failure.
+- Artifact: A route-state table by RP behaviour: RFC 10097-compliant RP (rpki-client ≥ 9.1) vs non-compliant RP (Routinator), with columns for the TA certificate kept, VRPs under the RIPE TA, the effect on an Invalid prefix (rejected vs NotFound, accepted, 'thousands' visible at RIS) and the effect on a Valid prefix (Valid vs NotFound, at most 85 invisible where upstreams drop NotFound). A UTC timeline row sits above it (14:10:02 publication, 14:25:43 notBefore, up to 15 min window). Every cell is linked to the Cloudflare/RIPE Labs post or RFC 10097 §2.
+
+**Drafter asks you to check:**
+- [ ] Lead freshness: the Cloudflare post's datePublished is 2026-12-18T16:45Z, but it is a repost of a RIPE Labs article (labs.ripe.net/author/next-hopself/observing-bgp-during-the-november-rpki-incident/) whose date we could not read. Check that the original is within the 3-day window.
+- [ ] Times: the post says the certificate 'entered the publication process at 14:10:02 UTC' and had a validity 'starting at 14:25:43 UTC on November 18'. The gap is 15 min 41 s, but the draft follows the post's own 'up to 15 minutes'.
+- [ ] 'Routinator, the most used validator' paraphrases the post's 'has the biggest market share'. 'had not yet implemented RFC 10097' is the post's wording, qualified 'at the time of the incident'. The post gives no Routinator version.
+- [ ] rpki-client: the post says only that it 'had been patched since version 9.1, released in June 2024'. It does not say that rpki-client users kept validation on 18 November. That table row is labelled 'we infer'.
+- [ ] RFC 10097 §2 says the RP uses the cached TA when the fetched object fails to validate as a 'current, validly self-signed' certificate. The RFC does not name the not-yet-valid case. The draft reads 'not current' as covering it, and the Author should confirm that reading. The RFC 10097 cell 'Cached one kept' rests on it.
+- [ ] The table's 'None valid' and 'All gone' cells (Routinator) rest on two statements in the post: Routinator 'failed to retrieve a valid RIPE TA certificate', and 'everything under that trust anchor disappears from the validation result', which the post states in general terms.
+- [ ] 'at most 85 invisible': the post says 'At most, 85 Valid prefixes became invisible when they entered the NotFound state.' The draft's claim that these prefixes sat behind networks rejecting NotFound is labelled 'we infer'.
+- [ ] 'thousands of extra Invalid prefixes became visible at RIPE RIS' and 'failed open, as designed' come from the post ('thousands of additional Invalid prefixes suddenly become visible to RIS route collectors'; 'as designed when there is an RPKI outage').
+- [ ] The one quote, 'the only object in RPKI for which no such behavior was defined', is from the post. Check that it is exact.
+- [ ] The RFC 10102 (BCP 250) link goes to the Cloudflare post, which recommends it ('stop storing RPKI state in routes propagated to eBGP neighbors'). We did not read RFC 10102 itself.
+- [ ] Frontmatter: an optional `sources` entry was added for RFC 10097 (rfc-editor.org). The comment line from make lead was rewritten without the TODO(author) marker.
+
+**Fact-checker could not confirm:**
+- [ ] RFC 10097 s2 'current, validly self-signed' does not define 'current' nor mention not-yet-valid certs; 'Cached one kept' cell rests on that reading plus the post's general statement (labelled 'we infer')
+- [ ] Post does not say what rpki-client 9.1's patch changed; 'RFC 10097 (rpki-client 9.1+)' row label is inference
+- [ ] 'Any client trusting every fresh fetch of its root shares this flaw' is HastCode generalisation, not sourced
+- [ ] Source is a Cloudflare repost of a RIPE Labs article (dated 17 Dec 2026, Lead fresh) by Cloudflare + RIPE NCC authors; Author to judge first-party status
+- [ ] Word count (~244) counted by hand; check-page.sh not run
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What happened".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Brief is 250 words at most, headings included (`brief-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the Source restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: 'RIPE NCC published ... at 14:10:02 UTC' -> 'a renewed RIPE NCC RPKI TA certificate entered publication at 14:10:02 UTC' (body says 'entered the publication process'; 'RIPE NCC published' appears only in page meta description)
+- Fixed: Removed 'up to 15 minutes later': contradicted the stated times (gap is 15 min 41 s) and was redundant
+- Fixed: Linked unlinked claim 'RPKI validation broke for many networks running it' to the post ('RPKI validation was broken for many networks using the software')
+- Fixed: Linked 'closes that gap' to the post, which says RFC 10097 mitigates 'not-yet-valid certificates breaking RPKI validation'
+- Fixed: 'Cloudflare and RIPE NCC measured Routinator's row' (unlinked, overstated) -> '[Cloudflare and RIPE NCC authors report] Routinator's row'
+- Fixed: 'We infer the 85 lost prefixes sat behind networks that reject it' -> stated and linked: post says they were 'filtered out by an upstream network that rejects routes in the NotFound state'
+- Fixed: Credited the one quote ('the authors write'); quote confirmed verbatim
+- Removed: 'up to 15 minutes later' (inconsistent with 14:10:02 -> 14:25:43)
+
+</details>
+
+### ChromeOS 16868.42.0 security update fixes CVE-2026-155242
+
+`content/bulletins/chromeos-16868-42-security-fixes.md` · bulletin · 225 words · fact-checker: 14 claims checked, 3 fixed, 1 removed
+
+**Publish within 72 hours of the Lead's date**, by 2026-12-22 02:03 IST (`lead_published` plus 72 hours). A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.
+
+Source: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-chromeos_0949362430.html · beat `security`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: ChromeOS 16868.42.0 security update
+- Follow-up queries:
+  - CVE-2026-155242 ChromeOS FileAPI use after free fixed version
+  - ChromeOS 16868.42.0 Chrome 158.0.8127.138 am I affected
+  - ChromeOS December 2026 stable update CVE list
+  - how to check ChromeOS platform build version
+  - ChromeOS Flex 16868.42.0 update
+- Gap: Search finds nothing on 16868.42.0 or CVE-2026-155242. Third-party coverage stops at the 2 December build 16868.37.0 (Chrome 158.0.8127.123), takes its build numbers from one outlet, and warns that the Chrome version alone does not confirm the update. No result pairs each M158 Stable build with its browser version and says which one carries this fix set.
+- Artifact: An affected-to-fixed table for the M158 Stable line. Earlier Stable builds each link to their own Chrome Releases post and are marked affected; 16868.42.0 / Chrome 158.0.8127.138 is marked fixed. A severity count follows (1 Critical, the High count, 1 Medium, 1 Low, the drafter counting the full list in the post), and the Critical CVE is named with its component. Every row is linked to the Chrome Releases post.
+
+**Drafter asks you to check:**
+- [ ] Severity count: the editor's angle says 1 Critical, but the full list has 2. They are CVE-2026-155242 (use after free in FileAPI, bug 589815779) and CVE-2026-147984 (out of bounds read in CSS, bug 590287812). Recount all 34 entries in the post: 2 Critical, 30 High, 1 Medium (CVE-2026-155256), 1 Low (CVE-2026-155257).
+- [ ] The post page would not show its body when fetched. Every fact came from the post's entry in https://chromereleases.googleblog.com/feeds/posts/default/-/ChromeOS?alt=rss. Check them against the post as rendered in a browser.
+- [ ] Post time: the feed pubDate is Fri, 18 Dec 2026 20:33:17 +0000, which the draft gives as 20:33 UTC and which matches lead_published 02:03:17+05:30. The page itself shows only the date.
+- [ ] The quoted words "most ChromeOS devices" come from the sentence 'The Stable channel is being updated to OS version 16868.42.0 (Browser version 158.0.8127.138) for most ChromeOS devices.'
+- [ ] Table rows: check each linked post's version sentence. 16868.29.0 / 158.0.8127.98 is at .../2026/11/stable-channel-update-for-chromeos_01679457768.html (23 Nov). 16868.37.0 / 158.0.8127.123 is at .../2026/12/stable-channel-update-for-chromeos.html (2 Dec). 16868.39.0 / 158.0.8127.135 is at .../2026/12/stable-channel-update-for-chromeos_01698210247.html (9 Dec).
+- [ ] 16868.24.0 / 158.0.8127.65 (18 Nov) is left out of the table. Its version sentence was read from the feed, but its URL could only be inferred (likely .../2026/11/stable-channel-update-for-chromeos_01891834105.html). Add the row if you confirm it. Whether it was the first M158 Stable build was not established either.
+- [ ] 'Every earlier 16868 Stable build is affected' is our inference ('we infer'): the post names no affected range. Confirm you accept it, and confirm the Affected marks in the table rest on it.
+- [ ] Left out, because the Source does not answer it: 'how to check ChromeOS platform build version'. The post gives no steps (no About ChromeOS path). The action says only to check the OS build, not the browser version.
+- [ ] Only partly answered: 'ChromeOS Flex 16868.42.0 update'. The post's title and labels name ChromeOS Flex, but the body says only 'most ChromeOS devices' and lists no models or Flex details. The draft says exactly that.
+- [ ] The Blink wording from the angle is left out: the post names components (DOM, Layout, Preload and others) but never says 'Blink'. The draft does not use the per-class figure of 21 of 34 entries being use-after-free.
+- [ ] The Bulletin links three earlier Chrome Releases posts inline, for the table rows. The guide allows other cited pages inline, but confirm this fits 'one first-party document'.
+- [ ] The optional explainers/hero comment lines were removed from the frontmatter. No live Explainer teaches use-after-free in browsers, so no Explainer is linked.
+
+**Fact-checker could not confirm:**
+- [ ] The rendered post never showed its body, so I checked every fact against the post's entry in the ChromeOS RSS feed (a fetch agent read it). The title, labels and date match the rendered page. Confirmed there: OS 16868.42.0 with Browser 158.0.8127.138; pubDate 'Fri, 18 Dec 2026 20:33:17 +0000', which is 20:33 UTC; CVE-2026-155242, a Critical use after free in FileAPI; CVE-2026-147984, a Critical out-of-bounds read in CSS; 34 fixes in total, 2 Critical, 30 High, 1 Medium and 1 Low; the quote "most ChromeOS devices", verbatim; and Flex appearing only in the title and labels. The Author should still recheck these against the rendered post in a browser.
+- [ ] I accept the 'we infer' line that every earlier 16868 Stable build is affected: the post names no affected range and gives no steps for updating or checking the version.
+- [ ] Conflict in the brief: it says 'no author', but the writing guide, the template and site.yaml bylines.bulletins.security all require author: nadia-okafor for the security beat, and the build fails without it (byline-area). I kept the line; the Author should decide.
+- [ ] Word count was estimated by hand at about 215 of 250, not run through the build. Unchanged: published, lead_published, source_url, draft: true and the tags. No verified: field and no Explainer link.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What changed".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Bulletin is 250 words at most, headings included (`bulletin-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the document restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Who is affected: changed 'the post lists these fixes as new' to 'the post lists these fixes for 16868.42.0'. The post never calls them new. The sentence still says 'We infer'.
+- Fixed: Action bullet: 'Check the OS build, not the browser: all four builds report Chrome 158.' became 'Check the OS build, not the Chrome major version.' The 'all four builds' claim relied on the table I removed.
+- Fixed: Why it matters: 'shows all four builds as current' became 'The fix ships inside Chrome 158, not a new major version, so we infer a fleet report ... can show an unpatched device as current.' This no longer relies on version numbers from other posts, and the inference is now labelled.
+- Removed: The 4-row build table (16868.29.0/158.0.8127.98, 16868.37.0/158.0.8127.123, 16868.39.0/158.0.8127.135, 16868.42.0/158.0.8127.138) and its Affected/Fixed marks. The three earlier rows took their versions from three other Chrome Releases posts, which breaks the rule that a Bulletin's versions come from its one document. Two of those rows also couldn't be confirmed: the 16868.29.0 version sentence came only from a model summary of the feed, not verbatim text, and the feed link for the 16868.37.0 post was not visible. Only 16868.39.0 was confirmed word for word. The 16868.42.0 row repeated What changed. I did not add the 16868.24.0 row the drafter mentioned, for the same reason.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+- `ysn7elj6`: Strong Brief: Go's TLS defaults move off X25519/P-256 toward P-384 and PQ, which hybrid-post-quantum-key-exchange teaches. But the Lead's 72-hour window closes 2026-12-20T00:00Z, before the Author's next release, so it would expire as a draft.
+- `zg7olzfc`: The Fly.io post is dated 'December 7', not the Lead's 17 December, so the event is well outside the 72-hour window. The lesson (pools exhausted by unbounded job fan-out) also repeats the live Brief fly-io-database-connection-exhaustion.
+- `bzfpcwau`: GitHub status (18 Dec): push/LFS errors after a network change to curb abusive traffic, rolled back. Cause too thin, and no live Explainer teaches change rollback.
+- `cmmqf2nl`: GitHub status (17 Dec): 'transient database infrastructure failure', 8 minutes. No mechanism, no Explainer lesson.
+- `ltth7jmw`: GitHub status (16 Dec): Docker Hub authentication failure on hosted runners. The cause is a third party's and unexplained, and no Explainer teaches it.
+- `onnrpmky`: Bulletin rejected: the maintainer published the TerriaJS GHSA on 2026-11-11 and GitHub only indexed it on 18 Dec, so the document is over a month old.
+- `l32a5p2c`: Bulletin rejected: the maintainer published the zserio-runtime GHSA on 2026-07-08 (NVD 2 Dec), so the document is months old. Also niche.
+- `kf5zfi6a`: A Bulletin candidate (Copilot model deprecation, first-party changelog), but older than the ChromeOS Lead picked, and one Bulletin a day.
+- `ued56ezp`: A Bulletin candidate (GitHub Apps OIDC workload federation, public preview), but older than the ChromeOS Lead, and no live Explainer teaches workload identity federation for a Brief.
+- `rqza5qzi`: Kubernetes v1.38 workload-aware scheduling: a release-stage update ('less about new concepts'), feature gates off by default. kueue-job-admission is adjacent but does not teach the change; a Bulletin, but not the freshest.
+- `o5uesblx`: PlanetScale Neki external shards is a product launch announcement. As a Brief it is rejected as an announcement, and it has no Bulletin beat.
+- `3dkl2gou`: Netflix semantic-ID generative recommendation is an engineering post, not an event or product change. A good future Case Study, but Explainers are capped at 0 today.
+- `mni7b6jg`: Google's post on the EU search data-sharing mandate is government policy: out of scope for a Brief and a Bulletin.
+- `p4m56obo`: Node.js V8 JSON parser use-after-free advisory: no live Explainer teaches it, and it is older than the Bulletin picked.
+- `2s6iolea`: vLLM zero-mismatch RL: a technique post with no live Explainer on trainer/inference numerical mismatch; vllm-sleep-mode-colocated-rl is only adjacent.
+- `7e4govjg`: APNIC small-GPU-cluster RDMA: an opinion/explainer post, not an event. The idea is already covered by the live small-gpu-cluster-inference-network.
+
+</details>
+
 ## Run 20261219-161441
 
 ### Post-quantum migration priority: rank each use by its attack
