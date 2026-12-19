@@ -118,3 +118,125 @@ Reviewer: __
 
 </details>
 
+## Run 20261219-161441
+
+### Post-quantum migration priority: rank each use by its attack
+
+`content/explainers/infrastructure-cloud/post-quantum-migration-levels.md` · concept · 2250 words · fact-checker: 78 claims checked, 19 fixed, 2 removed
+
+**Asked for** (`make write`):
+- Topic: `post-quantum migration`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: post-quantum cryptography migration prioritization
+- Follow-up queries:
+  - harvest now decrypt later which systems to migrate first
+  - post-quantum migration levels PQ-ready vs PQ-enabled
+  - post-quantum signatures migration priority hard to patch keys
+  - cryptographic inventory automated discovery for post-quantum migration
+  - ML-KEM-768 vs ML-KEM-512 and ML-DSA-65 vs ML-DSA-44 which to use
+  - hybrid vs replacement post-quantum migration
+- Gap: Top results are vendor checklists (HashiCorp, Entrust, OWASP) and maturity models that score a product or an organization as a whole (PKI Consortium PQCMM, consultancy ladders). They disagree on how urgent signatures are. None maps each kind of cryptographic use to the quantum attack it faces, how patchable it is, the priority that follows and the parameter set to move to. None measures readiness per use case by time to react rather than by a single score.
+- Artifact: One table, one row per cryptographic use (public-key encryption and key exchange; signatures with keys baked into hardware; signatures that ship in software; symmetric crypto with weak parameters). Columns: the attack it faces (offline store-now-decrypt-later, online forgery once a quantum computer exists, Grover), Meta's priority tier (High; Medium-high; Medium-low; Low), the target algorithm and parameter set (ML-KEM-768, or 512 when 768 costs too much; ML-DSA-65, or 44; larger symmetric parameters) and the integration path (hybrid first). Every cell is linked to the section of Meta's post that states it.
+
+**Drafter asks you to check:**
+- [ ] Meta's post was read through a fetch tool that gave only paraphrase and quotes of 125 characters or less, not the full text. Check every paraphrase of Meta's framework (tiers, levels, guardrails, dependencies, algorithm guidance) against the live page.
+- [ ] Anchors: I assumed #prioritization, #inventory, #dependencies, #components and #guardrails exist because Meta's own table of contents links to them; I did not see the ids. Check that each one resolves. #components is taken to be section D, 'Design PQC-Secure Components'. Meta's link for section F uses '#PQC components', which contains a space and probably does not resolve, so the hybrid and integration cells use a text fragment instead.
+- [ ] Text-fragment links (#:~:text=...) are a first for this repo. They point at the level definitions, the 'shorter the time to react' line, the 'each one of its applications and use cases' line, the hybrid line, SIKE and 'at least as secure'. The fragment words came from the fetch tool's converted text. Check each one highlights in a browser, since curly quotes or dashes may break a match. If any fails, fall back to the bare URL.
+- [ ] Exact quotes to check against the page: 'within 10–15 years', 'target timeframes (including 2030)', 'Susceptible to attacks that can be initiated now', 'Susceptible to attacks that can only be initiated', 'Medium-high risks are hard to patch', 'inherently challenging', 'The shorter the time to react to a relevant quantum event the better.', 'the platinum standard', 'takes years of phased work across protocols, products, and infrastructure'.
+- [ ] TLS worked example: the sum 1,184 + 300 + 200 = 1,684 bytes against the 1,440-byte MSS, and 1,300 with Kyber512, is ours. Meta gives the parts: a PSK of 200–300 bytes, 'up to 200 bytes' of other fields, and the MSS. It leaves out the X25519 share and header overhead. Check the framing 'Our sum from Meta's figures' is fair.
+- [ ] The 40% CPU figure: the TLS post says 'a roughly 40 percent increase in CPU cycles' for X25519_kyber768 at first rollout, and does not say what the base is. The draft does not say either. It repeats Meta's reading that Kyber768 alone is faster than X25519.
+- [ ] The hook says Meta wrote the rule 'two years after acting on it' (April 2026 against May 2024). The TLS rollout predates May 2024, so check the wording is acceptable.
+- [ ] Parameter sizes and claimed NIST levels come from the Open Quantum Safe liboqs pages (#parameter-set-summary), not FIPS 203/204 directly, because the NIST PDFs could not be read. liboqs gives ML-DSA-44 as level 2, and Meta's post gives no level for ML-DSA. Check against FIPS 203 Table 3 and FIPS 204 Table 2 if you prefer NIST as the Source.
+- [ ] The NIST Kyber-512 FAQ PDF could not be read. The draft only repeats Meta's TLS post: Kyber512 is 'still being considered secure by NIST'.
+- [ ] Inferences marked 'we infer': the low tier's fix is adequate, larger parameters, with no primitive to combine (Meta names no target for symmetric crypto). Hardware keys must ship post-quantum before the attack exists. Outside dependencies cap a use at PQ-Ready or PQ-Hardened. Tier and level read together as a grid. The guardrails' cost is reviewer attention. The diagram's arrows between levels are labelled as our reading; Meta defines only the levels.
+- [ ] Crypto Visibility post: the page carries '(updated: 12/12/2025)'. The facts used here are FBCrypto used by 'the majority of our core infrastructure services', no sampling, Scribe to Scuba and Hive, finding call sites of weakened algorithms, and negligible compute impact. Check them against the current page.
+- [ ] Dependencies bullet: 'Post-quantum X.509 certificates and PKI are not finished' and 'most Meta products rely on TLS' paraphrase Meta's section C. FIPS 205 is named but not linked: only FIPS 203/204 pages were fetched.
+- [ ] Gap noted for the Reviewer: no first-party Source here compares Meta's per-use levels with other maturity models (PKI Consortium PQCMM and others), so the 'what it is not' section contrasts the levels only with a whole-organization score, without naming any model.
+- [ ] Related: hybrid-post-quantum-key-exchange (linked inline) and cloudflare-post-quantum-origin-tls are both live. Check that related accepts slugs from another vertical.
+
+**Fact-checker could not confirm:**
+- [ ] Fragment ids #prioritization, #inventory, #dependencies, #components and #guardrails: Meta's own table of contents links all five (and #components is section D by order, though its TOC label reads 'Implement PQC Components'), but WebFetch returns converted Markdown, so the heading id attributes were not seen. Check in a browser.
+- [ ] Text-fragment links (#:~:text=...): every start string appears in the converted page text, but the exact code points (curly quotes, non-breaking hyphens) could not be checked. Check that each one highlights in a browser.
+- [ ] Meta's post was readable only as quotes of 125 characters or less plus paraphrase. The 9 exact quotes were each confirmed verbatim within that limit.
+- [ ] ML-KEM/ML-DSA sizes and NIST levels are confirmed against the OQS liboqs tables, not against FIPS 203 Table 3 or FIPS 204 Table 2 directly.
+- [ ] The 'related' slugs are in apis-networking while this Piece is in infrastructure-cloud. Both files exist and are verified, and check-page reported no error, so related appears to accept slugs from another vertical.
+- [ ] Page bytes are 51,490, only 10 under the 51,500 limit. Any added text needs an offsetting cut.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Shor's algorithm: Meta says only that quantum computers will 'eventually break' public-key crypto; changed 'recover the private key' to 'the quantum attack on conventional public-key cryptography'
+- Fixed: Grover: changed 'speeds up brute-force search against symmetric keys' (unsourced) to 'the quantum attack left for symmetric crypto'; TL;DR 'slow search' changed to 'inefficient search' to match Meta's word
+- Fixed: SNDL sentence was unlinked; linked it to Meta's post
+- Fixed: 'an expert estimate' changed to 'experts who estimate' (Meta: 'experts estimate')
+- Fixed: 'Four kinds of use get four tiers': Meta has three tiers (High, Medium, Low), and Medium splits into Medium-high and Medium-low; changed to 'three tiers, the middle one split in two'
+- Fixed: Gheorghiu and Mosca: 'casts doubt on its feasibility' changed to 'raises doubts that the attack will ever be feasible' (Meta's wording)
+- Fixed: Hardware vendors: Meta says it works 'closely with its hardware vendors on community-vetted, standardized PQC strategies', not on HSM/CPU support; corrected
+- Fixed: Crypto Visibility: key name, method and algorithm are examples ('we log more fields'), and 'in memory' is not stated; changed to a count per unique event, keyed by fields such as those three
+- Fixed: 'negligible compute cost' changed to 'negligible impact on compute performance'; the post gives no cost claim
+- Fixed: 'a flush thread runs on every host' changed to 'a background flush thread runs on each client host'; linked the short-term/long-term store claim
+- Fixed: PQ-Hardened: Meta says protections are 'implementing', not 'deployed'; corrected in prose and in the Mermaid node label
+- Fixed: PQ-Hardened text fragment shortened to 'Organizations succeed by implementing all' so a possible non-ASCII hyphen in 'post-quantum' cannot break the match
+- Fixed: ML-KEM-512: 'an exception teams must be granted' changed to 'can be granted' (Meta: 'exceptions can be granted')
+- Fixed: Hybrid: 'less bandwidth and less code' changed to 'reduces bandwidth and complexity' (Meta's words); 'last step of its plan' changed to 'last step in its list'
+- Fixed: Guardrails: 'Each is a warning, not a wall, and Meta says so' overstated, since Meta says build rules 'prevent the usage' and qualifies only key generation ('wouldn't fully prevent'); rewritten to say what Meta says about each check, including its condition of a centrally managed repository with a tightly controlled build system
+- Fixed: Dependencies: linked the X.509/PKI and hardware bullets to #dependencies; linked FIPS 205 (verified final, 13 August 2024) and added it to Sources
+- Fixed: Hook: 'two years after acting on it' changed to 'after acting on it' (the TLS rollout predates the May 2024 post, so the gap is not exactly two years)
+- Fixed: TLS sum now says 'at the top of each range' (300-byte PSK, 200 bytes of other fields)
+- Fixed: OQS parameter table: each row now links once, on the parameter-set name, instead of linking each cell, with a note that sizes and levels come from that row's OQS link (to fit the byte budget)
+- Removed: 'also called harvest now, decrypt later': not in any cited Source
+- Removed: 'A session recorded this year is exposed on the day a quantum computer arrives, whatever you change after.': unlinked analysis that restates the SNDL point; cut to fit the byte limit
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
