@@ -15,7 +15,7 @@ author: lennart-ise
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
-related: [parallel-compiler-frontend]
+related: [parallel-compiler-frontend, anthropic-rattle]
 draft: true
 ---
 
@@ -27,7 +27,7 @@ pub fn zero() -> u64 {
 }
 ```
 
-Change the `0` to a `1` and [the same proof fails](https://github.com/google/anneal/blob/main/docs/alpha.md#try-a-proof), with `[FAIL]` and exit code 1. Anneal starts where rustc's [type checking and borrow checking](/languages-runtimes/parallel-compiler-frontend/) end, on the compiler's own intermediate form. This piece follows `zero()` from source to receipt and marks each link as checked by a proof, trusted, or left to a human.
+Change the `0` to a `1` and [the same proof fails](https://github.com/google/anneal/blob/main/docs/alpha.md#try-a-proof), with `[FAIL]` and exit code 1. Anneal starts where rustc's [type checking and borrow checking](/languages-runtimes/parallel-compiler-frontend/) end, on the compiler's own intermediate form. [Rattle](/languages-runtimes/anthropic-rattle/) also proves contracts over MIR, but for a new language; Anneal takes the Rust you already have. This piece follows `zero()` from source to receipt and marks each link as checked by a proof, trusted, or left to a human.
 
 ## TL;DR
 
@@ -37,8 +37,6 @@ Change the `0` to a `1` and [the same proof fails](https://github.com/google/ann
 - The price today: alpha software that [verifies a pointer-free scalar subset](https://github.com/google/anneal/blob/main/docs/alpha.md#mir-verifier-alpha) of Rust on x86-64 Linux, with specifications that a human must still review.
 
 ## Anneal at a glance: one function, four files, one receipt
-
-TODO(author): anthropic-rattle (draft) also proves contracts over MIR. When it is live, link it in the second paragraph ("Rattle takes the other route: a new language") and add it to `related`. Delete this line then.
 
 Watch the colours of the boxes: only the blue ones are trusted. The diagram is ours, redrawn from the text of [the README](https://github.com/google/anneal#how-anneal-earns-your-trust) and [How Anneal Earns Your Trust](https://github.com/google/anneal/blob/main/docs/how-anneal-earns-trust.md#2-a-chain-is-only-as-strong-as-its-weakest-link); Anneal's repository has no figure of it.
 
