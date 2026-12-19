@@ -9,14 +9,14 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["security", "encryption", "kms", "ai-agents", "composio"]
 published: "2026-12-06T23:48:46+05:30"
-reviewed: "2026-12-06T23:48:46+05:30"
+verified: 2026-12-19
+reviewed: "2026-12-19T22:18:54+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [github-nx-console-token-breach, bee-zero-operator-access]
-draft: true
 ---
 
 In May 2026 an attacker [accessed internal Composio systems and compromised customer credentials](https://composio.dev/content/how-composio-rebuilt-credential-security-after-may-2026). Composio's rebuild now keeps every OAuth token under [AES-256-GCM envelope encryption](https://composio.dev/content/how-composio-rebuilt-credential-security-after-may-2026#envelope-encryption): a per-organization key, wrapped by a key-encryption key in AWS KMS. In the default Composio Cloud, a token is decrypted only in the execution runtime, for one call, and [the application and the language model never receive it](https://composio.dev/content/how-composio-rebuilt-credential-security-after-may-2026#envelope-encryption). This piece maps where the token is plaintext on each path, what each control limits when something leaks, and what none of them stops.

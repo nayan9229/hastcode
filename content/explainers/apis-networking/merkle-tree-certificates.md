@@ -8,14 +8,14 @@ kind: concept
 vertical: apis-networking
 tags: ["merkle-tree-certificates", "post-quantum", "tls", "ml-dsa", "certificate-transparency"]
 published: "2026-12-11T23:48:11+05:30"
-reviewed: "2026-12-11T23:48:11+05:30"
+verified: 2026-12-19
+reviewed: "2026-12-19T22:18:54+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [hybrid-post-quantum-key-exchange, cloudflare-post-quantum-origin-tls]
-draft: true
 ---
 
 In an experiment Cloudflare began winding down in August 2026, half of Chrome Beta 146 checked its servers a new way. Cloudflare [served billions of Merkle Tree Certificates](https://blog.cloudflare.com/pq-ca-with-mtcs/) (MTCs). A browser that had received the CA's latest tree data in an update needed [one public key, one signature and one inclusion proof of less than 1 kB](https://blog.cloudflare.com/pq-ca-with-mtcs/). The CA never signs the certificate itself. It [appends it to a Merkle tree and signs a checkpoint](https://blog.cloudflare.com/pq-ca-with-mtcs/), a snapshot of the tree. [Cosigners](https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.html#section-3-1) then vouch for the log. Today's typical handshake carries [five signatures and two keys](https://blog.cloudflare.com/pq-ca-with-mtcs/), and post-quantum signatures are [roughly 40 times larger](https://blog.cloudflare.com/pq-ca-with-mtcs/). We follow one certificate from the CA's log to the browser's check, and count what crosses the wire in four forms of certificate.

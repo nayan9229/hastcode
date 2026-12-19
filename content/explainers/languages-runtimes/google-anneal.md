@@ -9,14 +9,14 @@ kind: case-study
 vertical: languages-runtimes
 tags: ["formal-verification", "rust", "proof-assistants", "unsafe-rust", "google"]
 published: "2026-12-19T21:44:36+05:30"
-reviewed: "2026-12-19T21:44:36+05:30"
+verified: 2026-12-19
+reviewed: "2026-12-19T22:18:54+05:30"
 author: lennart-ise
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [parallel-compiler-frontend, anthropic-rattle]
-draft: true
 ---
 
 Google's Anneal is a formal verifier for Rust, and its README states the goal in one line: extend "if it compiles, it works" [beyond safe Rust (to unsafe Rust)](https://github.com/google/anneal#anneal). Its alpha guide proves the claim on three lines of Rust, published under BSD-2-Clause, Apache-2.0 or MIT ([the example's `lib.rs`](https://github.com/google/anneal/blob/main/trusted/cargo-anneal/assets/scalar/lib.rs)):

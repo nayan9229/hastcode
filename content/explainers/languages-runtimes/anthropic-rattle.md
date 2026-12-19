@@ -8,14 +8,14 @@ kind: case-study
 vertical: languages-runtimes
 tags: ["formal-verification", "compilers", "rust", "proof-assistants", "anthropic"]
 published: "2026-12-19T21:06:36+05:30"
-reviewed: "2026-12-19T21:06:36+05:30"
+verified: 2026-12-19
+reviewed: "2026-12-19T22:18:54+05:30"
 author: lennart-ise
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [parallel-compiler-frontend, agentic-development]
-draft: true
 ---
 
 Rattle is Anthropic's [Rust-like, dependently typed language](https://github.com/anthropics/rattle#rattle), published as a research preview. Each function carries `requires` and `ensures` contracts [written in AnTT](https://github.com/anthropics/rattle#overview), the proof assistant in the same repository. The compiler turns those contracts into proof obligations over MIR, its intermediate representation. Verified backends then [prove they preserve that meaning](https://github.com/anthropics/rattle#overview) down to an x86-64 Linux executable. That is why the README's `Vec` accessor `at` ["has no bounds check, since each caller proves that the index is in bounds."](https://github.com/anthropics/rattle#overview) This piece follows `at` down the chain and marks each link as proved, trusted or only tested.

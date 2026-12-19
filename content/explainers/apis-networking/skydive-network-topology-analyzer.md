@@ -8,14 +8,14 @@ kind: case-study
 vertical: apis-networking
 tags: ["network-observability", "topology", "flow-capture", "gremlin", "skydive"]
 published: "2026-12-11T23:26:25+05:30"
-reviewed: "2026-12-11T23:26:25+05:30"
+verified: 2026-12-19
+reviewed: "2026-12-19T22:18:54+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [cilium]
-draft: true
 ---
 
 A Skydive capture names no interface. It holds a Gremlin expression that is evaluated continuously, so it can [target nodes that do not exist yet](https://skydive.network/documentation/cli#flow-capture). That works because Skydive, an [open source real-time network topology and protocols analyzer](https://skydive.network/documentation), keeps a live graph of the network. An agent on each host turns netlink, OVSDB, Docker, NetNS and LLDP events into nodes and edges, and fills a flow table from packet captures. Analyzers gather the agents' graphs, tag each flow with where it was captured, where it came from and where it went, and [keep every change in a datastore](https://skydive.network/documentation#architecture). We follow one host's events into that graph, hop by hop, and count what crosses each hop and what it costs to run.
