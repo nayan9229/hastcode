@@ -23,6 +23,7 @@ node_modules/
 !.claude/skills/security-audit/
 !.claude/skills/pr-audit/
 !.claude/skills/hastcode-editorial/
+!.claude/skills/trend-radar/
 .agents/
 skills-lock.json
 
