@@ -6,6 +6,7 @@ title: "RIPE NCC's RPKI trust anchor outage: the root had no fallback"
 description: "A not-yet-valid RIPE NCC root certificate broke Routinator's RPKI validation on 18 November 2026; a root needs a keep-the-cached-copy rule."
 tags: [rpki, bgp, routing-security, incidents]
 published: "2026-12-19T21:34:13+05:30"
+verified: 2026-12-21
 author: selin-ardent
 source_url: "https://blog.cloudflare.com/bgp-during-rpki-outage/"
 explainers: [rpki-trust-anchor-tiebreaking]
@@ -16,7 +17,6 @@ explainers: [rpki-trust-anchor-tiebreaking]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 sources: [{title: "RFC 10097: Tiebreaking RPKI Trust Anchors", url: "https://www.rfc-editor.org/rfc/rfc10097.html"}]
-draft: true
 ---
 
 ## What happened

@@ -7,11 +7,11 @@ description: "Cloudflare signs and exchanges the OIDC token outside the Worker, 
 kind: case-study
 vertical: infrastructure-cloud
 tags: ["workload-identity", "oidc", "cloudflare-workers", "secrets", "aws"]
-published: "2026-12-21T10:01:26+05:30"
-reviewed: "2026-12-21T10:01:26+05:30"
+published: "2026-12-20T10:01:26+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T12:49:57+05:30"
 author: kofi-lindqvist
 related: [composio-credential-isolation, bee-zero-operator-access]
-draft: true
 ---
 
 A Worker that writes to AWS through Cloudflare's new binding holds no access key, no OIDC token and no STS session. Cloudflare signs a [five-minute token, exchanges it and signs the request](https://blog.cloudflare.com/oidc-workers-bindings/) in a separate isolate. The Worker's code sees one call, `env.ORDERS_AWS.fetch(url)`, and the response.

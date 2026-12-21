@@ -7,11 +7,11 @@ description: "Kubernetes 1.38's gang scheduling makes kube-scheduler place a who
 kind: concept
 vertical: infrastructure-cloud
 tags: ["kubernetes", "scheduling", "gang-scheduling", "batch", "ai-training"]
-published: "2026-12-21T10:08:11+05:30"
-reviewed: "2026-12-21T10:08:11+05:30"
+published: "2026-12-17T10:08:11+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T12:49:57+05:30"
 author: kofi-lindqvist
 related: [kueue-job-admission]
-draft: true
 ---
 
 A training Job asks for 8 workers on one rack. Pod by pod, the default scheduler can start 7 and leave the eighth pending, and the 7 hold their nodes while the job cannot run. The Kubernetes project calls that outcome [resource wastage and potential deadlocks](https://kubernetes.io/blog/2025/12/29/kubernetes-v1-35-introducing-workload-aware-scheduling/). In Kubernetes 1.38, the same Job gets a different promise: [kube-scheduler places all 8 Pods in a single rack, or none of them](https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/#controller-integration-apis).
