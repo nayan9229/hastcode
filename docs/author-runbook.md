@@ -449,7 +449,7 @@ Fix them when you edit; nothing already live has to change.
 
 | Warning says | Meaning | Fix |
 |---|---|---|
-| `sentence-length` | A sentence over 30 words. The message names the section, the first six words and the count | Split the sentence. A deliberate list may stay long. If it quotes a Source, split our own words around the quote; never change the quote |
+| `sentence-length` | A sentence over 40 words. The message names the section, the first six words and the count | Split the sentence. A deliberate list may stay long. If it quotes a Source, split our own words around the quote; never change the quote |
 | `banned-word` | A hype or filler word from the banned list in voice rule 5 (`docs/editorial/house-byline-voice.md`) | Cut the word. Words inside quotation marks never warn. A product's name is not hype (Dropbox's "Magic Pocket"): leave that warning |
 | `question-heading` | A `##` heading that ends in "?" | Restate it as the answer ("Why do terms only go up?" → "Terms only go up"). FAQ questions in a Repo Profile are fine |
 

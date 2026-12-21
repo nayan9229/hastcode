@@ -49,16 +49,17 @@ func requireOnlyWarns(t *testing.T, res builder.Result) {
 	}
 }
 
-func TestProseWarnings_SentenceOver30WordsWarns(t *testing.T) {
-	res := buildProse(t, proseHeading, "Raft is short. "+sentence(31)+" Then it is short again.")
+func TestProseWarnings_SentenceOver40WordsWarns(t *testing.T) {
+	res := buildProse(t, proseHeading, "Raft is short. "+sentence(41)+" Then it is short again.")
 
 	buildtest.RequireWarningRule(t, res, raftFile, "sentence-length", "## "+proseHeading)
 	buildtest.RequireWarningRule(t, res, raftFile, "sentence-length", `"Leaders keep term term`)
-	buildtest.RequireWarningRule(t, res, raftFile, "sentence-length", "31 words")
+	buildtest.RequireWarningRule(t, res, raftFile, "sentence-length", "41 words")
+	buildtest.RequireWarningRule(t, res, raftFile, "sentence-length", "40-word limit")
 }
 
-func TestProseWarnings_SentenceOf30WordsDoesNotWarn(t *testing.T) {
-	res := buildProse(t, proseHeading, "Raft is short. "+sentence(30)+" Then it is short again.")
+func TestProseWarnings_SentenceOf40WordsDoesNotWarn(t *testing.T) {
+	res := buildProse(t, proseHeading, "Raft is short. "+sentence(40)+" Then it is short again.")
 
 	buildtest.RequireNoProblemRule(t, res, raftFile, "sentence-length")
 }
@@ -111,12 +112,12 @@ func TestProseWarnings_QuestionH2WarnsInABrief(t *testing.T) {
 func TestProseWarnings_RunOnABulletinAndOnlyWarn(t *testing.T) {
 	b := buildtest.ValidBulletin()
 	b.Body = strings.Replace(buildtest.ValidBulletinBody, "inside the first.",
-		"inside the first. "+sentence(31)+" Upgrading is simply the fix.", 1)
+		"inside the first. "+sentence(41)+" Upgrading is simply the fix.", 1)
 	out, res := buildtest.Build(t, previewConfig(), buildtest.ValidTree().WithBulletin(b))
 
 	requireOnlyWarns(t, res)
 	buildtest.RequireWarningRule(t, res, bulletinFile, "sentence-length", "## Why it matters")
-	buildtest.RequireWarningRule(t, res, bulletinFile, "sentence-length", "31 words")
+	buildtest.RequireWarningRule(t, res, bulletinFile, "sentence-length", "41 words")
 	buildtest.RequireWarningRule(t, res, bulletinFile, "banned-word", `"simply"`)
 	if !buildtest.Exists(out, bulletinURL) {
 		t.Errorf("a prose warning kept %s from being written", bulletinURL)
@@ -149,7 +150,7 @@ func TestProseWarnings_RepoProfileFAQQuestionsDoNotWarn(t *testing.T) {
 }
 
 func TestProseWarnings_CodeTablesBlockquotesAndLinkURLsAreNeverChecked(t *testing.T) {
-	long := strings.TrimSuffix(sentence(40), ".") + " simply and easy."
+	long := strings.TrimSuffix(sentence(50), ".") + " simply and easy."
 	for name, body := range map[string]string{
 		"code fence":    "```go\n// " + long + "\n```",
 		"mermaid fence": "```mermaid\n%% title: " + long + "\nflowchart LR\n  A[magic] --> B[just add]\n```",
@@ -205,15 +206,15 @@ func TestProseWarnings_SentenceEnds(t *testing.T) {
 		warn        bool
 	}{
 		// "Fig. 3" and "No. 5" are abbreviations before a number, not
-		// sentence ends: 16 + 16 words stay one 32-word sentence.
-		{"Fig. before a number", sentenceNoStop(16) + " in Fig. 3 then" + strings.Repeat(" term", 12) + ".", true},
-		{"No. before a number", sentenceNoStop(16) + " in No. 5 then" + strings.Repeat(" term", 12) + ".", true},
+		// sentence ends: 21 + 20 words stay one 41-word sentence.
+		{"Fig. before a number", sentenceNoStop(21) + " in Fig. 3 then" + strings.Repeat(" term", 16) + ".", true},
+		{"No. before a number", sentenceNoStop(21) + " in No. 5 then" + strings.Repeat(" term", 16) + ".", true},
 		// "no." before a capital still ends a sentence.
-		{"no. ends a sentence", sentenceNoStop(15) + " no. Then" + strings.Repeat(" term", 15) + ".", false},
+		{"no. ends a sentence", sentenceNoStop(20) + " no. Then" + strings.Repeat(" term", 20) + ".", false},
 		// A next sentence that opens with a lower-case brand (iOS, gRPC)
 		// is still a new sentence.
-		{"lower-case brand starts a sentence", sentence(20) + " iOS" + strings.Repeat(" term", 18) + ".", false},
-		{"gRPC starts a sentence", sentence(20) + " gRPC" + strings.Repeat(" term", 18) + ".", false},
+		{"lower-case brand starts a sentence", sentence(21) + " iOS" + strings.Repeat(" term", 20) + ".", false},
+		{"gRPC starts a sentence", sentence(21) + " gRPC" + strings.Repeat(" term", 20) + ".", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			res := buildProse(t, proseHeading, tc.prose)

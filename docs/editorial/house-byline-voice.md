@@ -37,7 +37,7 @@ ever overselling it.
 4. **Diagram first.** Choose the key diagram before writing. The H2 sections
    walk through it in order.
 5. **Plain language.** Define every term at first use. Short sentences:
-   about 20 words on average. Split anything over 30 unless it is a
+   about 20 words on average. Split anything over 40 unless it is a
    deliberate list. Use the shortest sentences at the hardest points. No
    hype or filler words: revolutionary, game-changing, magic (a technical
    term such as "magic number" is fine), simply, just (as an instruction:

@@ -61,7 +61,7 @@ Copy it into the ticket or pull request when you draft by hand: `SELF-EDIT: {slu
 
 ### Sentences
 
-- [ ] Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
 - [ ] Active voice with a named actor ("the client retried", not "requests were retried").
 - [ ] Hardest parts use the shortest sentences.
 
