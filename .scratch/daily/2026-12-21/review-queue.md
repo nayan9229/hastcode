@@ -118,3 +118,118 @@ Reviewer: __
 
 </details>
 
+## Run 20261221-042839
+
+### Netflix's AI agent sandbox: how it secures agents where they run
+
+`content/explainers/infrastructure-cloud/netflix-ai-agent-sandbox.md` · case-study · 2400 words · fact-checker: 58 claims checked, 17 fixed, 0 removed
+
+**Asked for** (`make write`):
+- Link: `https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: netflix ai agent sandbox how it works
+- Follow-up queries:
+  - how to sandbox ai coding agents with bubblewrap and seatbelt
+  - ai agent proxy inject credentials so agent never holds them
+  - central policy control plane for ai agents http method path graphql
+  - why deny by default allowlist fails for ai agents approval fatigue
+  - os-native sandbox vs vm for ai coding agents
+  - harness-native sandbox claude code codex vs platform sandbox
+- Gap: The top results cover pieces of this in isolation. Anthropic's sandbox-runtime, Docker and Zed describe the OS-level wrapper. Infisical, Permit.io and LangSmith describe credential-injecting proxies. NVIDIA and Arcjet argue for default-deny in the abstract. None shows how one company joins all of these across a fleet: sandbox, MITM proxy, identity attachment, collector, management server and control plane, with what each part holds and what the agent can still reach. None reports what failed in practice either: deny-by-default turning into an ever-growing allowlist, learn mode, approval prompts, escalation zones, and an opt-out that led to targeted sandbox settings. The only copy of the Netflix post in the results is on an aggregator.
+- Artifact: A control-plane versus data-plane diagram in Mermaid, redrawn from the post. The data plane, on the host, runs from the agent process inside the bubblewrap or seatbelt sandbox, with its own network, filesystem and procfs, to the MITM proxy, which attaches identity and enforces L4/L7, TLS and DNS policy, and on to internal services. The control plane covers the management server, the central collector and the policy control plane with its YAML/JSON protobuf policies. Each part is labelled with what it holds (credentials, identity, policy) and the blast radius if the agent is compromised. Links go to the post's sections.
+
+**Drafter asks you to check:**
+- [ ] The Lead page and its Medium mirror returned HTTP 403 to fetches. The post was read through the netflixtechblog.com RSS feed's content:encoded (full text, pubDate 15 Dec 2026 18:05 GMT). Check every claim against the post as published.
+- [ ] Quotes to check character for character: "effectively unbounded"; "When agents act on a developer’s behalf, they inherit that trust without the judgment the developer would bring." (curly apostrophe as in the feed); "It has a unique identity"; "Its activity is observable fleetwide"; "are enforceable fleetwide"; "in the runtimes where agents are already running"; "one control among several rather than the only one"; "meeting agents where they are"; "days or weeks".
+- [ ] The section links could not use anchors: the feed HTML has no id attributes on headings, so every Lead link points to the post itself. Add section anchors from the live page if Medium exposes them.
+- [ ] Paraphrases close to the Source to check: the three reasons for rejecting harness-native sandboxes; OpenShell's 'very similar architecture' and the timing reason; the mTLS certificate brokering example; 'migration stays possible, return not yet clearly justified'; zones (networkless, full_network, /usr/bin/git, `sandbox escalate` likened to sudo); 'mostly moved away from the mechanism at scale'; the platform enforcing 'quickly and everywhere', with only controls that prove useful rolled out.
+- [ ] Inferences labelled 'we infer' to confirm the Source does not contradict: the proxy presents a per-agent mTLS client certificate; the sandbox trusts a CA the proxy controls; the management server runs on the same host; the proxy is the collector's main source; anything the sandbox profile exposes stays within a compromised agent's reach. The diagram's 'terminate' edge from the policy control plane to the management server is also ours: the post says the control plane can terminate an agent but does not give the path.
+- [ ] The blast-radius labels in the diagram ('If compromised: ...') are our inference, and the diagram title says so. Confirm the 'Holds:' labels match the post: agent holds no valid credentials; proxy holds the identity; control plane holds per-agent policy; collector holds activity records.
+- [ ] The TL;DR says 'learn mode, live approvals and escalation zones all failed'. The post says learn mode did not fix the allowlist problem and that Netflix 'mostly' moved away from zones. Check that 'failed' is fair for both.
+- [ ] The ticket-filing GraphQL example in Step 3 is labelled as ours, not Netflix's.
+- [ ] Supporting first-party facts: bubblewrap builds its sandbox from user namespaces without root (README #user-namespaces); Anthropic sandbox-runtime uses bubblewrap on Linux and sandbox-exec with generated Seatbelt profiles on macOS (#how-it-works). The Codex sandboxing link (learn.chatgpt.com) is the post's own link and was not read. github.com/NVIDIA/OpenShell now redirects to ai-openshell/openshell (now in the CNCF); the post's NVIDIA URL is kept.
+- [ ] The post links seatbelt to theapplewiki.com, which is not first-party, so seatbelt is described only in Netflix's and Anthropic's words.
+- [ ] published and reviewed changed on disk to 2026-12-18T10:00:33+05:30 while drafting, presumably a Gap Day from make daily. Left as found.
+- [ ] related: [openshell, composio-credential-isolation] was added to the frontmatter, and the body links /infrastructure-cloud/openshell/.
+
+**Fact-checker could not confirm:**
+- [ ] Section anchors: live post page and Medium mirror return 403 and the feed HTML has no heading ids, so links still point at the post itself
+- [ ] Post read via RSS content:encoded, not the live page
+- [ ] Codex sandboxing page loads, but its content was not checked in depth
+- [ ] GitHub redirect status for github.com/NVIDIA/OpenShell not verified directly; page served is ai-openshell/openshell
+- [ ] published/reviewed 2026-12-18 left as found
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: TL;DR: proxy 'handles every connection' -> handles its L4/L7, TLS and DNS traffic (post never says all traffic goes through proxy)
+- Fixed: TL;DR: 'learn mode, live approvals and escalation zones all failed' -> allowlists kept growing even with learn mode; Netflix has mostly moved away from zones
+- Fixed: Diagram: 'every connection' edge -> 'network traffic'; title and intro now mark terminate path and proxy-to-collector edge as our inference
+- Fixed: 'A dedicated platform would guarantee all three' now linked to the post
+- Fixed: 'Netflix runs most agents' -> 'By default Netflix runs agents' (post gives no share)
+- Fixed: 'None of those can be cross-compiled' -> post says only the macOS and iOS apps can't be
+- Fixed: OpenShell: dropped 'NVIDIA's' (not in post); timing -> 'none of the projects Netflix knew of were mature'; 'key authentication method' -> 'critical authentication primitive'
+- Fixed: 'prefers a cheaper product when it reaches impact faster' -> prefers a product every time it is cheaper than what Netflix could build
+- Fixed: Claude Code wrapper 'start the sandbox first' -> 'include sandbox startup'; 'does not care what runs inside' -> 'workload-agnostic'
+- Fixed: Labelled 'we infer': procfs gloss; proxy as agent's only route out
+- Fixed: Collector: 'connected to / asked for / allowed' is the post's test of fleetwide observability, not the collector description; added 'for introspection'
+- Fixed: Allowlists: 'workload owners' -> 'owners of agentic workloads'; approver not named in post; 'people chose approve' -> 'most people'; interruption wording per post
+- Fixed: Zones: definition per post ('named sets of policy boundaries'); 'as ambiguous and broad'; confusion passed 'to the human'; quote 'from this mechanism'; 'failed' -> 'fell short'
+- Fixed: 'owners write no policy at all' -> security no longer relies on owners to author and maintain policy
+- Fixed: Evidence: 'two designs retired' -> deny-by-default abandoned, zones mostly dropped
+- Fixed: Next steps: wording per post ('frictionless ... meaningfully reducing risk'); OpenShell migration sentence now linked ('remains a possibility')
+- Fixed: Sources: Codex page title is 'Sandbox, ChatGPT Learn'; OpenShell listed as moved to ai-openshell/openshell (CNCF)
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
