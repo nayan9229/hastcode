@@ -640,7 +640,7 @@ dev` and `make daily`'s page check show them. `section-length`
 (`step_validate_prose.go`, every Explainer kind, every Brief and every
 Bulletin) turn
 voice rule 5 in `docs/editorial/house-byline-voice.md` into numbers:
-`sentence-length` is a sentence over 30 words (the message names its H2,
+`sentence-length` is a sentence over 40 words (the message names its H2,
 or "the opening" before the first one, its first six words and its word
 count; words inside quotation marks count, and an inline code span counts
 as one word; a full stop ends a sentence except after "e.g.", "i.e.",

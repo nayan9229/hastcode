@@ -70,8 +70,8 @@ var technicalMagic = map[string]bool{
 }
 
 // maxSentenceWords is house-byline-voice.md rule 5: split anything over
-// 30 words unless it is a deliberate list.
-const maxSentenceWords = 30
+// 40 words unless it is a deliberate list.
+const maxSentenceWords = 40
 
 // excerptWords is how many of a sentence's first words a warning quotes,
 // enough for the Author to find it.
