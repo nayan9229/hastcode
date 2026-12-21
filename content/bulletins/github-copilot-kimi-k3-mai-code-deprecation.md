@@ -8,6 +8,7 @@ title: "GitHub Copilot deprecates Kimi K3 and MAI-Code-1.1-Flash on Dec 18"
 description: "Both models left every Copilot experience on 18 December 2026. Move pinned workflows; Business and Enterprise admins may need to enable alternatives."
 tags: ["cloud-and-developer-tools", "github-copilot", "deprecations", "ai-models"]
 published: "2026-12-21T10:13:28+05:30"
+verified: 2026-12-21
 lead_published: "2026-12-19T00:48:01+05:30"
 author: tomas-eklund
 source_url: "https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/"
@@ -15,7 +16,6 @@ source_url: "https://blog.github.com/changelog/2026-12-18-github-copilot-models-
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

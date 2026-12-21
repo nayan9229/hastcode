@@ -8,14 +8,14 @@ kind: concept
 vertical: infrastructure-cloud
 tags: ["post-quantum", "cryptography", "ml-kem", "ml-dsa", "migration"]
 published: "2026-12-18T21:46:50+05:30"
-reviewed: "2026-12-18T21:46:50+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T10:31:53+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [hybrid-post-quantum-key-exchange, cloudflare-post-quantum-origin-tls]
-draft: true
 ---
 
 Meta's rule for which cryptography moves first is a ranking by attack. Public-key encryption and key exchange go first, because traffic recorded today can be [decrypted once a quantum computer exists](https://engineering.fb.com/2026/04/16/security/post-quantum-cryptography-migration-at-meta-framework-lessons-and-takeaways/#prioritization). Signatures come next, keys baked into hardware before keys that ship in software. Symmetric crypto with weak parameters goes last. Meta wrote the rule down in [April 2026](https://engineering.fb.com/2026/04/16/security/post-quantum-cryptography-migration-at-meta-framework-lessons-and-takeaways/), after acting on it. By May 2024 it had [hybrid post-quantum key exchange on most internal service communication](https://engineering.fb.com/2024/05/22/security/post-quantum-readiness-tls-pqr-meta/). Where its preferred parameter set pushed a TLS message past one packet, it took the smaller one. This piece walks the ranking use by use, then the five levels Meta uses to track each use, and what every step costs.

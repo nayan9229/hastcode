@@ -9,14 +9,14 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["ai-agents", "sandboxing", "security", "netflix"]
 published: "2026-12-18T10:00:33+05:30"
-reviewed: "2026-12-18T10:00:33+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T10:31:53+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [openshell, composio-credential-isolation]
-draft: true
 ---
 
 Netflix lets developers pick their own agent harnesses and models, so [its attack surface was "effectively unbounded"](https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7). Its answer, published on 15 December 2026, leaves agents where they already run: laptops, VMs and Pods. An OS-native sandbox wraps each agent, and a proxy outside it attaches the agent's identity, so the agent never holds valid credentials. This is how the parts fit, which policy designs Netflix dropped, and what an agent can still reach.

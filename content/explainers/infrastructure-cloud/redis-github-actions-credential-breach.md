@@ -8,14 +8,14 @@ kind: case-study
 vertical: infrastructure-cloud
 tags: ["incident-response", "supply-chain", "github-actions", "package-signing", "redis"]
 published: "2026-12-20T10:00:40+05:30"
-reviewed: "2026-12-20T10:00:40+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T10:31:53+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [github-nx-console-token-breach]
-draft: true
 ---
 
 On 13 December 2026, an attacker [got into a service Redis uses to manage software test results](https://redis.io/blog/security-incident-redis-development-systems-122026/). The next day, [compromised GitHub tokens put malicious workflows into public and internal Redis repositories](https://redis.io/blog/security-incident-redis-development-systems-122026/), and GitHub Actions ran the attacker's code on Redis build and test systems. Credentials leaked into job output. On 17 December, Redis reported that [no software was modified](https://redis.io/blog/security-incident-redis-development-systems-122026/). This is the chain in UTC, what the attacker reached and what it did not, and how Redis proved each release channel clean.
