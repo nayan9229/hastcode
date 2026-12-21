@@ -200,3 +200,59 @@ func TestReleaseCommand_WithNoReviewersConfiguredAReleaseIsAsBefore(t *testing.T
 		}
 	}
 }
+
+// fillDay writes two live Explainers on 2026-11-15, the cap, so the
+// tree's draft Explainer has no slot on its own day.
+func fillDay(t *testing.T, content string) {
+	t.Helper()
+	for _, slug := range []string{"live-a", "live-b"} {
+		p := filepath.Join(content, "explainers", "distributed-systems", slug+".md")
+		fm := "title: \"Live\"\nkind: concept\npublished: \"2026-11-15T05:00:00+05:30\"\nauthor: idris-calloway\nreviewed: \"2026-11-15T05:00:00+05:30\"\n"
+		if err := os.WriteFile(p, []byte("---\n"+fm+"---\n\nBody.\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// A release of every draft moves a held Explainer to an open day first
+// (ADR-0023): the dry run prints the move, then the release it makes room
+// for, and writes nothing.
+func TestReleaseCommand_DryRunPrintsMovesAndWritesNothing(t *testing.T) {
+	content, site := tree(t, "")
+	fillDay(t, content)
+	before := files(t, content)
+
+	out, errOut, code := run(t, content, site, "-dry")
+	if code != 0 {
+		t.Fatalf("exit %d, stderr:\n%s", code, errOut)
+	}
+	want := "move\texplainers/distributed-systems/e.md\t2026-11-15\t2026-11-14\n" +
+		"release\tbriefs/b.md\t2026-11-15\t2026-11-15\tBrief B\n" +
+		"release\texplainers/distributed-systems/e.md\t2026-11-14\t2026-11-15\tExplainer E\n"
+	if out != want {
+		t.Errorf("dry run printed:\n%s\nwant:\n%s", out, want)
+	}
+	if after := files(t, content); !reflect.DeepEqual(after, before) {
+		t.Error("the dry run changed the content tree")
+	}
+}
+
+func TestReleaseCommand_MovesAHeldExplainerAndReleasesIt(t *testing.T) {
+	content, site := tree(t, "")
+	fillDay(t, content)
+
+	out, errOut, code := run(t, content, site)
+	if code != 0 {
+		t.Fatalf("exit %d, stderr:\n%s", code, errOut)
+	}
+	if !strings.HasPrefix(out, "moved\texplainers/distributed-systems/e.md\t2026-11-15\t2026-11-14\n") {
+		t.Errorf("release printed:\n%s\nwant a moved line first", out)
+	}
+	got, err := os.ReadFile(filepath.Join(content, "explainers", "distributed-systems", "e.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "published: \"2026-11-14T07:00:00+05:30\"") || strings.Contains(string(got), "draft: true") {
+		t.Errorf("e.md not moved to 2026-11-14 and released:\n%s", got)
+	}
+}

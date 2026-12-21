@@ -507,7 +507,8 @@ func TestWrite_DraftsWithTheDailyStepAndCommitsTheDraftWithItsReviewPacket(t *te
 }
 
 // A day already full of live Pieces: the draft make write leaves is dated
-// today like any other, and the release step holds it for the cap.
+// today like any other, and the release step moves it to an open day for
+// the cap (ADR-0023).
 func TestWrite_TheDraftCountsAgainstTheDailyCaps(t *testing.T) {
 	today := time.Now().In(india).Format(time.DateOnly)
 	root, _ := fullRoot(t, map[string][]string{
@@ -515,6 +516,8 @@ func TestWrite_TheDraftCountsAgainstTheDailyCaps(t *testing.T) {
 			`explainers: ["metastable-failures"]`},
 		"content/explainers/apis-networking/live-today.md": {`title: "Live"`, `kind: concept`,
 			`published: "` + today + `T00:02:00+05:30"`},
+		"content/explainers/apis-networking/live-today-2.md": {`title: "Live 2"`, `kind: concept`,
+			`published: "` + today + `T00:03:00+05:30"`},
 	})
 	release := releaseCommand(t)
 	out, code, _ := runWrite(t, root, []string{resolved(t, retryBudgets()), drafted, factChecked},
@@ -527,9 +530,9 @@ func TestWrite_TheDraftCountsAgainstTheDailyCaps(t *testing.T) {
 	}
 	cmd := exec.Command(release, append([]string{"-content", "content", "-site", "site.yaml", "-dry"}, reviewerFlag(t, root)...)...)
 	cmd.Dir = root
-	held, _ := cmd.CombinedOutput()
-	if want := "explainers/distributed-systems/retry-budgets.md is held: " + today + " has no slot left"; !strings.Contains(string(held), want) {
-		t.Errorf("the release step does not hold the draft over the cap (want %q):\n%s", want, held)
+	moved, _ := cmd.CombinedOutput()
+	if want := "move\texplainers/distributed-systems/retry-budgets.md\t" + today + "\t"; !strings.Contains(string(moved), want) {
+		t.Errorf("the release step does not move the draft off the full day (want %q):\n%s", want, moved)
 	}
 }
 

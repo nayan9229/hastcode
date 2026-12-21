@@ -9,7 +9,9 @@ import "time"
 // import Go), each with a comment pointing here: change them with these.
 
 // MaxExplainersAndBriefsPerDay is the Publish cap (ADR-0010): Explainers
-// and Briefs together, per Publication Day.
+// per Publication Day. Briefs left the build's and the release's count in
+// ADR-0023; the name stays because make daily's drafting split still
+// gives a Brief one of these slots (ADR-0016).
 const MaxExplainersAndBriefsPerDay = 2
 
 // MaxBulletinsPerDay is the Bulletin cap (ADR-0015), counted apart from
