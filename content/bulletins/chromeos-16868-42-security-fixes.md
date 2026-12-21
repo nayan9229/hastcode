@@ -8,10 +8,10 @@ title: "ChromeOS 16868.42.0 security update fixes CVE-2026-155242"
 description: "ChromeOS Stable 16868.42.0 (Chrome 158.0.8127.138) fixes 34 security bugs, two rated Critical. Check the OS build, not the Chrome version."
 tags: ["security", "chromeos", "chrome", "use-after-free"]
 published: "2026-12-19T21:34:13+05:30"
+verified: 2026-12-21
 lead_published: "2026-12-19T02:03:17+05:30"
 author: nadia-okafor
 source_url: "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-chromeos_0949362430.html"
-draft: true
 ---
 
 ## What changed

@@ -5,10 +5,10 @@ kind: concept
 vertical: apis-networking
 tags: ["post-quantum", "ssh", "ml-dsa", "ml-kem", "gitlab"]
 published: "2026-12-21T09:29:58+05:30"
-reviewed: "2026-12-21T09:29:58+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T09:44:45+05:30"
 author: callum-rook
 related: [cloudflare-post-quantum-origin-tls, merkle-tree-certificates]
-draft: true
 ---
 
 On 18 December 2026, GitLab said that a `git push` over SSH to GitLab.com can now be [post-quantum in every part of the connection](https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/), given OpenSSH 10.6 or later. Three algorithms make that true. Most laptops [already run one of them](https://www.openssh.org/txt/release-10.0) without anyone asking.

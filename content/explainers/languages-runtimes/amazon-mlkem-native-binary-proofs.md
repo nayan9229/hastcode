@@ -10,14 +10,14 @@ kind: case-study
 vertical: languages-runtimes
 tags: ["formal-verification", "compilers", "post-quantum", "proof-assistants", "amazon"]
 published: "2026-12-21T09:40:00+05:30"
-reviewed: "2026-12-21T09:40:00+05:30"
+verified: 2026-12-21
+reviewed: "2026-12-21T09:44:45+05:30"
 author: lennart-ise
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [anthropic-rattle, google-anneal, hybrid-post-quantum-key-exchange]
-draft: true
 ---
 
 Amazon's Automated Reasoning Group reports that [11 complete binaries](https://www.amazon.science/blog/trusting-the-bytes-automated-formal-verification-at-the-machine-code-level) of two post-quantum libraries took "no more than three days each to verify". The same kind of work used to take more than a year by hand. The proofs are not about the C source. They are about the instruction bytes a compiler produced from it. Here is the kind of C those bytes come from:
