@@ -233,3 +233,123 @@ Reviewer: __
 
 </details>
 
+## Run 20261221-043743
+
+### GitHub Copilot deprecates Kimi K3 and MAI-Code-1.1-Flash on Dec 18
+
+`content/bulletins/github-copilot-kimi-k3-mai-code-deprecation.md` · bulletin · 240 words · fact-checker: 18 claims checked, 4 fixed, 1 removed
+
+**Publish within 72 hours of the Lead's date**, by 2026-12-22 00:48 IST (`lead_published` plus 72 hours). A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.
+
+Source: https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/ · beat `cloud-and-developer-tools`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: github copilot models deprecated december 18 2026
+- Follow-up queries:
+  - kimi k3 deprecated github copilot replacement kimi k3.1 pro
+  - mai-code-1.1-flash deprecated mai code 2 flash
+  - enable mai code 2 flash copilot business enterprise model policy
+  - github copilot deprecated model what happens to existing workflows
+  - kimi k3 copilot deprecation date changed december 14 or 18
+- Gap: Results scatter the facts across three GitHub notices (13 Nov, 17 Nov, and the 15 Dec date change) plus the 18 Dec changelog. Secondary sites still give a 14 December retirement for Kimi K3 with no successor. No result reconciles each model's final date, its successor and the admin step in one place.
+- Artifact: One table, one row per model: deprecated model, notice date(s), final deprecation date (2026-12-18), suggested successor, the admin action (enable it in Copilot model policy, Business/Enterprise) and its Source link.
+
+**Drafter asks you to check:**
+- [ ] Final deprecation date 2026-12-18 for both Kimi K3 and MAI-Code-1.1-Flash, against the Source table.
+- [ ] Suggested alternatives: Kimi K3 -> Kimi K3.1 Pro; MAI-Code-1.1-Flash -> MAI Code 2 Flash (exact spelling and hyphenation as in the Source).
+- [ ] Copilot experiences listed: Copilot Chat, inline edits, ask and agent modes, code completions.
+- [ ] Notice dates 13 and 17 November 2026, as the Source states them. The draft does not say which model each notice covered: the Source does not say it outright, though the 17 Nov URL slug names MAI-Code-1.1-Flash.
+- [ ] '15 December notice' comes from the URL date of the notice the Source links as 'later moved to December 18'. The body links that GitHub notice inline. Check its date, and decide whether a second inline link is acceptable when a Bulletin cites one document.
+- [ ] Follow-up query left out: 'kimi k3 copilot deprecation date changed december 14 or 18'. The Source says Kimi K3 moved to 18 December but never states the earlier date (14 December appears only in the 15 Dec notice's URL slug), so the draft does not mention 14 December.
+- [ ] Follow-up query only partly answered: 'github copilot deprecated model what happens to existing workflows'. The Source says to update workflows and integrations to supported models, but it does not say what a pinned request gets after 18 Dec (an error or a fallback), so the draft makes no claim about it.
+- [ ] Admin step: the Source says Business/Enterprise admins 'may need to' enable alternatives via Copilot model policies, and that an enabled model shows in the Copilot Chat model selector in VS Code and on github.com. The draft keeps 'may need to'.
+- [ ] 'Nothing needs doing to remove the deprecated models' is from the Source. 'Users who never selected either model can ignore this' is marked 'we infer'.
+- [ ] The Source gives no time or time zone for the deprecation, so the draft gives the date only.
+- [ ] Beat: the skeleton's beat cloud-and-developer-tools was kept as given. The Tomas Eklund guide says a model platform's deprecation belongs to ai-platforms. Copilot is a developer tool, but decide whether to re-beat (that would change the author too).
+- [ ] Free tags chosen: github-copilot, deprecations, ai-models.
+- [ ] Why it matters is our own analysis: a pinned model is a dependency with an end date; the latest changelog sets the deadline; enable the policy before switching. Check that it does not overstate the Source's 'may need to'.
+
+**Fact-checker could not confirm:**
+- [ ] Beat: Tomas Eklund's style guide (bylines/tomas-eklund.md:83) says 'a model platform's deprecation or rate limit is Anjali Subramanian's'. This Bulletin deprecates models inside Copilot, a developer tool, so the beat could be either. I kept cloud-and-developer-tools and author tomas-eklund as given. The Author should decide whether to re-beat to ai-platforms, which would also change the author to anjali-subramanian.
+- [ ] lead_published 2026-12-19T00:48:01+05:30: the Source page shows the date December 18, 2026 but no time, and the fetched copy showed no machine-readable timestamp. The date matches (18 Dec 19:18 UTC); the exact time could not be confirmed.
+- [ ] The Source gives no time or time zone for the deprecation, so the Bulletin gives the date only. Confirmed the Source gives none.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What changed".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Bulletin is 250 words at most, headings included (`bulletin-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~30 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the document restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: What changed: removed the '15 December notice' date and its link to the 2026-12-15 changelog. The Source says only that Kimi K3's date 'was later moved to December 18'. The 15 December date came from another document's URL, and a Bulletin takes its dates from source_url. The sentence now reads 'Kimi K3's date was later moved to 18 December' and links source_url.
+- Fixed: Who is affected: linked the admin model-policy sentence and the 'Nothing needs doing to remove the deprecated models' sentence to source_url. Both were true to the Source but had no link.
+- Fixed: Why it matters: changed 'Enable the policy first' to 'Check the model policy first', because the Source says only that admins 'may need to' enable the alternatives.
+- Fixed: description: changed 'admins enable the alternatives' to 'admins may need to enable alternatives', for the same reason. Also changed 'Switch' to 'Move' to keep the description at 149 characters, under the 150 cap.
+- Removed: The '15 December' notice date. It is not in the Source: it appears only in the URL and page of the separate 2026-12-15 changelog.
+
+</details>
+
+### Not drafted
+
+- `o5uesblx` reverse-replication-cutover: No draft was written, but the Source can carry the concept. content/explainers/databases-storage/reverse-replication-cutover.md is unchanged, with every TODO(author) still in place. The research is now complete, so a rerun can write the draft straight away. All facts below are first-party. Neki post: MoveTables copies the table and streams its WAL; __neki.differ_create takes a consistent snapshot on both databases; switch traffic with enable_reverse_replication briefly buffers writes and advances sequences at every switch; reverse traffic flips back without losing a write; complete cleans up the replication slots. Neki docs: Postgres 13 or later, wal_level = logical, and a primary key or NOT NULL unique index on every table. After a switch, nextval can skip ahead 'by up to 1,000 values'. Complete removes the slots and publications, after which 'you cannot switch back'. Vitess v24.0: SwitchTraffic waits up to --timeout, 30s by default; buffer window 10s, max failover 20s; a _reverse workflow is created by default; Cancel is not possible after the switch. PostgreSQL 19: 'Incremental sequence changes are not replicated', and REFRESH SEQUENCES needs a publisher on 19 or later. Slots keep WAL even when nothing is connected, and may fill the disk. max_slot_wal_keep_size defaults to -1, meaning unlimited, and wal_status runs reserved, extended, unreserved, lost.
+
+<details><summary>Leads the editor rejected</summary>
+
+- `onnrpmky`: Brief rejected on freshness. shopify-overexposed does teach the lesson (allow only global unicast). But TerriaJS's own advisory GHSA-r86g-382c-jjp2 was published 2026-11-11, and the repo was archived the same day; only the Advisory Database copy is new (18 Dec). Too old for a Bulletin, judged from the document's own date.
+- `l32a5p2c`: Fails freshness: zserio's repository advisory dates from 2026-07-08 and NVD from 2026-12-02. Only the Advisory Database copy is dated 18 Dec. No live Explainer teaches it.
+- `ued56ezp`: GitHub Apps OIDC workload federation (public preview) is a technical change, but no live Explainer teaches keyless/federated CI credentials (redis-github-actions-credential-breach is still a draft). So it is a Bulletin, and kf5zfi6a is fresher (19:18 vs 19:13 UTC).
+- `bzfpcwau`: GitHub status page: push and LFS errors from 19:55 to 20:13 UTC, caused by a network change to curb abusive traffic, then rolled back. The cause is one sentence and no live Explainer teaches the lesson. It is a status update, not a root-cause report.
+- `w55x64s2`: APNIC measurement research post, not an event at a named system and not a product change. No Brief/Bulletin.
+- `3dkl2gou`: Netflix semantic-ID generative recommendation: the Source returned 403 on netflixtechblog and on Medium, so its mechanism could not be confirmed. Not an event (no Brief/Bulletin). Retry as an Explainer once readable.
+- `npzwa5a7`: Netflix GenAI request observability: Source 403 on every route, so mechanism unverified. Considered as a distributed-systems Case Study.
+- `mni7b6jg`: Government policy (EU search data-sharing mandate): out of scope.
+- `4woeg3fo`: Diffio's CUDA-graph capture report on the PyTorch blog: one team's debugging story (16.445 s to 12.916 s), not a product change. No live Explainer, and too narrow for a Concept.
+- `rrkrjnor`: AWS monitoring how-to for RDS for Db2: marketing/how-to with no event or design change.
+- `466aew3m`: Research announcement (Gemini proof discovery), not a technical change or architecture.
+- `lgthnrpw`: Kubernetes v1.38 defaultUser/user ownership fields (AtomicWriteVolumeUserFields, beta) is a narrow API change and no live Explainer teaches it. Bulletin-eligible but older than kf5zfi6a; too thin for an Explainer.
+- `sx3u4ekg`: GitHub AI Scan PQC alerts: the Lead URL returns 404. It is a feature launch, and a Brief would need to be read in full against hybrid-post-quantum-key-exchange.
+- `7e4govjg`: APNIC RoCE single-switch post: not an event, and the live small-gpu-cluster-inference-network already covers the idea.
+- `pvw7a24a`: Partnership announcement (Xet-optimized images) with no live Explainer on chunk dedup. Not a Brief.
+- `tm77hs5z`: Custom CodeQL queries how-to: no event, and no architecture for an Explainer.
+- `uqu4hs2t`: vLLM Ascend async EPLB has strong mechanism, but expert-parallelism already teaches replicating hot experts/EPLB, and ai-ml-systems is the thickest Vertical.
+- `t4spm5gy`: Go vs Rust is a genuine Comparison with good dimensions, but it is a vendor post with unverified third-party numbers on a crowded SERP. The databases-storage pick serves Vertical balance better.
+- `lsnphtpx`: Cloudflare crawler-waste study has rich numbers (32% redundant, 304 rates), but it is measurement rather than one named architectural idea, and apis-networking is already thick.
+- `23iwr47w`: AccessMRF (DuckDB-Wasm over Frozen DuckLake): mixed mechanism, no performance numbers, promotional framing. It overlaps ducklake-lakehouse-format.
+- `lgra265x`: Aurora cluster groups preview: the page body did not render (navigation only), so its mechanism could not be confirmed.
+- `kf5zfi6a-alt-zmy36t65`: zmy36t65 (separate Copilot Mobile policy) is a Bulletin-eligible admin-policy change, but older than kf5zfi6a and thin.
+
+</details>
+

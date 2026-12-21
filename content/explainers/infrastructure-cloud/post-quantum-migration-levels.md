@@ -7,8 +7,8 @@ description: "Meta moves key exchange first, signatures next and weak symmetric 
 kind: concept
 vertical: infrastructure-cloud
 tags: ["post-quantum", "cryptography", "ml-kem", "ml-dsa", "migration"]
-published: "2026-12-19T21:46:50+05:30"
-reviewed: "2026-12-19T21:46:50+05:30"
+published: "2026-12-18T21:46:50+05:30"
+reviewed: "2026-12-18T21:46:50+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
