@@ -97,7 +97,7 @@ _Avoid_: AI files, llms files, discovery layer
 ### Publishing
 
 **Publication Day**:
-The calendar day in a Piece's `published`, in its own offset: the day it counts against the daily caps (two Explainers and Briefs, one Bulletin) and shows as its date. It may precede the day the Piece went live (a backfilled Gap Day).
+The calendar day in a Piece's `published`, in its own offset: the day it counts against the daily caps (two Explainers, one Bulletin; Briefs are not capped, ADR-0023) and shows as its date. It may precede the day the Piece went live (a backfilled Gap Day, or a draft `make release` moved to an open day).
 _Avoid_: Publish date (Publish is the tag), release day, live day
 
 **Gap Day**:

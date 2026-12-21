@@ -62,16 +62,32 @@ func TestPublishPace_DraftsDoNotCount(t *testing.T) {
 	buildtest.MustBuild(t, verifiedConfig(), tree)
 }
 
-// Briefs count toward the same cap as Explainers.
-func TestPublishPace_BriefsCountToo(t *testing.T) {
+// Briefs leave the cap (ADR-0023): a Brief beside two Explainers passes,
+// and a third Explainer still fails.
+func TestPublishPace_IgnoresBriefsAndCapsExplainersAtTwo(t *testing.T) {
 	b := buildtest.ValidBrief()
 	b.Published = "2026-10-31T10:00:00Z"
 	b.Verified = "2026-10-31"
-	tree := pacedTree("2026-10-31T08:00:00Z", "2026-10-31T20:00:00Z").WithBrief(b)
 
-	_, res := buildtest.Build(t, verifiedConfig(), tree)
+	t.Run("a Brief beside two Explainers passes", func(t *testing.T) {
+		tree := pacedTree("2026-10-31T08:00:00Z", "2026-10-31T20:00:00Z").WithBrief(b)
 
-	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-10-31")
+		_, res := buildtest.Build(t, verifiedConfig(), tree)
+
+		buildtest.RequireNoProblemRule(t, res, "", "publish-pace")
+	})
+	t.Run("a third Explainer fails", func(t *testing.T) {
+		tree := pacedTree("2026-10-31T08:00:00Z", "2026-10-31T12:00:00Z", "2026-10-31T20:00:00Z").WithBrief(b)
+
+		_, res := buildtest.Build(t, verifiedConfig(), tree)
+
+		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers are published on 2026-10-31")
+		for _, p := range res.Errors {
+			if p.Rule == "publish-pace" && strings.Contains(p.Message, "briefs/") {
+				t.Errorf("a publish-pace error counts the Brief: %s", p.Message)
+			}
+		}
+	})
 }
 
 // indiaDayConfig is verifiedConfig with the build clock after the
@@ -98,7 +114,7 @@ func TestPublishPace_APlus0530PieceCountsAgainstItsIndiaDay(t *testing.T) {
 
 		_, res := buildtest.Build(t, indiaDayConfig(), tree)
 
-		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-11-24")
+		buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers are published on 2026-11-24")
 		buildtest.RequireErrorRule(t, res, "", "publish-pace", "raft-log-compaction-2.md")
 	})
 }
@@ -117,7 +133,7 @@ func TestPublishPace_PreviewOnlyWarns(t *testing.T) {
 }
 
 // Bulletins have their own cap (ADR-0015): at most one a Publication Day,
-// on top of the two Explainers and Briefs.
+// on top of the two Explainers.
 
 // pacedBulletin is a verified, non-draft Bulletin published at the given
 // time, with a slug and title of its own.
@@ -158,7 +174,7 @@ func TestPublishPace_ASecondBulletinOnADayFailsProductionNamingBoth(t *testing.T
 	}
 }
 
-func TestPublishPace_TwoExplainersAndBriefsPlusOneBulletinPass(t *testing.T) {
+func TestPublishPace_TwoExplainersABriefAndOneBulletinPass(t *testing.T) {
 	brief := buildtest.ValidBrief()
 	brief.Published = "2026-11-24T12:00:00+05:30"
 	brief.Verified = "2026-11-24"
@@ -169,7 +185,7 @@ func TestPublishPace_TwoExplainersAndBriefsPlusOneBulletinPass(t *testing.T) {
 	_, res := buildtest.Build(t, bulletinPaceConfig(), tree)
 
 	if len(res.Errors) != 0 {
-		t.Fatalf("two Explainers and Briefs plus one Bulletin on a day must pass:\n%s", res)
+		t.Fatalf("two Explainers, a Brief and one Bulletin on a day must pass:\n%s", res)
 	}
 	buildtest.RequireNoProblemRule(t, res, "", "publish-pace")
 }
@@ -198,7 +214,7 @@ func TestPublishPace_ABulletinDoesNotCountTowardTheTwo(t *testing.T) {
 
 	_, res := buildtest.Build(t, bulletinPaceConfig(), tree)
 
-	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers and Briefs are published on 2026-11-24, over the cap of 2 a day")
+	buildtest.RequireErrorRule(t, res, "", "publish-pace", "3 Explainers are published on 2026-11-24, over the cap of 2 a day")
 	for _, p := range res.Errors {
 		if p.Rule == "publish-pace" && strings.Contains(p.Message, "bulletins/") {
 			t.Errorf("a publish-pace error counts the Bulletin: %s", p.Message)

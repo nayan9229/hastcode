@@ -361,39 +361,46 @@ Editorial"), no person is named: every verified Piece, old and new, shows
 Keep `reviewers: []` and release with plain `make release`; `owner_name`
 may stay blank, Bulletins included.
 
-A day holds two Explainers and Briefs: one Brief and one Explainer, or
-two of one kind when the other has none. Plus one Bulletin, which never
-takes an Explainer's or a Brief's place. When a day has more drafts than
-that, `make release` releases what fits and leaves the rest as drafts,
-unchanged. It prints a line for each one it held:
+A day holds two Explainers, plus one Bulletin, which never takes an
+Explainer's place. Briefs have no daily cap: every Brief goes live on its
+own day (ADR-0023). `make release` releases every draft. When a draft's
+day is already full, it first moves the draft to the open day nearest
+today, keeping its clock time, and prints a line for each move:
 
 ```text
-release: explainers/v/b.md is held: 2026-11-26 has no slot left for it ... the next make daily moves it to an open day
-release: briefs/b.md is held: 2026-11-26 has no slot left for it ... a Brief is never moved to another day, so delete it (git rm) or release it in place of another with FILES=
+moved	explainers/v/b.md	2026-12-21	2026-12-20
 ```
 
-What to do:
+- **An Explainer** can move to any open day back to 2026-10-30.
+- **A Bulletin** moves only inside its Lead's 72 hours, never before its
+  Lead's time, so it stays valid.
 
-- **A held Explainer:** nothing. Tomorrow's `make daily` moves it to a
-  day with room, and you release it then.
-- **A held Brief or Bulletin:** it cannot move to another day. Either
-  delete it:
+The release commit lists every move. `make release DRY=1` shows the
+moves and the release first, and changes nothing.
 
-  ```sh
-  git rm content/briefs/<file>.md
-  git commit -m "Delete a held Brief draft"
-  ```
+A draft with no open day is the only kind left as a draft. It prints a
+line saying so:
 
-  or release it instead of another piece on that day. To choose before
-  anything goes live, run `make release DRY=1` first (it lists what it
-  would release and hold), then name the pieces you want:
+```text
+release: explainers/v/b.md is held: 2026-11-26 has no slot left for it ..., and no day back to 2026-10-30 has one either: delete it (git rm) or release it in place of another with FILES=
+```
 
-  ```sh
-  make release FILES="content/briefs/<the one you want>.md content/explainers/<v>/<other>.md"
-  ```
+Either delete it:
+
+```sh
+git rm content/explainers/<v>/<file>.md
+git commit -m "Delete a held Explainer draft"
+```
+
+or release it instead of another piece on that day, naming the pieces you
+want:
+
+```sh
+make release FILES="content/explainers/<v>/<the one you want>.md"
+```
 
 If nothing fits at all, it changes nothing and says why. With `FILES=` it
-does not hold anything: it refuses if a day would go over, naming the day
+moves and holds nothing: it refuses if a day would go over, naming the day
 and the files. It also refuses a Bulletin whose Lead is more than 72
 hours old by the time you release (section 7, "Why `make release` may
 refuse a Bulletin").
@@ -415,7 +422,7 @@ says `success`, the page is at `https://hastcode.com/briefs/<slug>/` or
 | Error says | Meaning | Fix |
 |---|---|---|
 | `unverified` | A non-draft piece has no `verified:` line, or the date is before `published`, or in the future | Add or fix `verified:` |
-| `publish-pace` | More than 2 Explainers and Briefs, or more than 1 Bulletin, share one `published` day | Put `draft: true` back on the extras, or give an Explainer another day. For Bulletins, keep one and put `draft: true` back on the rest; never change a Bulletin's day |
+| `publish-pace` | More than 2 Explainers, or more than 1 Bulletin, share one `published` day (Briefs are not counted) | Put `draft: true` back on the extras and run `make release`, which moves them to open days. For Bulletins, keep one and put `draft: true` back on the rest |
 | `html-size` | Page too big (limit about 51 KB) | Cut words or a diagram |
 | `broken-link` | A link in the piece is dead | Fix or remove it |
 | `brief-length` | Brief over 250 words | Cut words |
@@ -636,7 +643,7 @@ ADR-0021): Nadia Okafor (security), Tomas Eklund (cloud and developer
 tools), Kenji Hallberg (OS, browsers and runtimes), Anjali Subramanian
 (AI platforms) and Devon Gallagher (standards and protocols); `make lead`
 writes it and the build fails any other. At most one goes live a day, on
-top of the two Explainers and Briefs (ADR-0015, ADR-0020).
+top of the two Explainers (ADR-0015, ADR-0020).
 
 Everything for Bulletins is built and switched off. Until you turn them
 on, `make daily` drafts none, `make release` releases none, and the live
@@ -821,10 +828,11 @@ well (research §3.8).
 
 ## 8. Rules to remember
 
-- Two pieces a day (Explainers and Briefs), counted by `published` day:
-  one Brief and one Explainer, or two of one kind when the other has
-  none. Plus at most one Bulletin once Bulletins are on. The build and
-  `make release` enforce both; `make release` holds the extras as drafts. The day is read in the piece's own time:
+- Two Explainers a day, counted by `published` day, plus at most one
+  Bulletin once Bulletins are on; Briefs are not capped (ADR-0023). The
+  build and `make release` enforce both; `make release` moves the extras
+  to open days and holds only those with none. `make daily` still drafts
+  one Brief and one Explainer a day. The day is read in the piece's own time:
   a draft ending in `+05:30` counts for its India day. Drafts are dated
   in India time.
 - `verified` is yours alone (`make release` writes it when you run it).

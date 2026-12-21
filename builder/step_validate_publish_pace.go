@@ -14,11 +14,11 @@ func init() {
 }
 
 // rulePublishPace: a Publication Day holds more non-draft Pieces than its
-// cap: more than content.MaxExplainersAndBriefsPerDay Explainers and Briefs
-// together (ADR-0010), or more than content.MaxBulletinsPerDay Bulletins
-// (ADR-0015), from content.CapStart on. The two
-// buckets are counted apart, so a Bulletin never fills an Explainer's
-// slot. Google's scaled-content policy applies from the first page, so the
+// cap: more than content.MaxExplainersAndBriefsPerDay Explainers
+// (ADR-0010; Briefs left the cap in ADR-0023), or more than
+// content.MaxBulletinsPerDay Bulletins (ADR-0015), from content.CapStart
+// on. The two buckets are counted apart, so a Bulletin never fills an
+// Explainer's slot. Google's scaled-content policy applies from the first page, so the
 // site grows at a steady pace, never in bursts. An error in production, a
 // warning in preview (a Preview may show a whole backlog of drafts).
 const rulePublishPace = "publish-pace"
@@ -51,7 +51,7 @@ func (b *paceBucket) add(draft bool, published time.Time, file string) {
 // with its files.
 func checkPublishPace(s *site) error {
 	report := s.errorInProduction()
-	pieces := &paceBucket{noun: "Explainers and Briefs", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010",
+	explainers := &paceBucket{noun: "Explainers", cap: content.MaxExplainersAndBriefsPerDay, adr: "ADR-0010, ADR-0023",
 		advice: fmt.Sprintf("keep draft: true on all but %d and give the rest later published days", content.MaxExplainersAndBriefsPerDay),
 		days:   map[time.Time][]string{}}
 	// A Bulletin is never re-dated (ADR-0015): one is released, the rest
@@ -60,15 +60,12 @@ func checkPublishPace(s *site) error {
 		advice: "release one and keep the rest as drafts (a Bulletin is never re-dated: one that misses its day expires)",
 		days:   map[time.Time][]string{}}
 	for _, e := range s.explainers {
-		pieces.add(e.Draft, e.Published, e.File)
-	}
-	for _, b := range s.briefs {
-		pieces.add(b.Draft, b.Published, b.File)
+		explainers.add(e.Draft, e.Published, e.File)
 	}
 	for _, b := range s.bulletins {
 		bulletins.add(b.Draft, b.Published, b.File)
 	}
-	for _, bucket := range []*paceBucket{pieces, bulletins} {
+	for _, bucket := range []*paceBucket{explainers, bulletins} {
 		days := make([]time.Time, 0, len(bucket.days))
 		for d := range bucket.days {
 			days = append(days, d)

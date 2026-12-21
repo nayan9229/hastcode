@@ -2,7 +2,7 @@
 // scripts/release.sh (make release): flags and exit codes only; the work is
 // internal/release.
 //
-//	release -content content                 # release every draft
+//	release -content content                 # release every draft, moving held ones to open days first
 //	release -content content -files "a b"    # only these (repo-relative or absolute)
 //	release -content content -dry            # print the plan, write nothing
 //	release -content content -gaps -lookback 3   # Gap Days before today in India, one "day slots" line each, for make daily
@@ -26,9 +26,14 @@
 // A release prints one line per Piece, tab-separated: "release" (dry) or
 // "released", the content-relative path, the Publication Day, the verified
 // day it gets, the title, and, with a Reviewer, their name (the release
-// commit names them). A release of every draft takes what fits each
-// day's caps by the split (ADR-0016) and prints one stderr line per draft
-// it holds, saying what to do; with -files a day over a cap is refused.
+// commit names them). A release of every draft first moves each draft its
+// day has no slot for to an open day (ADR-0023): an Explainer back to
+// 2026-10-30, a Bulletin inside its Lead's 72 hours. It prints one
+// tab-separated line per move before the release lines: "moved" ("move"
+// with -dry), path, from day, to day. It then takes what fits each day's
+// caps (Briefs are not capped) and prints one stderr line per draft it
+// still holds, saying what to do; with -files nothing moves and a day
+// over a cap is refused.
 // -bulletin-allowance prints only the number on stdout and, when it is 0,
 // the reason on stderr; it never writes a file. -today prints today's day,
 // its open Explainer-and-Brief slots, and how many of those are still the
@@ -152,7 +157,16 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	plan, err := release.NewPlan(*contentDir, strings.Fields(strings.ReplaceAll(*files, ",", " ")), now, bulletins)
+	named := strings.Fields(strings.ReplaceAll(*files, ",", " "))
+	// A release of every draft first moves each draft its day cannot take
+	// to an open day (ADR-0023); -files releases exactly what it names.
+	moves := &release.Placement{}
+	if len(named) == 0 {
+		if moves, err = release.Rearrange(*contentDir, now, bulletins); err != nil {
+			fail(err)
+		}
+	}
+	plan, err := release.NewPlanAfterMoves(*contentDir, named, now, bulletins, moves.Moves)
 	if err != nil {
 		fail(err)
 	}
@@ -163,11 +177,21 @@ func main() {
 	for _, p := range plan.OverCap {
 		fmt.Fprintln(os.Stderr, "release:", release.Hold(p))
 	}
-	verb := "released"
+	verb, moved := "released", "moved"
 	if *dry {
-		verb = "release"
-	} else if err := plan.Apply(); err != nil {
-		fail(err)
+		verb, moved = "release", "move"
+	} else {
+		// Moves are written only once the plan is accepted, so a refused
+		// release leaves every draft where it was.
+		if err := moves.Apply(); err != nil {
+			fail(err)
+		}
+		if err := plan.Apply(); err != nil {
+			fail(err)
+		}
+	}
+	for _, m := range moves.Moves {
+		fmt.Printf("%s\t%s\t%s\t%s\n", moved, m.Path, m.Day(), m.To)
 	}
 	for _, p := range plan.Releases {
 		line := fmt.Sprintf("%s\t%s\t%s\t%s\t%s", verb, p.Path, p.Day(), plan.Verified(p), p.Title)
