@@ -8,14 +8,14 @@ kind: concept
 vertical: apis-networking
 tags: ["p-256", "tls", "certificates", "post-quantum", "go"]
 published: "2026-12-22T09:28:25+05:30"
-reviewed: "2026-12-22T09:28:25+05:30"
+verified: 2026-12-22
+reviewed: "2026-12-22T10:04:01+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [hybrid-post-quantum-key-exchange, merkle-tree-certificates, post-quantum-ssh-keys]
-draft: true
 ---
 
 From 00:00:00 UTC on 15 March 2027, Chrome plans to block a TLS certificate whose chain holds [any CA key on the P-256 curve](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o). The visitor sees a [full-page interstitial](https://blog.google/security/keeping-https-connections-safe-in-chrome/) instead of the page. On 2 December 2026 that rule covered about 330 subordinate CAs and 3 roots, behind about 25% of the unexpired certificates Chrome trusts.

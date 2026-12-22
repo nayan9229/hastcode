@@ -8,6 +8,7 @@ title: "Cloudflare global rate limiting: one count across data centers"
 description: "Cloudflare rate limiting rules can now count across data centers, in early access. ip.src rules are excluded, and spikes can overshoot the limit."
 tags: ["cloud-and-developer-tools", "cloudflare", "rate-limiting", "waf"]
 published: "2026-12-22T09:58:50+05:30"
+verified: 2026-12-22
 lead_published: "2026-12-21T19:30:00+05:30"
 author: tomas-eklund
 source_url: "https://blog.cloudflare.com/global-rate-limiting/"
@@ -17,7 +18,6 @@ source_url: "https://blog.cloudflare.com/global-rate-limiting/"
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

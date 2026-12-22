@@ -9,14 +9,14 @@ kind: concept
 vertical: ai-ml-systems
 tags: ["prompt-injection", "llm-agents", "security", "owasp"]
 published: "2026-12-22T09:41:07+05:30"
-reviewed: "2026-12-22T09:41:07+05:30"
+verified: 2026-12-22
+reviewed: "2026-12-22T10:04:01+05:30"
 author: priya-castellan
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [composio-credential-isolation, shopify-cyber-chaos-monkey, agentic-development]
-draft: true
 ---
 
 The OWASP GenAI Security Project's 2026 entry on prompt injection says ["no reliable prevention mechanism exists today."](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) That is a strong claim about a four-year-old attack. Measured against what: the filters and detectors teams already ship? Under which attacker: one who tries a fixed list of payloads, or one who has read the defence?
