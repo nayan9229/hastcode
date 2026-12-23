@@ -6,6 +6,7 @@ title: "DeepMind's agent security oversight: check actions, not the model"
 description: "Google DeepMind now checks AI agent actions before they run, mostly in code, with an LLM judge for targeted tasks. The guard sits outside the model."
 tags: [prompt-injection, ai-agents, security, google]
 published: "2026-12-23T10:03:25+05:30"
+verified: 2026-12-23
 author: selin-ardent
 source_url: "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/"
 explainers: [prompt-injection, netflix-ai-agent-sandbox]
@@ -16,7 +17,6 @@ explainers: [prompt-injection, netflix-ai-agent-sandbox]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

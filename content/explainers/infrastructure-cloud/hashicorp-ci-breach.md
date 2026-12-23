@@ -8,15 +8,15 @@ description: "HashiCorp's bulletin HCSEC-2026-64, layer by layer: what its CI br
 kind: case-study
 vertical: infrastructure-cloud
 tags: ["hashicorp", "terraform", "supply-chain", "incident", "ci-cd"]
-published: "2026-12-23T11:30:11+05:30"
-reviewed: "2026-12-23T11:30:11+05:30"
+published: "2026-12-17T11:30:11+05:30"
+verified: 2026-12-23
+reviewed: "2026-12-23T19:28:05+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [composio-credential-isolation, cloudflare-oidc-workers-bindings]
-draft: true
 ---
 
 At 16:13 UTC on 9 December 2026, HashiCorp added a line to its security bulletin: ["HashiCorp has identified unauthorized access within the HCP Terraform environment."](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844/1) It suspended the hosted service that plans and applies its customers' infrastructure. The update announcing full restoration came at 05:33 UTC on 15 December.

@@ -9,14 +9,14 @@ kind: concept
 vertical: ai-ml-systems
 tags: ["agent-memory", "llm-agents", "context-window", "security"]
 published: "2026-12-23T11:20:04+05:30"
-reviewed: "2026-12-23T11:20:04+05:30"
+verified: 2026-12-23
+reviewed: "2026-12-23T19:28:05+05:30"
 author: priya-castellan
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: concept-name.png
 # hero_alt: "What the image shows"
 related: [prompt-injection, durable-execution, agentic-development]
-draft: true
 ---
 
 A March 2026 survey of agent memory reports one result from the MemoryArena benchmark. Swapping an agent's active memory for a long-context-only baseline ["dropped task completion from over 80% to roughly 45%"](https://arxiv.org/html/2603.07670#S2.SS4) on interdependent multi-session tasks. Which model, which memory system, how many sessions? The survey's sentence does not say.

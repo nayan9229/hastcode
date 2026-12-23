@@ -6,15 +6,15 @@ description: "A stolen GitHub token tagged unreviewed code as a 1Password releas
 kind: case-study
 vertical: infrastructure-cloud
 tags: ["incident-response", "supply-chain", "github-actions", "secrets", "1password"]
-published: "2026-12-23T12:48:12+05:30"
-reviewed: "2026-12-23T12:48:12+05:30"
+published: "2026-12-16T12:48:12+05:30"
+verified: 2026-12-23
+reviewed: "2026-12-23T19:28:05+05:30"
 author: kofi-lindqvist
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [github-nx-console-token-breach, redis-github-actions-credential-breach]
-draft: true
 ---
 
 At 13:46:49 UTC on 19 November 2026, a backend service in 1Password's U.S. environment [went live with code that no one at 1Password had reviewed](https://1password.com/blog/security-incident-technical-analysis-nov-2026#stage-6). A stolen GitHub token had pushed it and tagged it as a release, and the release pipeline built and deployed it. Responders [rolled it back 24 minutes later](https://1password.com/blog/security-incident-technical-analysis-nov-2026#stage-8). In that window it copied account records for a subset of users.

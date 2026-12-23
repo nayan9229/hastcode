@@ -8,14 +8,14 @@ kind: comparison
 vertical: languages-runtimes
 tags: ["go", "rust", "garbage-collection", "concurrency", "postgres-extensions"]
 published: "2026-12-23T10:03:26+05:30"
-reviewed: "2026-12-23T10:03:26+05:30"
+verified: 2026-12-23
+reviewed: "2026-12-23T19:28:05+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: option-a-vs-option-b.png
 # hero_alt: "What the image shows"
 related: [parallel-compiler-frontend, planetscale-neki-differential-testing, structured-concurrency]
-draft: true
 ---
 
 Go and Rust both give a backend service memory safety and cheap concurrency. They pay for it in different places. Rust pays at compile time: the borrow checker rejects code that could break memory safety and LLVM optimises the rest into a binary with no runtime. Go pays at run time: a concurrent garbage collector lets the heap grow to [about twice the live size](https://planetscale.com/blog/go-vs-rust#how-each-manages-memory), goroutines [start at 2 KB](https://planetscale.com/blog/go-vs-rust#how-each-handles-concurrency), and data races surface only under `-race`. PlanetScale runs both: [Vitess and Neki in Go, its Postgres search extensions in Rust](https://planetscale.com/blog/go-vs-rust#when-to-pick-which). So where does each language send the bill, and which one fits your service?

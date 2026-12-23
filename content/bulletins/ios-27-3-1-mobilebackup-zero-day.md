@@ -8,10 +8,10 @@ title: "iOS 27.3.1 fixes possibly exploited MobileBackup flaw CVE-2026-145459"
 description: "iOS and iPadOS 27.3.1 fix a MobileBackup flaw Apple says may have been exploited; its same-day older-line updates do not list it."
 tags: ["security", "ios", "ipados", "webkit"]
 published: "2026-12-23T09:50:31+05:30"
+verified: 2026-12-23
 lead_published: "2026-12-21T13:30:00+05:30"
 author: nadia-okafor
 source_url: "https://support.apple.com/en-us/150281"
-draft: true
 ---
 
 ## What changed
