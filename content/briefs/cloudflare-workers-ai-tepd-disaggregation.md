@@ -6,6 +6,7 @@ title: "Cloudflare's TEPD on Workers AI: check the cache before encoding"
 description: "Workers AI moved tokenizing and image encoding off its prefill pods, and p95 TTFT halved. A stage with its own bottleneck earns its own pool."
 tags: ["llm-inference", "disaggregated-inference", "kv-cache", "cloudflare"]
 published: "2026-12-24T18:43:36+05:30"
+verified: 2026-12-24
 author: selin-ardent
 source_url: "https://blog.cloudflare.com/tepd-disaggregation/"
 explainers: [disaggregated-inference, cloudflare-infire-inference-engine]
@@ -16,7 +17,6 @@ explainers: [disaggregated-inference, cloudflare-infire-inference-engine]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened

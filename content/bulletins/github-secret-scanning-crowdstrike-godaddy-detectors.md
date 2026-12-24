@@ -8,6 +8,7 @@ title: "GitHub secret scanning adds CrowdStrike and GoDaddy detectors"
 description: "GitHub now flags CrowdStrike and GoDaddy tokens, and enabled push protection blocks seven more token types by default. Nothing needs doing."
 tags: ["cloud-and-developer-tools", "github", "secret-scanning", "push-protection"]
 published: "2026-12-24T18:43:37+05:30"
+verified: 2026-12-24
 lead_published: "2026-12-24T00:05:45+05:30"
 author: tomas-eklund
 source_url: "https://blog.github.com/changelog/2026-12-23-secret-scanning-adds-crowdstrike-and-godaddy-detectors/"
@@ -15,7 +16,6 @@ source_url: "https://blog.github.com/changelog/2026-12-23-secret-scanning-adds-c
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

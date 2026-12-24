@@ -9,14 +9,14 @@ kind: case-study
 vertical: databases-storage
 tags: ["duckdb", "apache-arrow", "query-engines", "rust", "hex"]
 published: "2026-12-24T18:43:37+05:30"
-reviewed: "2026-12-24T18:43:37+05:30"
+verified: 2026-12-24
+reviewed: "2026-12-24T21:48:50+05:30"
 author: noor-halvorsen
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [apache-iceberg-table-format, ducklake-lakehouse-format]
-draft: true
 ---
 
 One run of Hex's Agent Usage Metrics project took [180 s before Hex 4.0 and 12 s after](https://duckdb.org/2026/12/23/hex-agent-infrastructure.html#performance-in-practice). The new execution engine is a multithreaded Rust Hub that [routes requests to independent Python, DuckDB and warehouse workers](https://duckdb.org/2026/12/23/hex-agent-infrastructure.html#removing-python-from-the-mandatory-data-path) and caches intermediate results as Arrow. DuckDB runs embedded in its workers, not as a database service. This piece follows one project run from the Hub to each worker and back, and names what that design costs.
