@@ -377,3 +377,562 @@ Reviewer: __
 
 </details>
 
+## Run 20261226-173808
+
+### IETF's RPKI-to-Router version 2: ASPA waits on its slowest hop
+
+`content/briefs/rpki-rtr-version-2-last-call.md` · brief · 246 words · fact-checker: 27 claims checked, 1 fixed, 2 removed
+
+**Publish within 72 hours of the Lead's date**, with or after its Explainer: aspa-bgp-route-leaks
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: rpki-to-router protocol version 2 aspa
+- Follow-up queries:
+  - draft-ietf-sidrops-8210bis changes from rfc 8210
+  - rpki rtr version 2 aspa pdu
+  - rpki rtr version negotiation version 1 version 2
+  - rtr fatal error flush cache data unsupported protocol version
+  - draft-ietf-sidrops-8210bis last call end date
+  - which routers wait on rtr version 2 for aspa
+- Gap: The top results are the draft's own revisions, several of them stale (-11 to -23); none says in one sentence why ASPA on routers waits on RTR version 2, or sets the version 1 rules beside the version 2 rules (ASPA PDU, error scope, Error Code 4, the 65,535-octet PDU cap, new Error Codes 9 to 11) with the Last Call date.
+- Artifact: The architectural cause in one sentence, linked to aspa-bgp-route-leaks, backed by a four-row old-rule (RFC 8210, version 1) against new-rule (8210bis-32, version 2) table: ASPA PDU, what a fatal error flushes, whether Error Code 4 is fatal, maximum PDU size in octets, each row linked to the draft section (1.2, 5.12, 7, 12).
+
+**Drafter asks you to check:**
+- [ ] How the Sources were read: no direct fetch tool was available, so each page was read through a fetch agent that returned exact quotes of at most 125 characters plus paraphrase. Every table cell and linked claim rests on such a short quote; please read the full sentences in the draft and RFC 8210 before setting verified.
+- [ ] Dates: Datatracker history shows 'The following Last Call announcement was sent out (ends 2027-01-07)' on 2026-12-24, and the state 'In Last Call (ends 2027-01-07)'. The announcement says comments 'no later than 2027-01-07'. No time zone is stated anywhere, so the Brief gives dates only, not UTC times.
+- [ ] Section numbers differ from the aim: in -32 Error Codes are Section 13, not 12; Section 12 is 'Races, Ordering, and Transactions' and the ordering mandate is 12.2. The 65,535-octet rule is linked to Section 5.1 ('This length MUST NOT exceed 65,535 octets'); Section 1.2 also states it.
+- [ ] Error code count differs from the aim: Section 1.2 names codes 9, 10 and 11 by number, but Section 13 and the Section 16 registry also define 12 (Cache Restart, non-fatal) and 13 (Cache Shutdown, fatal). The Brief names only Ordering Error (code 11, fatal) and gives no count.
+- [ ] Table, version 1 column (RFC 8210): 'None' for an ASPA PDU rests on the Section 14 registry listing types 0-10 and 255 only, and the string 'ASPA' not appearing in the RFC; 'Drops the session' and code 4 'Fatal' rest on Section 12; 'None stated' rests on Section 5.1 defining Length as a 32-bit unsigned integer with no maximum. Note RFC 8210 Section 5.1 does require a flush on a Session ID mismatch; the draft's own Section 1.2 says 'In [RFC8210], only the session was dropped.'
+- [ ] Table, version 2 column: ASPA PDU is type 11 (Section 5.12 figure and Section 16 registry: '0-1 11 Reserved', '2 11 ASPA'); fatal errors flush (Section 13 preamble); '4: Unsupported Protocol Version (non-fatal)' with 'data previously learned need not be flushed' (Section 13).
+- [ ] The one quote: "expected after RTR v2 is finalized" is from draft-ietf-sidrops-aspa-verification-34 (17 December 2026), Section 9, the BIRD entry (side branch mq-aspa). Our own Explainer says this entry lags, citing APNIC's July 2026 post that counts BIRD among routers with good support. Decide whether to keep the sentence; it is attributed to the draft, not stated as current fact.
+- [ ] The Lead's Source names no router at all: its Section 17 lists only openrtrd (beta RTR v2 cache) and APNIC's rpki-rtr-demo (proof of concept). So 'which routers wait on RTR version 2' is answered only by that BIRD entry from the ASPA verification draft, not from 8210bis.
+- [ ] 'The signed provider lists networks already publish' rests on the linked Explainer (its ASPA profile draft and APNIC sources), not on the Lead's Source. The Brief says 'over RTR'/'RTR carries' on purpose: it does not claim RTR is the only way a router can obtain ASPA data.
+- [ ] Inferences, each marked 'we infer': (1) the cause sentence, that RTR is ASPA's slowest hop; (2) a mixed-version pair 'connects cleanly and carries no ASPA' (Section 7 says the new features 'will not be available' after a downgrade; that no error is raised is our reading); (3) a router with one cache has a single point of failure under the flush rule. The draft sets no required number of caches; Section 4 lets a router hold a list of caches by preference.
+- [ ] Section 7 nuance compressed in the Brief: the downgrade happens only when the cache supports the router's lower version ('the cache MUST establish the session at protocol version Q'); otherwise it sends Error Code 4 and disconnects.
+- [ ] Link anchors: the fetch confirmed #section-1.2, #section-5.12, #section-7 and #section-13 in the -32 HTML. Please click #section-3, #section-5.1, #section-12.2 and #section-16 there, #section-9 in aspa-verification-34.html, and #section-5.1, #section-12 and #section-14 in rfc8210.html on rfc-editor.org.
+- [ ] Context left out, yours to add if wanted: this is a repeat Last Call (history shows -31 leaving Last Call on 2026-12-03 for IESG Evaluation, then 'Last call was requested' again on 2026-12-23 for -32); the IESG telechat is listed for 2027-01-21; the draft says 'Updates: 6810, 8210 (if approved)', intended status Proposed Standard.
+- [ ] Lead age: the Last Call announcement is dated 2026-12-24 and published is 2026-12-26T23:18:53+05:30, inside the 3-day window; a Gap Day move by make daily could push it past 72 hours.
+- [ ] Three sources were added to the optional sources: frontmatter (8210bis-32 HTML, RFC 8210, aspa-verification-34). ASPA is glossed at its second mention (with the Explainer link), not its first, to keep 'What happened' to what the Source states; IESG and RPKI are not expanded for lack of words (246 of 250 used).
+
+**Fact-checker could not confirm:**
+- [ ] Full sentences: the fetch tool caps quotes at 125 characters, so every Source sentence was confirmed as consecutive fragments, not read whole. All fragments match the Brief; the Author should still read the full sentences in 8210bis-32 Sections 1.2, 3, 5.1, 7, 12.2, 13, 16 and RFC 8210 Sections 5.1, 12, 14.
+- [ ] Link anchors not click-tested (fetch returns text, not HTML ids): #section-1.2, #section-3, #section-5.1, #section-5.12, #section-7, #section-12.2, #section-13, #section-16 on 8210bis-32.html and #section-5.1, #section-12, #section-14 on rfc8210.html. Section numbers and headings are confirmed from the table of contents.
+- [ ] BIRD staleness rests on BIRD's 3.0 user guide, BIRD's homepage and the APNIC post; BIRD's NEWS file returned HTTP 403, so the release version and date that shipped ASPA are not established.
+- [ ] Three inferences are ours and marked "we infer": RTR as ASPA's slowest hop; a downgraded pair connects cleanly and carries no ASPA; one cache is a single point of failure. Section 12.4 nuance for the third: a client MAY verify ordering and send Error Code 11, so an Ordering Error is optional for the router to raise; Section 13 marks it fatal once raised.
+- [ ] Title and description ("ASPA waits on its slowest hop", "Until both ends upgrade, RTR carries no ASPA") state the inference without "we infer"; they follow from Section 16 (type 11 reserved in versions 0-1) plus Section 7 (session fixed at the lower version). Left as written.
+- [ ] Context not added: this is a repeat Last Call (history shows the document leaving "In Last Call" on 2026-12-03, then "Last call was requested" again on 2026-12-23 for -32). "issued an IETF Last Call" is true as written; "another" would be more exact. The earlier 2026-11-12 rows were read as summary only.
+- [ ] Table cell "Fatal error: Drops the session" for RFC 8210 matches its Section 12, but RFC 8210 Section 5.1 does require a flush on a Session ID mismatch. 8210bis-32 Section 1.2 itself says "In [RFC8210], only the session was dropped." Left as written.
+- [ ] "What happened" runs five sentences; the guide says two to four. Not a build rule; not changed.
+- [ ] No time zone or clock time is given for the Last Call end on either Datatracker page, so the Brief's dates-only wording stands (guide asks for UTC).
+- [ ] Lead age: Last Call dated 2026-12-24, published 2026-12-26T23:18:53+05:30, inside 72 hours; a Gap Day move by make daily could push it past.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What happened".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Brief is 250 words at most, headings included (`brief-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the Source restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: What happened: reworded "mandates a payload PDU ordering for caches" to "requires caches to send payload PDUs in a set order". The old wording was a six-word run lifted unquoted from 8210bis-32 Section 1.2 ("mandating a payload PDU ordering for caches"). Meaning unchanged; Section 12.2 link kept ("caches MUST use the ordering defined in this section").
+- Removed: Why it matters: the BIRD sentence and its quote "expected after RTR v2 is finalized". The quote is verbatim in aspa-verification-34 Section 9, but the entry is stale: BIRD's own 3.0 user guide documents RTR `max version` default 2 and ASPA received over it, APNIC's 9 July 2026 post says "There is good support in open source software routers, such as BIRD and OpenBGPD", and our own Explainer says the entry lags. Left in, it tells the Reader BIRD's ASPA is unreleased. The Brief now has no quote.
+- Removed: Frontmatter sources: the draft-ietf-sidrops-aspa-verification-34 entry, since the body no longer cites it. Its title was also suspect: the fetch reported the -34 title as "BGP AS_PATH Validation Based on...", not "Verification".
+
+</details>
+
+### vLLM 0.36.0 breaking changes: gRPC Render removed, EPLB+LoRA fails
+
+`content/bulletins/vllm-0-36-0-removals-deprecations.md` · bulletin · 245 words · fact-checker: 31 claims checked, 5 fixed, 0 removed
+
+**Publish within 72 hours of the Lead's date**, by 2026-12-28 15:51 IST (`lead_published` plus 72 hours). A Bulletin is never moved to a Gap Day: past that time it is stale, so delete it (`git rm`) instead of releasing it.
+
+Source: https://github.com/vllm-project/vllm/releases/tag/v0.36.0 · beat `ai-platforms`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: vllm 0.36.0 breaking changes
+- Follow-up queries:
+  - vllm 0.36.0 deprecations chat_template ChatTemplateConfig
+  - vllm eplb lora fails at startup
+  - vllm 0.36 grpc render service removed rust frontend
+  - vllm 0.36.0 dependency versions transformers flashinfer nccl
+  - vllm 0.36 kv cache checksums prefill decode disaggregation
+  - vllm cp311-abi3 wheels python version
+- Gap: Search returns only coverage of v0.35.0 and vLLM's deprecation policy page; nothing lists v0.36.0's removals, new startup and HTTP failures and pinned dependency versions in one place with the pull request that made each.
+- Artifact: One table: change, kind (removed, deprecated, now fails at startup, now returns HTTP 400 or 422), what to do, pull request link; rows for #71801 (gRPC Render), #73329 (chat_template), #72374 (EPLB with LoRA), #71095 (oss-harmony), #71639 (nixl-cu12), #73517 (gptq_gemm and ExllamaLinearKernel replaced by Humming), #63916 and #71061 (HTTP 422 and 400), #61283 (cp311-abi3 wheels).
+
+**Drafter asks you to check:**
+- [ ] Release date and time: published_at 2026-12-25T10:21:27Z, written as '25 December 2026 at 10:21 UTC' (matches lead_published 15:51:27+05:30).
+- [ ] '1,055 commits': notes' opening line reads 'This release features 1,055 commits from 427 contributors (107 new)!'.
+- [ ] gRPC Render: notes say 'The gRPC `Render` service is removed from the Rust frontend (#71801).' No replacement is named; the table's 'Stop calling it' is our inference.
+- [ ] chat_template: notes say '`LLM(chat_template=...)` is deprecated in favor of `ChatTemplateConfig` (#73329).' Confirm the notes give no removal version or date anywhere (fetch agent found none).
+- [ ] EPLB with LoRA: notes say 'Combining EPLB and LoRA now fails fast at startup (#72374).' The expansion 'expert-parallel load balancing' is ours, not the notes'; check it against the linked Explainer /ai-ml-systems/expert-parallelism/.
+- [ ] oss-harmony: notes say the dependency 'is dropped in favor of the native Rust Harmony parser (#71095)'. The editor's angle ties it to CUDA 13 images; the notes tie only nixl-cu12 to CUDA 13 release images (#71639), and the draft follows the notes. 'Retest Harmony parsing' and 'Check NIXL connectors' are our inferences.
+- [ ] Humming: notes say 'Legacy `gptq_gemm` and `ExllamaLinearKernel` are replaced by Humming (#73517).' The notes do not define Humming or name affected models; 'Retest quantized models' is our inference.
+- [ ] HTTP codes: 422 for unreachable media URLs after retries (#63916); 400 for out-of-range `top_k` / `stream_interval` (#71061). The notes do not say what these returned before, and the draft does not either.
+- [ ] cp311-abi3: notes say 'Wheels are now tagged `cp311-abi3` (#61283).' Follow-up query 'vllm cp311-abi3 wheels python version' is NOT answered: the notes give the tag but never say which Python versions it installs on, so the draft leaves that out. 'Update pinned filenames' is our inference.
+- [ ] Dependency versions as the notes write them, with no verb or operator for two of the three: '`transformers 5.25.1` (#71120)', '`flashinfer-python==0.7.6.post1` (#71868)', '`NCCL 2.32.3` in Docker images for multi-segment VMM IPC (#73672)'. The draft says the notes 'list' them, not that they are minimums or pins.
+- [ ] KV checksums: notes say 'Connector-agnostic KV checksums for P/D disaggregation with Mamba, PCP, and DCP support (#72296, #72933, #72934, #73434)', under Large Scale Serving. The notes do not say what the checksums do, and do not expand 'P/D'; '(prefill/decode)' is our expansion, linked to /ai-ml-systems/disaggregated-inference/.
+- [ ] 'They list more changes, including Mamba and Rust frontend validation': Breaking Changes & Deprecations also lists #72081 (Mamba prefix_cache_retention_interval), #73321 (mixed page sizes), #73338, #73036, #73696 (Rust frontend) and deprecation #67535. The table is not the complete list.
+- [ ] Nine pull request links (71801, 73329, 72374, 71095, 71639, 73517, 63916, 71061, 61283): a fetch agent reported each resolves, is merged and has a title matching its row. Open each once; the links were built from the numbers in the notes, which write them as bare '#NNNNN'.
+- [ ] The whole 'What to do' column is inference, flagged in the body by 'We infer the last column; the notes give no steps.' Decide whether each cell is advice you stand behind.
+- [ ] Why it matters: the claim that the 422, the 400 and the removed gRPC service surface only per request or per client call is our inference (marked 'We infer'), not the notes' wording.
+- [ ] Title is 66 characters (guide: under about 70; self-edit checklist: under ~65). Body and title say 'vLLM 0.36.0'; the tag is 'v0.36.0'.
+- [ ] Table has three columns (byline guide's limit), not the four in the aim: the pull request link is the Change cell's link.
+
+**Fact-checker could not confirm:**
+- [ ] Frontmatter `author: anjali-subramanian` KEPT, against the task's 'no author' limit. docs/editorial/bulletin-writing-guide.md, site.yaml (bylines.bulletins.ai-platforms) and build rule byline-area all require it; removing it fails the build. Author to confirm which rule is current.
+- [ ] Description is two sentences (guide says one); 142 characters, facts confirmed (notes give no removal date for either deprecation, #73329 or #67535). Left unedited as style, not fact.
+- [ ] 'What to do' column is our inference throughout (flagged in body). Linked PRs support or narrow some cells, but those are not the one document: #71801 says HTTP render routes are unchanged; #73329 gives `LLM(chat_template_config=ChatTemplateConfig(chat_template=...))`; #71639 says `nixl-cu12` was unused and `nixl-cu13` stays, so 'Check NIXL connectors' is low-stakes; #73517 limits ExllamaLinearKernel to fp16 compressed-tensors W4A16/W8A16 with group sizes Marlin lacks and drops `exllama` from `--linear-backend`, so 'Retest quantized models' is broader than the PR. Author to decide whether to stand behind each cell.
+- [ ] 'EPLB with LoRA stops the server at startup, so any deployment catches it' is a paraphrase, not marked 'we infer'. Notes: 'Combining EPLB and LoRA now fails fast at startup (#72374)'; PR: rejected at configuration validation 'before worker startup or weight loading'. Left as is.
+- [ ] 'Wheels tagged `cp311-abi3`' row comes from the notes' Build section, not from 'Breaking Changes & Deprecations', while the title says 'breaking changes'. Notes give no action for it. PR #61283 (not the notes) says previous tag was cp38-abi3.
+- [ ] PR #71095 is merged, but into branch `bz/harmony-native-renderer`, not `main`, per the API; its merged_at was not captured (HTML shows Dec 2, 2026). PR text says 'Harmony unified parser', the notes say 'native Rust Harmony parser'; draft follows neither phrase, row says only 'Removed'.
+- [ ] 'P/D (prefill/decode)' expansion is not in the release notes. Confirmed only from vLLM docs (NIXL connector page: 'Prefill (P) ... Decode (D)'; expert-parallel deployment page: 'Prefill/Decode Split'). Our disaggregated-inference Explainer does not use 'P/D'.
+- [ ] Fetch tool capped quotes at 125 characters, so the Breaking Changes section was confirmed bullet by bullet in short exact quotes, not read as one verbatim block. Publish time taken from API published_at 2026-12-25T10:21:27Z; HTML showed '25 Dec 10:21'.
+- [ ] Confirmed against the notes, no edit needed: 0.36.0 tag, 1,055 commits (427 contributors), gRPC `Render` removal (#71801), `chat_template` deprecation (#73329), no removal version or date, 422 after retries (#63916), 400 for `top_k`/`stream_interval` (#71061), Humming replacement (#73517), `oss-harmony` drop (#71095), `transformers 5.25.1`, `flashinfer-python==0.7.6.post1`, NCCL 2.32.3 in Docker images. All nine PR links resolve as merged pull requests with titles matching their rows. No quotes, no Mermaid. Both Explainer links point at live Pieces under content/explainers/ai-ml-systems/ and match `explainers:`. lead_published to published is 31.5 hours.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Nothing comes before "What changed".
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: The whole Bulletin is 250 words at most, headings included (`bulletin-length`); cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________ ("Why it matters" is the contribution: our own analysis, never the document restated.)
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: EPLB expansion: '(expert-parallel load balancing)' -> '(Expert Parallel Load Balancer)'. Release notes never expand EPLB; vLLM docs heading (the anchor our expert-parallelism Explainer links) reads 'Expert Parallel Load Balancer (EPLB)'.
+- Fixed: KV checksums: 'It also adds' -> 'They also list'. Notes bullet under Large Scale Serving has no 'new/added/now'; it only names the feature (#72296, #72933, #72934, #73434).
+- Fixed: Table row label: '`nixl-cu12`, CUDA 13 images' -> '`nixl-cu12` in CUDA 13 images'. With Kind 'Removed' the old label read as if CUDA 13 images were removed; notes say '`nixl-cu12` is dropped from CUDA 13 release images (#71639)'.
+- Fixed: 'They list more changes, including Mamba and Rust frontend validation' -> 'They list more, including Mamba and Rust frontend changes'. Rust frontend bullet has three clauses (#73338 Python fallback for Mistral tokenizers, #73036 refuses positive --video-pruning-rate, #73696 nemotron_v3 auto-select); only #73036 is validation.
+- Fixed: Why it matters: smoke-test sentence joined to the 'We infer' sentence ('...reaches them, so a smoke test that only starts the server misses all three'), so the inference flag covers it. 33 words, under the 40-word warning.
+
+</details>
+
+### Netflix Ads Entity Graph: how 245 GraphQL types reach Neptune
+
+`content/explainers/distributed-systems/netflix-ads-entity-graph.md` · case-study · 2700 words · fact-checker: 112 claims checked, 17 fixed, 3 removed
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: netflix ads entity graph how it works
+- Follow-up queries:
+  - netflix ads entity graph neptune gremlin mergeV mergeE idempotent upsert
+  - federated graphql cross-service query graph mirror
+  - amazon neptune single writer upserts per second limit
+  - cdc to graph database pipeline flink deterministic vertex ids
+  - netflix ads entity graph freshness p50 p99 latency
+  - graph mirror reconciliation iceberg neptune
+- Gap: Results are a syndicated copy of the post, Netflix's separate Real-Time Distributed Graph series and AWS Neptune customer posts; none draws the write path end to end with its numbers (245 entity types, about 65M vertices and 100M edges, up to 8k upserts/s, 3 s P50 and 10 s P99) or explains the capacity formula and what the single Neptune writer limits.
+- Artifact: A sequence diagram of one entity change (CDC key, Flink GraphQL enrichment, Data Mesh Avro record, Iceberg sink and Neptune sink, 30-minute reconciliation) plus a table of what each guarantee does: deterministic URN ids make replays safe, per-sink field ownership makes arrival order irrelevant, stub vertices never overwrite, reconciliation catches drift, each with its number and Source link.
+
+**Drafter asks you to check:**
+- [ ] SOURCE ACCESS: the article page (netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371) returned HTTP 403 to a direct fetch. The Lead was read in full through the publisher's RSS feed (https://netflixtechblog.com/feed, content:encoded), via a fetch tool that reports short quotes and paraphrase. Check every quote and number against the published page; feed text can differ (the Titus lesson).
+- [ ] QUOTES to check word for word against the post: "cannot be expressed in GQL today, because the schema only points downward."; "technically possible"; "human coordination overhead"; "implied hidden layer contracts"; "prohibitively expensive"; "typically landing within ~3s end to end rather than hours"; "add, change or retire an entity type without touching the rest"; "highly aligned and loosely coupled"; "replaying it from the start emits every key at least once"; "has no understanding of the AdAccount that references it"; "One enrichment feeds two sinks, so Iceberg and Neptune receive identical records." (Figure 3 caption); "Because IDs are deterministic, writes are idempotent: replaying an event changes nothing."; "Each record becomes one idempotent Gremlin request built from mergeV and mergeE, so replays need no coordination."; "if it does not already exist"; "without touching the account"; "a deterministic health check"; "compositional symmetry"; "leeway for inflight deltas"; "must scale vertically"; "fits our current workload and future forecast"; "the same authorization rigor as the source of truth systems"; "The trade-off is the graph becomes a shared dependency, and Neptune's single writer is something we will keep an eye on."; "a slow sink can limit throughput as much as a slow API" (Figure 4 caption).
+- [ ] NUMBERS to check: 245 entity types; ~65M vertices, ~100M edges, ~165M elements; ~100M relationships; ~3 s typical; 3 s P50 and 10 s P99 for one example entity; up to ~8k element upserts/s; ~130k graph elements/s on r8g.24xlarge at batch size 50; ~21 minutes rebuild (0 upsert contention, 0 sink overhead); 30-minute default reconciliation; at least 4 service calls vs 1; Figure 5: 22.8 events/s peak, 24.5 max, 19.6 safe (80%), 24 hours; 15 read replicas; URN format urn:nflx:uda:<domain>:<entity type>:<encoded key values> and example urn:nflx:uda:bfg_adscampaigns:Campaign:c-1; authors (Gerard Taylor, George Pesmazoglou, Alejandro Quesada, Nathaniel Navarro) and date 21 December 2026.
+- [ ] GLOSS: the piece says ~8k element upserts/s is 'in production'. The post's words are that the graph is 'absorbing up to ~8k element upserts a second across all entities'; it does not say peak, sustained or production. Figure 5's 24.5 and 19.6 are read as events/s from Figure 4's definition of C; the caption states the unit only for 22.8.
+- [ ] OUR ARITHMETIC (labelled as ours in the text): 130k / 8k is about 16 times; 80k / 130k is about 60%, conditional on the '10x' growth meaning upsert rate, which the post does not say; 22.8 / 24.5 is 93%.
+- [ ] INFERENCES labelled 'we infer', none stated by a Source: a key-only event means a duplicate costs one more read; the record holds state at fetch time, not change time; delivery is at-least-once (the post names no exactly-once mechanism); stubs exist because mergeE cannot create an edge to a missing vertex (AWS and TinkerPop say the vertices must exist; the post does not link the two); reconciliation catches faults after the fan-out but not before it; repair is a replay of affected keys; a backlog becomes a safety question where a reader treats the mirror as current; ledger cells 'one owning sink' and 'keyspace-complete' as conditions.
+- [ ] FOLLOW-UP QUERY only partly answerable: 'amazon neptune single writer upserts per second limit'. The AWS pages read state no upserts-per-second figure. The section answers with AWS's one-primary-instance rule, 15 read replicas, and Netflix's own 8k and 130k figures, and says plainly that AWS gives no limit. Not answered from any other source.
+- [ ] PARAPHRASES to check against the post: @primaryKey added because a type can have several keys; CDC key, enrichment argument and Neptune ids all derive from it; enrichment query expands value types inline and stops at keyed types; UDA lifts each service schema into a domain model from which the query, Iceberg Avro schema and graph elements derive; Iceberg sink stores history for warehouse analysis and audits; value-type id from parent and position or content hash in a list; edge named by endpoints and label; each sink rewrites only what it owns, so a delete removes only what that pipeline wrote; triage of gaps should start with the Neptune sink; t0 to t5 walk; 'a question's cost no longer grows with the number of services it crosses'; a second post will cover a natural-language query layer; reads come from many services and agents.
+- [ ] ABSENCE CLAIMS to confirm (the post is silent on): CDC technology and datastores; ordering of two changes to one key; enrichment-call failure handling; retries; what reconciliation compares, its tolerance and what follows a gap; what a batch of 50 counts; production instance type; how access control is enforced; measurement period for the latency figures; query latency, cost, count of reconciliation gaps; writer failure.
+- [ ] OUR GLOSSES, not from a Source: Flink as 'the stream processor'; Data Mesh as 'Netflix's data movement platform' (from the linked post's title slug); Avro as 'a record format with a schema'; sink as 'a store the pipeline writes to'; CDC as 'a feed of changes read from a datastore'; N+1 query definition; URN expansion; Gremlin as 'the graph query language Netflix uses with Neptune'; labeled property graph as 'vertices and edges, each with a label and properties'.
+- [ ] AWS AND TINKERPOP: check anchors #gremlin-upserts-vertices, #gremlin-upserts-edges, #feature-overview-primary-instance, #feature-overview-read-replicas, #scenario-1-occasional-cme and #mergeedge-step. AWS quotes: 'reuses a vertex or edge if it already exists, or creates it if it doesn't'; 'All vertices referenced by mergeE() must exist for the step to create the edge.'; 'typically transient and safe to retry' (AWS scopes this to ConcurrentModificationException appearing infrequently during short, simple updates). 'Can force transactions to roll back' paraphrases the upsert page intro (concurrent modifications to the same part of the graph). Engine version 1.2.1.0 or later. The TinkerPop link uses /current/, read at version 3.8.3; only the MergeEdge section was read verbatim.
+- [ ] NOT ADDED: the Lead links Netflix's earlier posts on GraphQL federation, Data Mesh and UDA. Those pages returned 403 and were not read, so they are named in the text but not linked or listed in Sources. Add them if you can read them.
+- [ ] DIAGRAM: step numbers 1 to 6 are ours (Netflix's t0 to t5 label a different example, used only in the stub section). Flink-to-sink arrows are labelled 'through Data Mesh'; the Neptune writer is drawn as its own participant; the alt branch (first delivery vs the same record again) is drawn from 'replaying an event changes nothing'. Check it against the post's Figure 3.
+- [ ] FRONTMATTER: related: [durable-execution, apache-iceberg-table-format] added (both live, both linked inline). Lead URL is written without the ?source=rss tracking parameter, as in the other published Netflix pieces. Title is 61 characters; description 144.
+- [ ] LENGTH: about 2,700 words of prose by a rough count, above the 2,400 advised for page size but inside the guide's 2,000 to 2,800; page bytes 50,498. A hypothetical worked example of the capacity formula was cut for length; the worked numbers left are Netflix's Figure 5 and our arithmetic on the writer.
+
+**Fact-checker could not confirm:**
+- [ ] Published page not read: netflixtechblog.com article URL returned HTTP 403. Every Netflix claim was checked against two feed copies (netflixtechblog.com/feed and medium.com/feed/netflix-techblog, content:encoded), which agreed with each other. The Author should compare quotes with the page as published (the Titus lesson).
+- [ ] Fetch tool capped quotes at 125 characters. Quotes longer than that were confirmed phrase by phrase, not as one end-to-end string: Figure 3 caption sentence, the mergeV/mergeE sentence, the 'shared dependency ... keep an eye on' sentence (feed has a curly apostrophe in Neptune's), 'cannot be expressed in GQL today, because the schema only points downward.'
+- [ ] Figure images not read (only captions and body text). Mermaid diagram matches the text and Figure 3 caption; Figure 3's arrows, and the chart values in Figures 5 and 6, are unchecked.
+- [ ] Figure 5: the caption gives events/s only for 22.8; 24.5 and 19.6 are read as events/s from Figure 4's definition of C. The 93% figure is our arithmetic on that reading.
+- [ ] 'the writer' in the benchmark sentence ('In benchmarks the writer, on an r8g.24xlarge instance type, reached about 130k graph elements/s ... batch size of 50') is ambiguous: Neptune's writer instance or the Neptune sink's writer. The piece keeps the post's wording, but the diagram participant 'Neptune writer', the 16x and 60% arithmetic and the 'write ceiling' heading read it as Neptune's writer.
+- [ ] The 'at least 4 service calls' and '1 call' figures sit in the closing section beside the question worded 'at risk of under-delivering this quarter', which the post calls its 'initial exemplar question'. The piece attaches them to the intro wording ('pacing behind plan this quarter'). Left as is.
+- [ ] Earlier Netflix posts (GraphQL federation part 1, Data Mesh, UDA) not read: same host refuses fetches. Not linked, not in Sources. The Data Mesh gloss is supported by the Lead's own Figure 3 caption ('Netflix's platform for data movement and processing pipelines').
+- [ ] Possible remaining close paraphrase, unquoted: value-type id rule and 'An edge is named by its two endpoints and its label' (the latter matches the post word for word). Left as short linked statements of fact; the Author may prefer quotation marks.
+- [ ] Inferences labelled 'we infer' are ours and no Source states them: key-only event semantics, state at fetch time, at-least-once delivery, stubs exist because mergeE needs both vertices (AWS and TinkerPop 3.8.3 confirm the mergeE rule; the post does not link the two), check boundary before the fan-out, repair by replay, ledger conditions.
+- [ ] 10x growth: post says 'we anticipate it will grow 10x' with no measure; the 80k/s and 60% line stays conditional and labelled as our arithmetic.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Title: '245 GraphQL types' -> '245 entity types' (post counts entity types; value types are GraphQL types too and are not in the 245)
+- Fixed: Fault model: 'The post expects four faults' -> post lists none; now 'we infer four faults from what its design handles'. 'It assumes' keyspace-complete -> 'The post requires'
+- Fixed: ~100M relationships: was attached to the advertiser > account > campaign > line item chain; post gives it across 245 entity types. Chain wording moved to the post's ('buys through', 'break down into')
+- Fixed: N+1: link text 'N+1 queries and multi-hop navigation' was not in the post ('multi-hop' never appears). Now quotes "the N+1 associated with the query engine"
+- Fixed: Options section: 'The post argues against three designs' -> post has no list of alternatives; names three in passing (temporal batches and the monolithic job are contrasts, not argued rejections)
+- Fixed: 'It judges the sum "prohibitively expensive"' -> post hedges: 'In many cases ... "can make this prohibitively expensive"'. 'several hops apart' -> 'hops apart'
+- Fixed: 'absorb additional complexity' was pinned on schema references; post says it of the inverse question in the closing section. Sentence split so the tenet quote stays with schema references and the link sits on the right claim. 'asks each owner for' a key stream -> 'needs one thing per entity type' (post does not say who supplies the CDC source)
+- Fixed: Step 2: 'turns each key into a full record' -> 'fills in each key with source-of-truth data' (post: 'hydrates'; query stops at keyed types)
+- Fixed: AWS id gloss: 'optimizes concurrent upserts around ids' -> 'optimizes upserts for highly concurrent use around ids' (AWS wording)
+- Fixed: Step 6: 'Netflix reconciles' -> 'Netflix checks' (post calls it a health check, never reconciliation; no repair described). Same word dropped from the evidence section
+- Fixed: Writer section: 'The writer "must scale vertically"' -> subject in the post is Neptune ('Neptune has a single-writer architecture so it must scale vertically')
+- Fixed: '16 times the production figure' -> '16 times the 8,000 figure'
+- Fixed: Figure 5: 'Netflix tested the model' -> 'measured one entity against the model'. 'one event expands into several graph elements' (unsourced 'several') -> caption quote "expands to N graph elements (vertices and edges)"
+- Fixed: 'no query latency' -> 'no latency for graph queries' (Figure 6 charts GQL enrichment-call latency P50/P90/P99)
+- Fixed: Unquoted near-verbatim sentence 'A question's cost no longer grows with the number of services it crosses' -> quoted and credited with the post's full wording ('..., or teams, it crosses')
+- Fixed: Unquoted verbatim lines reworded: ownership/delete sentence, Flight-as-vertex, stub-vertex definition, triage-starts-with-Neptune-sink, backlog sentence, 'reads come from many services and agents at once'
+- Fixed: Authorization: 'Netflix flags one such case' (of a reader treating the mirror as current) -> post calls it a challenge of the mirror and does not tie it to lag; sentence split to clear the 40-word warning
+- Removed: 'in production' on the ~8k element upserts/s figure (post: 'absorbing up to ~8k element upserts a second across all entities'; no production, peak or sustained)
+- Removed: 'so write throughput grows only by making that instance bigger' from the AWS-linked sentence (AWS cluster page says no such thing; the claim now rests only on Netflix's 'must scale vertically' quote)
+- Removed: 'multi-hop navigation' (not in the post)
+
+</details>
+
+### ElastiCache auto scaling on a custom metric: network, not CPU
+
+`content/explainers/databases-storage/custom-metric-target-tracking.md` · concept · 2500 words · fact-checker: 150 claims checked, 6 fixed, 1 removed
+
+**Fills Gap Day 2026-12-25** (ADR-0012): `published` is that day; `make release` keeps it.
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: elasticache auto scaling custom metric
+- Follow-up queries:
+  - target tracking custom metric must change inversely with capacity
+  - elasticache scale on network bandwidth not cpu
+  - elasticache auto scaling scale in 75 percent of target
+  - elasticache target tracking cooldown scale out 20 percent shards
+  - elasticache resharding time under load
+  - elasticache serverless vs auto scaling large values cost
+- Gap: The top results are the AWS post and AWS documentation split across policy definition, target tracking and best-practice pages; none shows the control loop as one path with its timings (1-minute Lambda, 3-minute alarm, 300 s and 900 s cooldowns, 15 to 20 minutes of resharding) or sets predefined metrics, a custom metric, scheduled actions and Serverless side by side.
+- Artifact: A control-loop diagram from node metric to shard count (NetworkBaselineUsageOutPercentage per node, Lambda every minute, custom CloudWatch metric, target tracking alarm, Application Auto Scaling, resharding) annotated with each delay in seconds or minutes, plus a workload trade-off table of the four scaling options: what each tracks, what it misses, cost and reaction time.
+
+**Drafter asks you to check:**
+- [ ] The Lead was read from the AWS Database Blog RSS feed copy (content:encoded), because the live page returned only navigation to the fetcher. Check the live page says the same, including author (Rajan Timalsina) and date (23 December 2026, from the feed pubDate).
+- [ ] Lead section anchors (#step-4-generate-load-and-validate-scale-out, #publish-a-single-value-for-the-cluster, #step-3-..., #step-5-observe-scale-in, #walkthrough, #best-practices, #solution-overview, #prerequisites, #conclusion) come from heading ids in the feed HTML; confirm they resolve on the live page.
+- [ ] Lead quotes were returned by the fetch agent as fragments under 125 characters; check each quoted fragment word for word, especially "A total across all primaries doesn’t meet this rule" (curly apostrophe), "can take 15–20 minutes under load" (en dash), "the status changes to modifying and the shard count updates right away, before the new shards are ready", "a hot shard can be overloaded while the average stays near the target", "for example 130 percent of the target for 15 minutes", "intentionally low", "well below 100 percent", "can cost more".
+- [ ] Value size: the post's prose says "100 kilobytes (KB)" and "about 2 gigabytes (GB)", but its sample output prints "Writing 20000 keys of 102400 bytes" (100 KiB). The Piece writes 100 KB, as the prose does.
+- [ ] Our arithmetic, labelled as such in the Piece: about 18 minutes from first reading above target (17:39) to halved metric (17:57); about 13 minutes from scale-out start (17:42:21) to the script's first four-shard line (17:55:02); about 2.4 times baseline (2,226 Mbps against 0.937 Gbps); a target of 50 lets traffic double before baseline; about 100 ECPUs for one 100 KB read. The post's sample output elides rows between 17:40 and 17:55 with "...", so "every reading shown in that window is above 100" covers only the rows printed.
+- [ ] The post gives no engine CPU figure for the test run; the Piece says so and rests "CPU stays low" on the post's description. It also does not state when or in which Region the test ran: sample output is stamped 2026-11-18, and the Piece says "stamped 18 November 2026".
+- [ ] Valkey 9.1: the post says the template runs "Valkey 9.1 or Redis OSS 7.1" and the walkthrough deploys Engine=valkey; the Piece says the cluster is on Valkey 9.1. Confirm.
+- [ ] "Each removed one shard" (two scale-in activities at 18:25:20 and 18:52:20) comes from the post's Conclusion as paraphrased by the fetch agent; check the wording there.
+- [ ] Scale-in threshold wording differs inside the ElastiCache docs page: "below 75 percent of your defined Target" versus the example "less than or equal to 45 percent" for a target of 60. The Piece uses "below 75 percent".
+- [ ] Resharding time under load: only the post gives a duration ("can take 15–20 minutes under load"); the ElastiCache scaling and online-resizing pages give none. The 13-minute figure is our arithmetic from the sample output.
+- [ ] Serverless vs auto scaling cost for large values: the Sources give no dollar comparison. The Piece carries only the billing rule (1 ECPU per KB transferred), the post's "can cost more" and what node-based clusters keep. The Serverless speed cell (Valkey 8.0 can double supported requests per second every 2 to 3 minutes) is from the Scaling-serverless docs page.
+- [ ] Trade-off table: the alarm timing for predefined metrics is not published in the docs read; the cell says so and quotes "a sustained period of several minutes". The 3-minute and 15-minute alarm periods are stated only by the post, for its custom-metric policy.
+- [ ] Default cooldowns were left out of the Piece because AWS pages disagree: ElastiCache "Auto Scaling policies" says 600 s scale-out and 900 s scale-in; the Application Auto Scaling overview says "a default value of 600 for ElastiCache"; the ElastiCache "Defining a scaling policy" example uses ScaleIn 600 and ScaleOut 300. The Piece states only the post's 300 s and 900 s.
+- [ ] "We infer" sentences to judge: the general recipe (per-unit percentage, or load divided by capacity); the tension between AWS's off-peak resharding advice and a reactive policy; that the script's random reads spread load evenly across shards. The sentence "The function's average across shards keeps that property in the one series a policy needs" joins two sourced facts and is not marked as inference.
+- [ ] Baseline bandwidth figures (0.937 Gbps large, 1.876 Gbps xlarge) are the post's, stated for the M7g and R7g types its template allows; the hook applies 0.937 Gbps to cache.m7g.large, the template default.
+- [ ] Sources list uses descriptive link text for AWS documentation pages, not verified page titles. The repository licence (MIT-0) is from its README; the LICENSE file itself was not opened.
+- [ ] Internal links and related: /distributed-systems/hash-vs-range-vs-directory-sharding/ (also in related:) and /distributed-systems/workload-skew-in-load-tests/. Confirm each teaches the step it is linked for.
+- [ ] Policy table values (TargetValue 20, namespace Custom/ElastiCache, dimension ReplicationGroupId = ec-autoscale-demo, Average, Percent, 300 s, 900 s, DisableScaleIn false, capacity 2 to 4) are from the post's Step 2 and Step 3; only the Step 3 anchor is linked.
+
+**Fact-checker could not confirm:**
+- [ ] Live Lead page: the fetcher gets 9,637 characters of navigation and no article body, at every offset. Title, author (dc:creator Rajan Timalsina), date (pubDate Wed, 23 Dec 2026 21:01:31 +0000), all text and all nine heading ids used as anchors are confirmed against the RSS feed copy only. Whether the anchors resolve on the live page is not confirmed.
+- [ ] The Lead was read through a fetch tool that caps quotes at 125 characters. Every quoted fragment in the Piece matched word for word (curly apostrophe and en dash included); longer context came back as consecutive fragments, not as a raw page.
+- [ ] Valkey 9.1: the post says the template runs "Valkey 9.1 or Redis OSS 7.1" and its deploy command passes Engine=valkey with no EngineVersion; Prerequisites asks for a Region with ElastiCache for Valkey 9.1. The template file itself was not opened.
+- [ ] 0.937 Gbps for cache.m7g.large: the post gives 0.937 Gbps for "the large ones" and 1.876 Gbps for xlarge among the M7g and R7g types, and its deploy command passes CacheNodeType=cache.m7g.large. It calls that "the default node type" without defining a template default.
+- [ ] "A shard (a node group, in the API) is a primary node and its replicas" has no link of its own. It agrees with the post's NodeGroups scalable dimension and "one replica per shard"; no page read states the definition in those words.
+- [ ] Two hook sentences (the 0.937 Gbps baseline; predefined metrics track CPU and memory) carry no link of their own. Both are confirmed in the post, and the paragraph links the Lead three times. Left unlinked for the byte budget.
+- [ ] Some Lead links point at a parent section, not the most specific heading: the baseline figures sit under the Step 1 h3 (linked #walkthrough), and the best-practices items sit under their own h3s (linked #best-practices). The parent anchors exist; left for the byte budget.
+- [ ] TL;DR bullet 4 links the ElastiCache docs for "below 75 percent of the target"; the "for 15 minutes" in the same bullet comes from the post (linked in the body), not from that docs page.
+- [ ] "some degradation in performance" is on the linked scaling page, in its introduction under "Performance Impact of Scaling", not under the #redis-cluster-resharding-online anchor the sentence links.
+- [ ] The diagram label ("scale-out: 15 to 20 min under load") and the closing paragraph ("15 to 20 for resharding") still give the post's figure without "can". Left as planning figures.
+- [ ] "About 13 minutes until four shards served reads" rests on the script's first "4 shards" line at 17:55:02, where Mbps per primary halved. The post does not say when the cluster status returned to available. Labelled our arithmetic in the Piece.
+- [ ] Repository licence: the GitHub sidebar and the README both say MIT-0; the LICENSE file was not opened. The post itself names no licence.
+- [ ] Default cooldowns stay out of the Piece. The Application Auto Scaling page gives "a default value of 600 for ElastiCache"; the ElastiCache pages read state no default (the example uses ScaleIn 600, ScaleOut 300).
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Lead anchor on the quote "A total across all primaries doesn’t meet this rule": #publish-a-single-value-for-the-cluster changed to #solution-overview. In the feed copy the sentence sits under the Solution overview h2, before the Publish h3.
+- Fixed: 130 percent alarm bullet: the Piece listed it as a guardrail for a silent function and said it was "sent to a person". The post says it shows when the cluster is at maximum capacity and the policy stops adding shards, and routes it to Amazon SNS; it names no person. Bullet now reads "For a cluster at maximum capacity: an alarm above the target, ..., routed to Amazon SNS." and the lead-in drops "for this".
+- Fixed: "The load stopped at 18:07:37." changed to "The load stopped after the script's 18:07:37 line." The post gives no stop time; 18:07:37 is the last sample line before "Load stopped."
+- Fixed: H2 "Resharding takes 15 to 20 minutes under load" changed to "Resharding can take ...", matching the post's "can take 15–20 minutes under load". Same change in the trade-off table cell ("3 min alarm; resharding can take 15 to 20 min").
+- Fixed: Added "We infer that" to "the function's average across shards keeps that property in the one series a policy needs". The post states the inverse-proportion rule for the per-node metric and shows the published average halving in one run; it does not state the general claim.
+- Fixed: "It bills by data transferred" changed to "It bills reads by data transferred" (and "a workload that reads" to "a workload reading" to stay under the 250-word section guide). The post says Serverless bills data stored plus ECPUs, with simple reads and writes at 1 ECPU per KB transferred.
+- Removed: ", chosen for the demo" after the "intentionally low" quote. The post calls the target of 20 intentionally low and gives production advice, but states no reason for the value.
+
+</details>
+
+### Cloudflare Realtime UDP flood protection: an eBPF socket filter
+
+`content/explainers/apis-networking/cloudflare-realtime-udp-flood-protection.md` · case-study · 2700 words · fact-checker: 112 claims checked, 20 fixed, 3 removed
+
+**Fills Gap Day 2026-12-25** (ADR-0012): `published` is that day; `make release` keeps it.
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: cloudflare realtime udp flood protection how it works
+- Follow-up queries:
+  - stun turn ddos protection ebpf socket filter
+  - why socket filter bpf instead of xdp after routing
+  - turn allocation state ebpf map userspace sync
+  - stun amplification factor binding response
+  - shared rate limit budget per udp service one source
+  - cloudflare realtime 2025 turn incident root cause
+- Gap: Results are Cloudflare's post, a syndicated copy and short rewrites of it; none traces one packet hop by hop (anycast, Unimog, Linux routing, socket, filter, TURN server) with what is checked at each hop, or explains why the filter sits after routing instead of in XDP and what the shared budget did in the 2025 incident.
+- Artifact: A hop-by-hop diagram of one STUN binding request and one TURN media packet from anycast edge to the userspace server, marking each drop point, plus a table of the three checks (STUN/TURN message structure, allocation lookup in the eBPF map, per-user rate limit): where each runs, what it stops and what state it needs.
+
+**Drafter asks you to check:**
+- [ ] How the Lead was read: WebFetch was not available directly, so every page came through a fetch agent that returns paraphrase plus short exact quotes, never the full text. Check each quoted fragment verbatim against https://blog.cloudflare.com/dos-protection-stun-turn/: "was not from our media services themselves, but the architecture of our edge servers"; "the rate limit budget is shared by every source"; "is 50% bigger than the request"; "would be the perfect hook for the job"; "on the order of nanoseconds, but nanoseconds matter at this level"; "right after Linux routes a packet to a socket, just before the packet reaches userspace"; "drops traffic from very high-rate sources"; "hundreds of thousands of invalid packets over a 72-hour period"; "around 20,000 invalid packets per second"; "nothing comparable to what happened during the 2025 incident"; "should reduce the load on the egress path".
+- [ ] Date and byline of the Lead: the page shows no visible date or author; "22 December 2026" is the JSON-LD datePublished (2026-12-22T18:28:16Z). Confirm before it stands in the hook and in Sources.
+- [ ] November 2026 figures do not agree in scale: the post says stun.cloudflare.com received "hundreds of thousands of invalid packets over a 72-hour period" (a total, as printed) against a usual "around 20,000 invalid packets per second". The Piece flags this, shows 20,000/s x 259,200 s = about 5.2 billion (our arithmetic) and says "We infer the post means a rate per second". Decide whether to keep that inference or only report the mismatch.
+- [ ] Amplification arithmetic is ours: bare Binding request 20 bytes (RFC 8489 s5, s6.1); success response with only XOR-MAPPED-ADDRESS over IPv4 = 20 + 4 + 8 = 32 bytes, 1.6 times. The 8-byte value is derived from the field widths in s14.1/s14.2 (the RFC does not print the total). Cloudflare's own figure is 1.5 and the post shows no packet sizes; check you are content to print 1.6 beside it.
+- [ ] The 2025 incident: the Lead gives only the year, that TURN video was throttled, and the root cause. No month, duration, packet rate or flood target. The sentence "a flood pushed the service past a generic limit ... and the limit dropped Realtime's outbound packets" is labelled "we infer"; the Lead states the pieces (DoSD threshold, "dropping egress packets if the limit is crossed", shared budget) but not that exact chain.
+- [ ] "Cloudflare's DoS team built the threshold to mitigate it [amplification]": based on the Lead's "To mitigate this, the DoS team built a threshold". Confirm "this" refers to amplification attacks in the Lead's paragraph.
+- [ ] Inferences to check, each marked "we infer" in the text: (1) structure check runs first inside the filter; (2) the per-end-user limiter runs in the same eBPF program (Lead does not say where); (3) the map key is built from the TURN 5-tuple (Lead gives no key, type or size); (4) an Allocate request passes under the structure check and rate limit (Lead silent on the cold path); (5) the socket filter runs after tubular's sk_lookup hook; (6) the objection to XDP is that the XDP chain (l4drop, Unimog) is shared by every product; (7) well-formed binding requests from many spoofed sources still draw on the shared budget; (8) a per-source limit caps traffic to a spoofed victim, only if the limiter keys on source address; (9) the socket filter is not the defence against raw volume.
+- [ ] XDP paragraph: "Cloudflare's hardware supports it, and it performs best of eBPF's packet filtering techniques" paraphrases the Lead's "because our hardware infrastructure supports it and it has the best performance of all the packet filtering techniques available with eBPF". The Lead names no other rejected hook; the Piece says so.
+- [ ] Unimog post (https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/): only about the first 65% was read verbatim. The publication date "9 September 2020" in Sources came from a summarised part and no author was visible: verify or drop the date. Verbatim-backed claims used: layer 4 load balancer, runs on every server, XDP, 4-tuple hash into a forwarding table, attack mitigation runs before Unimog in a chain of XDP programs.
+- [ ] 2018 benchmark (https://blog.cloudflare.com/how-to-drop-10-million-packets, Marek Majkowski, 6 July 2018): 512 kpps for a BPF filter on a socket (classic BPF via SO_ATTACH_FILTER; the post says classic and eBPF perform similarly), 175 kpps dropping in the application, 10 Mpps for XDP, kernel 4.14, one CPU. Used only to show the order of the hooks; "about twenty times as many" is our arithmetic. Check the trailing-slash-less URL resolves.
+- [ ] Realtime TURN docs (https://developers.cloudflare.com/realtime/turn/): the #limits anchor is assumed from the "Limits" heading, not verified. Docs print "(>5-10 kpps)"; the Piece writes "a packet-rate limit of 5,000 to 10,000 a second". Quotes used: "to each TURN allocation independently" and "will result in packet drops". The Lead does not say whether these per-allocation limits are the new limiter; the Piece says that.
+- [ ] RFC citations to spot-check: RFC 8489 s5 (20-byte header, top two bits zero, magic cookie 0x2112A442, length's last two bits zero), s6.1, s6.3.1.1, s14, s14.2, s16.1.2 ("as a reflector"); RFC 8656 s2 (allocation; 5-tuple "uniquely identifies the Allocation on the server"), s3.2 (10-minute default lifetime), s3.4, s5 (non-Allocate messages with no allocation: 437 for requests, indications and ChannelData silently ignored; all TURN messages except ChannelData are STUN-formatted). Kernel docs: networking/filter.html, bpf/maps.html#usage-notes, bpf/prog_sk_lookup.html#hooks.
+- [ ] Steps section: "TURN also listens on port 443, which firewalls rarely block" and "That server's TURN process holds the allocation in its memory" paraphrase the Lead ("stored in the memory of the userspace TURN server"); "Unimog keeps one client's requests on the same server" is from the 2024 TURN-and-anycast post (Renan Dincer, 25 September 2024). The glosses for anycast and 4-tuple are ours.
+- [ ] Our own numbers, labelled as ours: the 100,000 packets-a-second budget and 50-packet caller (illustration only); one in 4.3 billion for a random payload matching the 32-bit cookie.
+- [ ] ebpf.io is cited for the one-line eBPF definition, as the live Fly.io 6PN piece does; the tubular post showed no author, so Sources lists none.
+- [ ] Coverage of the aim: all six follow-up queries have a section. Two are answered only as far as the Source goes: the 2025 root cause (no incident detail beyond the year) and the allocation-state sync (no key, map type, size, or lag). Nothing was answered from non-first-party coverage.
+- [ ] Title is 63 characters and departs from the Lead's; description is 144 characters. Body is about 2,700 words including two tables, inside the guide's 2,000 to 2,800 range but above the 2,400 preferred for size; page bytes are 49,875.
+
+**Fact-checker could not confirm:**
+- [ ] Lead date: '22 December 2026' is confirmed only from JSON-LD datePublished (2026-12-22T18:28:16.314Z). The page shows no visible date or author
+- [ ] TURN docs anchor #limits: a 'Limits' heading exists, but the fetched text exposes no heading ids, so the anchor itself is not confirmed
+- [ ] Lead figures are images with no alt text or captions (message structure, the 2025 chart, two November charts). Their contents could not be read, so the Piece's 'no fields / no figures' statements are now limited to the post's text
+- [ ] 2018 benchmark: the post does not say whether conntrack was still disabled when the BPF socket filter measured 512 kpps (step 4 says it was 'already' disabled). Both application figures, 175,000 and 333,000, are now printed
+- [ ] Quotes were checked through a fetch agent that caps each quoted fragment at 125 characters. All 17 quoted fragments in the Piece were reported as exact matches, but I did not see the raw page text myself (direct fetch was denied)
+- [ ] Authors: Renan Dincer and Marek Majkowski appear only in footer/sidebar author blocks, not as bylines; Omer Yoachimik in an author card. Unimog and tubular posts show no author, and Sources lists none
+- [ ] The Cloudflare blog posts from 2018 to 2024 carry dateModified 2026-07-15 in JSON-LD; the Piece cites the text as it reads now
+- [ ] '1.6 times' beside Cloudflare's 1.5 is left in, labelled as our arithmetic from RFC field widths. The Author's call whether to print it
+- [ ] The Piece's nine remaining 'we infer' statements (limiter in the filter, structure check first, map key from the 5-tuple, Allocate passes, filter after sk_lookup, XDP-chain objection, spoofed sources still draw on the budget, per-source limit caps a victim, filter not the volume defence) are correctly labelled, and the Lead neither confirms nor contradicts them
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Root cause: 'We infer the chain...' replaced with what the Lead states outright, quoted: the incident "was caused by a shared DoS-protection limit on the egress path"; a traffic spike exceeded the limit and packets were dropped
+- Fixed: Generic limit attributed to DoSD as fact in six places (TL;DR, diagram note, root-cause section, shared-budget section, check-three section, costs). The Lead introduces DoSD and the generic protection in consecutive sentences without linking them: now 'the generic limit' throughout, with one labelled 'we infer the generic limit is DoSD's'
+- Fixed: 2021 DDoS post: 'DoSD runs on every server' corrected to 'The system it powers runs on every server' (the post's subject is 'This system', powered by dosd)
+- Fixed: Limit 'stays' / 'still applies' / 'Done and kept' stated as fact in heading, diagram note, options list and check-three section. The Lead only says the limit was increased: heading now '...which is why the limit exists', diagram note now 'the generic per-service packet limit (since raised)', the rest labelled 'we infer'
+- Fixed: Rate limiter placed inside the eBPF filter as fact in hook, TL;DR and diagram step 6a while the body said 'we infer': hook and TL;DR now say it separately and label the inference, and the paragraph under the diagram says step 6a is our inference
+- Fixed: 'its first test is structural' (order is not in the Lead) changed to 'one of its tests is structural'
+- Fixed: 'The post lists no fields' corrected: the Lead shows the message structure in an image (no alt text) and its text names no fields; same qualifier on 'does not say which'
+- Fixed: 'no numbers from 2025' and 'gives the year and little else' qualified to the post's text: the Lead has a chart from the 2025 incident and compares the November dashboard against it
+- Fixed: Evidence: 'Its claim for the limiter is an expectation' was incomplete. Added the Lead's stronger conclusion from the charts, quoted verbatim: the protection "truly relieves some pressure on the egress path"; 'should reduce the load on the egress path' kept for the limiter and noise filter
+- Fixed: 'no latency numbers' qualified to 'for the filter' in TL;DR and the evidence heading: the Lead does print one latency figure, 4.2 ms time to first byte, unrelated to the filter
+- Fixed: 2018 benchmark: 175,000 (application drop, conntrack on) was compared with 512,000 unfairly; added the post's 333,000 with connection tracking off
+- Fixed: RFC 8656 citation: section 3.4 names Send indications and 'channels', not ChannelData (that is section 3.5). Sentence reworded to 'two mechanisms' and a section 3.5 link added
+- Fixed: RFC 8489 citation: the 32-bit address width is in section 14.1, not 14.2. The 8-byte value now cites both sections and says the arithmetic is summed from the RFC's field widths
+- Fixed: Kernel docs anchor: the syscall/helper sentences sit in the page intro, not under 'Usage Notes'. Link changed from maps.html#usage-notes to maps.html
+- Fixed: Verbatim runs used as link text without quotation marks now quoted: "needed a smarter, protocol-specific protection" and "added a per-end user rate limiter on every STUN/TURN request"
+- Fixed: 'Cloudflare's first move was to raise' changed to 'Cloudflare raised' (the Lead gives no ordering)
+- Fixed: 'The post names three options' changed to 'Three options appear in the post' (the Lead does not present raising the limit as a weighed option)
+- Fixed: 'video calls' / 'TURN calls' changed to the Lead's 'video communication' / 'video over TURN' in hook and TL;DR
+- Fixed: Step 3 router sentence aligned to the Unimog post's wording: the router 'can send the packet to any server'
+- Fixed: Sources: TURN docs entry retitled to the page's own title, 'TURN Service', Cloudflare Docs
+- Removed: 'We infer the post means a rate per second' (November figures): speculation about what the Source meant. Now only the mismatch is reported: 'The post does not reconcile the two'
+- Removed: 'A client over a limit gets no error': no Source says this. Replaced with 'Neither source describes an error for the client'
+- Removed: 'it does not name the flood's target': the Lead's sentence ties the 2025 flood to TURN servers as attack targets, so the clause was cut
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+- `lc5kjdl7`: Short summary of a Devoxx talk: five proposed features named, no JEP numbers, status or design detail; not a technical change and no mechanism.
+- `3ac3w77g`: First-party changelog and a valid technical change, but no live Explainer teaches it and the one Bulletin goes to the fresher vLLM v0.36.0; thin on specifics (no cron syntax, limits or versions).
+- `rbt42qo6`: Rust 1.101.0 stabilises build.profile, #[optimize], trim-paths and SyncView; no live Explainer teaches its lesson (nothing on the parallel frontend), and the one Bulletin goes to a fresher Lead.
+- `cpm3puio`: Measurement study, not an event, so no Brief; a sound Comparison (P-256 vs P-384 vs RSA for DNSSEC signing) left out by the four-Explainer cap, with apis-networking already holding a stronger pick.
+- `nhswyca4`: Roundup of earlier posts.
+- `5id7gopf`: Security fix with a mechanism, but no live Explainer teaches symlink containment; a Bulletin, and not the freshest (the repository advisory dates from 27 June 2026).
+- `u2neaw74`: Strong mechanism for a Concept on AWS partitions, but infrastructure-cloud is the thickest Vertical and four stronger or thinner-Vertical picks fill the cap.
+- `x6p76shp`: No live Explainer teaches it and the Bulletin slot is taken; a possible Concept in the thickest Vertical, over the cap, and the article body was read only through a summary.
+- `bxyzwlan`: Strong mechanism (CRI PullSecurityProfile, profile intersection) but infrastructure-cloud is the thickest Vertical; over the four-Explainer cap.
+- `4j22lqt5`: Pricing explainer for Sprites with worked bills; marketing, no system internals.
+- `ph7fvbiq`: Beta product announcement; stage chain is clear but model internals and vote combining are not reconstructible, and a stronger Cloudflare pick already takes apis-networking.
+- `52cyoyin`: Real mechanism (nightly query library, weekly log review) but the idea overlaps the live agent-memory Concept and gives one number; ai-ml-systems is already thick.
+- `arg2bvft`: Duplicate Lead of 52cyoyin (same URL).
+- `aplud5a5`: Clear pipeline but no measured numbers against embedding baselines; ai-ml-systems is thick and a stronger Concept took its slot.
+- `hieeppzt`: Strong mechanism and numbers, but a second vLLM pick in the thick ai-ml-systems Vertical; activation sparsity is the cleaner single idea.
+- `tnvjthac`: Customer story, mostly narrative; no data sizes or query latencies.
+- `rm5eqnyh`: Talk abstract pointing to a video; about 150 words, no mechanism in readable text.
+- `6mw3wmuh`: RFC with a clear REST API, but past the 72-hour Bulletin window; as a Concept it sits in thick apis-networking and falls outside the cap.
+- `wtabcoi3`: Status page names no cause beyond a rolled-back change; root-cause analysis still pending.
+- `gufiu2kj`: Release announcement with one-line feature bullets; no mechanism.
+
+</details>
+
