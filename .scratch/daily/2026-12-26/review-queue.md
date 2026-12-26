@@ -106,3 +106,140 @@ Reviewer: __
 
 </details>
 
+## Run 20261226-175108
+
+### Local open-weight vs frontier models for coding agents: lag by task
+
+`content/explainers/ai-ml-systems/laptop-open-models-vs-frontier-models.md` · comparison · 3304 words · fact-checker: 115 claims checked, 20 fixed, 4 removed
+
+**Asked for** (`make write`):
+- Topic: `Frontier AI performance arrives in laptop-sized`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: local open-weight model vs frontier model for coding agents
+- Follow-up queries:
+  - how far behind are laptop-sized open models from frontier models
+  - best open-weight model for a 48GB MacBook Pro coding agent
+  - local LLM tokens per second on M5 Pro vs hosted API
+  - does 4-bit quantization lower LLM benchmark scores
+  - why small open models score low on SimpleQA factual recall
+  - when will a laptop model match Claude Fable 5
+- Gap: The top results are practitioner blogs, hardware-tier buying guides and news rewrites of the 11.2-month headline. Their answers to "how far behind" range from 3 to 10 months because they mix every open-weight model, the very large ones included, with the ones that fit a laptop, and none sets the laptop class against the frontier dimension by dimension from one dataset. Missing: the lag by task (Terminal-Bench 4.1 6.4 months, FrontierCode 2.0 5.0 months, CritPt v2 6.7 months, SimpleQA Verified 28.5 months) with which figures are lower bounds; that the average lag widened from 6.3 months in January 2024 to 16.2 months in December 2026 because the under-40B trend gains about 13.5 ECI points a year against the frontier's 17.2; measured generation speed on one 48 GB M5 Pro (38.3 to 157.4 tokens/s) beside the hosted medians Epoch cites (45 and 75 tokens/s), which a search for local against API speed did not find anywhere; the measured cost of 4-bit weights (145.9 to 145.4 and 156.3 to 154.7 ECI); and that factual recall follows parameter count (R² 0.73 across 29 open-weight models), not release date, which no result tests directly. So no result tells a Reader which workloads can move to a laptop today and which still need the frontier model or retrieval.
+- Artifact: One trade-off table, a row per dimension and three columns: laptop-sized open model (under 40B parameters, 48 GB Mac), frontier model, and the gap. Rows: overall capability (ECI 156.3 for Muse Glimmer 1.5 against 177.4 for GPT-Ada; 11.2 months average lag, 90% CI 9.8 to 12.2), agentic coding (Terminal-Bench 4.1, FrontierCode 2.0), STEM reasoning (CritPt v2), offline factual recall (SimpleQA Verified, 12.9% against the matched frontier score), generation speed (tokens/s by model and engine against the hosted medians), cost of 4-bit weights (ECI points), usable context (256,000 tokens), hardware (US$3,299 MacBook Pro as of December 21, 2026) and the forecast crossing of Claude Fable 5 (mid-2027, 90% CI May to November 2027). Every cell carries its unit, its as-of date where the Source gives one and a link to the Epoch page; lower-bound lags are marked as such. The Comparison's Mermaid diagram sends one coding-agent task down both paths (local engine with 4-bit weights in unified memory, and a hosted endpoint).
+
+**Drafter asks you to check:**
+- [ ] Every quotation was relayed by a fetch agent, not read verbatim by the drafter: check each against the live page. Epoch: "defined as under 40 billion parameters"; "The frontier includes limited-access models, such as GPT-Ada."; "so the matched model is the best one tested at that date, and the lag is a lower bound"; "These measurements come from a single task and are not representative of every workload."; "a third-party QAT build optimized for Splash, for speed benchmarking only"; "a 1.6-point gap that is within the uncertainty of the two scores"; "shows no consistent penalty across the five sampled benchmarks"; "we could see capabilities matching Claude Fable 5 in a laptop-sized open model around the middle of 2027"; "without connecting to an API provider".
+- [ ] Quotes from other Sources to check verbatim: Meta "optimized for always-on local agent workflows"; Google "integrates the quantization process directly into training"; Epoch ECI page "combines scores from many different AI benchmarks into a single 'general capability' scale" (inner quote marks changed from double to single) and "Absolute ECI values are meaningless by themselves."; Anthropic "Use Claude Fable 5.2 for demanding reasoning and long-horizon agentic work".
+- [ ] Meta's post (10 Aug 2026) covers Muse Glimmer 30B, not 1.5. The piece uses its memory figures (over 55 GB full precision, under 20 GB at approximately 4-bit), Apache 2.0 licence, drafter and 1.8x M5 Max speed-up for 'Muse Glimmer' and never says they hold for 1.5. Confirm that reading is fair, and that the 1.8x figure (from a chart image, K-Quant-17GB with quantized DFlash drafter) is right. Epoch does not say whether a drafter was on in its muse-inference run.
+- [ ] Anchors not confirmed in fetched text: research.meta.ai ...#faster-generation-through-speculative-decoding (taken from Epoch's own link), platform.claude.com ...models/overview#latest-models-comparison, ...pricing#model-pricing and #fast-mode-pricing. The Epoch page shows no in-page anchors, so every Epoch link goes to the page root.
+- [ ] Our arithmetic, labelled as ours in the text: Muse Glimmer 1.5 (156.3, 18 Dec 2026) vs first frontier record above it, GPT-5.2 Pro (157.2, 11 Dec 2025) = twelve months; 177.4 - 156.3 = 21.1 points; 163.6 - 156.3 = 7.3 points, at 13.5 points a year = about 6.5 months = early July 2027; frontier trend 173.88 on 21 Dec 2026 plus half a year at 17.2 = near 183, about 19 above Claude Fable 5; $3,299 / $40 per million = about 82 million output tokens; 256,000 / 1M = about a quarter.
+- [ ] Counts taken from table rows, not Epoch's prose: twelve under-40B record-setters since April 2024 (phi-3-small 116.1 first) and 24 frontier record-setters since January 2024 (GPT-4 Turbo 125.0 first).
+- [ ] Speed table: Epoch's Generation TPS is not generated tokens divided by wall clock (33,531 tokens in 3m 56s is about 142 tok/s, not 157.4), and Epoch does not define the columns. The piece reports the columns as labelled and adds our reading that Muse Glimmer 1.5 finished second because it wrote the fewest tokens. Check that reading; also confirm Splash 1.8.2 applies to both Splash rows and that 'native weights' is Epoch's wording for Inkling 2 Mini (bit width not stated).
+- [ ] Hosted medians (45 tok/s GPT-6.2 Astra, 75 tok/s Claude Fable 5.2, 5 Dec 2026) are third-party data (OpenRouter endpoint statistics reported by i10x) that Epoch cites 'for reference'. The piece attributes them that way and links only Epoch. Decide whether a figure Epoch relays from another outlet meets the first-party rule.
+- [ ] Terminal-Bench 4.1 and FrontierCode 2.0 scores come from Artificial Analysis leaderboards; the lags are Epoch's calculation. Epoch gives no scores for either benchmark, and no description of what they measure, so the piece gives none.
+- [ ] Factual recall section: Epoch reports the correlation (r = 0.86, R² = 0.73 for log total parameters; r = -0.13, R² = 0.02 for release date; 29 open-weight models) and no mechanism, and does not mention retrieval or search. 'A newer model of the same size is unlikely to close the gap' and 'the fix is retrieval' are labelled we infer. Neither Epoch page states that SimpleQA Verified runs without tools; the piece does not claim it does, but the Trade-offs row label says 'Offline factual recall', Epoch's phrase.
+- [ ] Qwen4 35B-A3B: Epoch gives no ECI, release date or parameter counts for it and it is absent from the record table. The piece says only that it is the best under-40B model on CritPt v2 (21 Dec) and SimpleQA Verified (12.9%).
+- [ ] CritPt v2: 'One day after the snapshot, Muse Glimmer 1.5 scored 62.0% and passed it' rests on Epoch's 22 December 2026 figure sourced from Artificial Analysis. 'tests research-level physics problems' paraphrases Epoch's CritPt v2 page.
+- [ ] Lag definition: 'runs from the matched model's last day as the best available model to 21 December 2026' is the fetch agent's paraphrase of Epoch's 'last qualifying day' / last-crossing convention. Check it against the Analysis section.
+- [ ] Currency: Epoch prints '$3,299' and '$2,499' with no currency code; the piece keeps '$3,299' rather than the aim's 'US$3,299'. Anthropic's pricing page says all prices are in USD. The untested $2,499 Mac Mini is left out.
+- [ ] Claude Fable 5.2 is used as the documented hosted example (1M context, 128K output, $8/$40 per million tokens, fast mode up to 2.5x at $16/$80), though the 21 Dec frontier record is GPT-Ada (limited access, no vendor documentation fetched). Anthropic's pages print no as-of date. 'Model IDs for the Claude API, Amazon Bedrock, Google Cloud and Microsoft Foundry' summarises the overview table.
+- [ ] Apple specs page: 'M5 Pro: 24GB, 48GB, or 64GB unified memory' was read from a truncated fetch; Apple does not explain unified memory there, so the piece only calls it Apple's term. The 14-inch 16-core-GPU M5 Pro offers 24GB or 48GB only.
+- [ ] Definitions written by us, not sourced: quantization 'stores each weight in fewer bits', INT4 as 4-bit integer, FP16 as 16-bit floating point, GGUF as llama.cpp's file format, and 'coding agent' as a program that works through a coding task in steps by calling a model and tools.
+- [ ] Epoch's frontier is paraphrased as 'the record-setting model of any kind on the ECI'; the agent reported the page's phrase as 'the overall frontier across all evaluated models'. 'Epoch does not say how good the results were' and 'Epoch makes no recommendation' are absence claims read from the whole page.
+- [ ] Title is 67 characters, over the checklist's ~65 and under the guide's ~70. Description is 146 characters. related: [suffix-decoding] was added to frontmatter; the Copilot Fusion Brief is linked inline only.
+
+**Fact-checker could not confirm:**
+- [ ] No Source was read directly. Every page came through a fetch agent that capped verbatim quotes at 125 characters, so each Epoch quote is confirmed as a fragment or a short whole sentence, not against the full surrounding text. The Author should check the quotes on the live page.
+- [ ] Meta anchor #faster-generation-through-speculative-decoding: not visible in the fetched text (heading ids are stripped). Kept because Epoch's own link to the Meta post uses it.
+- [ ] Anthropic pricing anchors #model-pricing and #fast-mode-pricing: both headings exist, but their ids were not visible in the fetched text.
+- [ ] Meta's 1.8 times decode speed on M5 Max appears only in the chart's alt text (K-Quant-17GB model with the quantized DFlash drafter). The image itself was not viewed and the body text gives no multiplier.
+- [ ] Whether Muse Glimmer 1.5 ships a drafter, and whether one was on in Epoch's muse-inference run: no Source says. The piece now attributes the drafter and the speed-up to the August release only.
+- [ ] Terminal-Bench 4.1 and FrontierCode 2.0 lags and the CritPt v2 62.0% rest on Artificial Analysis data. Kept as Epoch's own analysis with its caveat. The Author should decide whether lags Epoch computes from a third-party leaderboard meet the first-party rule; the medians it merely relays were removed.
+- [ ] GPT-4o and August 2024: Epoch writes of 'the August 2024 jump to 26.0% (GPT-4o)' and does not say whether that is a release date or a model version.
+- [ ] Bit widths in Epoch's speed run: the Qwen4 35B QAT build is 5.2-bit only by the Hugging Face repository name in Epoch's link, and Inkling 2 Mini's native width is not stated.
+- [ ] Absence claims rest on the fetch agents' reading of whole pages: 'Epoch does not say how good the results were', 'Epoch makes no recommendation', 'Epoch reports the correlation and offers no mechanism', and Anthropic's overview giving no tokens-per-second figure.
+- [ ] Anthropic's pages carry no as-of date. Context window, maximum output, prices and fast mode are as fetched on 26 December 2026.
+- [ ] Definitions written by us with no Source: quantization storing each weight in fewer bits, INT4, FP16, GGUF, and 'coding agent'.
+- [ ] Counts of 12 under-40B and 24 frontier record-setters are the fetch agent's row counts of Epoch's tables, not Epoch's prose. The individual rows were reproduced and agree.
+- [ ] Our arithmetic rechecked against Epoch's tables and holds: twelve months to GPT-5.2 Pro, 21.1 and 7.3 points, about 6.5 months to early July 2027, about 82 million output tokens. Note that Epoch's own trend line crosses 163.6 in late July 2027 (162.80 on 1 July, 163.95 on 1 August), later than our early-July estimate from the record point.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader. (the opening's closing question, the one the piece answers, does this job.)
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Quote 'The frontier includes limited-access models, such as GPT-Ada.': Epoch's sentence runs on after a semicolon, so the full stop moved outside the quotation marks.
+- Fixed: Quote 'Absolute ECI values are meaningless by themselves.': Epoch's sentence runs on after a comma, so the full stop moved outside the quotation marks.
+- Fixed: Lower-bound quote trimmed to the fragment confirmed verbatim: "the best one tested at that date, and the lag is a lower bound". The lead-in 'so the matched model is' is now our words.
+- Fixed: Lag method: 'finds the frontier model that matched it' had the direction reversed. Now follows Epoch's steps: a frontier model is matched when the best laptop-sized model matches or exceeds its score, and the lag runs from the last day a matched model was still the best available to 21 December 2026.
+- Fixed: CritPt v2: 'One day after the snapshot, Muse Glimmer 1.5 scored 62.0% and passed it' corrected to Epoch's claim: as of 22 December 2026 it had outscored Qwen4 35B-A3B at 62.0%, and Epoch computes no lag from it because the matching period has no published frontier scores.
+- Fixed: SimpleQA Verified: 'Claude 3 Opus scored 12.6% in February 2024, and the August 2024 version of GPT-4o scored 26.0%' implied the scores were measured then and named a version Epoch does not. Now: just above Claude 3 Opus's 12.6% (model from February 2024), well below the 26.0% Epoch dates to GPT-4o in August 2024.
+- Fixed: Recall section opener: causal 'because factual recall tracks' softened to 'where factual recall tracks'. Epoch reports a correlation and gives no mechanism.
+- Fixed: Artificial Analysis caveat completed: Epoch says the leaderboards may test under different conditions or use undisclosed weight files.
+- Fixed: 'The lags in this piece use full-precision scores' narrowed to 'Its ECI scores are for full-precision weights'. The Terminal-Bench and FrontierCode lags rest on third-party leaderboards whose weight files Epoch calls undisclosed.
+- Fixed: INT4 sentence in the coding section reworded to 'Epoch's own laptop run used Meta's INT4 weights', so it no longer reads as the source of the benchmark scores.
+- Fixed: Forecast section: 'puts the record near 183' corrected to 'puts the trend near 183'. Epoch's trend table gives 173.88 on 21 December 2026 and 182.94 on 1 July 2027.
+- Fixed: TL;DR definition: 'run from weights near 4-bit on a 48 GB Mac' replaced by Epoch's definition, 'small enough to fit on a 48 GB MacBook Pro'. Epoch's own runs used INT4, native weights of unstated width, and a third-party QAT build.
+- Fixed: Diagram node L3: 'Weights near 4-bit' changed to 'Quantized or native weights', for the same reason.
+- Fixed: 'Anthropic's guidance for its current model' changed to 'Anthropic's guidance on choosing a model'. The overview lists four latest models and recommends Opus 5.6 for most workloads.
+- Fixed: Drafter sentence: 'Muse Glimmer ships with' changed to 'The August release ships with'. Meta's 10 August 2026 post covers the original 30B model, not 1.5.
+- Fixed: Sources entry: 'Latest models comparison' changed to 'Latest models', the page's actual heading. The #latest-models-comparison anchor is one the page itself links to.
+- Fixed: Speed section heading changed from 'Local generation speed overlaps the hosted medians' to 'Local generation ran at 38 to 157 tokens per second on one task'. TL;DR bullet 4 and the Trade-offs speed row rewritten to match.
+- Fixed: Hosted side of the speed dimension now rests on Anthropic's own pages: the overview gives no tokens-per-second figure and rates Claude Fable 5.2's comparative latency "Moderate"; fast mode offers up to 2.5 times output speed at $16/$80.
+- Fixed: Inline Epoch links added where a paragraph made a sourced claim with no link: Claude Fable 5.2 at 172.1, Claude Fable 5 at 163.6, frontier trend 173.9, matched-model rule, Artificial Analysis note, quantization-aware distillation, no data on other precisions.
+- Fixed: Coding section trimmed from 253 to under 250 words to clear the section-length warning the edits caused.
+- Removed: Hosted medians of 45 tok/s (GPT-6.2 Astra) and 75 tok/s (Claude Fable 5.2), 5 December 2026. Decision: they fail the first-party rule. They are OpenRouter endpoint statistics (an aggregator) reported by i10x (another outlet), which Epoch only relays 'for reference'. Removed from the TL;DR, the side-by-side paragraph, diagram node F4, the speed section and the Trade-offs row, along with the 'overlap' claim built on them.
+- Removed: 'searches call them local models': unsourced claim about search usage. Replaced by 'for what the title calls local models'.
+- Removed: 'A change in model size or laptop hardware could bring the date forward': Epoch does not say which way the forecast would move. Replaced by its actual statement, that such changes could bring capability to some hardware sooner than others.
+- Removed: 'The two sets come from different measurements' and the paragraph attributing the hosted figures to OpenRouter and i10x: gone with the medians.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
