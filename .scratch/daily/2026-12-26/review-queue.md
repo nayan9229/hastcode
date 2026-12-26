@@ -936,3 +936,141 @@ Reviewer: __
 
 </details>
 
+## Run 20261226-181527
+
+### Bag of heuristics: how LLMs do arithmetic without an algorithm
+
+`content/explainers/ai-ml-systems/llm-arithmetic-bag-of-heuristics.md` · concept · 2720 words · fact-checker: 136 claims checked, 15 fixed, 3 removed
+
+**Asked for** (`make write`):
+- Topic: `How LLMs Really Do Arithmetic`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: llm arithmetic bag of heuristics
+- Follow-up queries:
+  - how do LLMs do arithmetic internally
+  - llama 3 arithmetic circuit attention heads mlp neurons
+  - arithmetic heuristic neurons range modulo pattern
+  - do LLMs memorize arithmetic or learn an algorithm
+  - why do LLMs get arithmetic wrong
+  - can activation steering fix LLM arithmetic
+- Gap: The top results are the paper's own arXiv, ICLR and Hugging Face pages, summaries that restate its abstract and the 1.5% headline (PromptLayer, MarkTechPost, a Medium post, the data-processing.club post this request is named after), and rival papers (digit-by-digit circuits, symbolic learners, elementary addition) that answer engines list side by side as an unsettled question. None follows one prompt through the circuit with its layer and head numbers (which head moves which token, which layers write the answer). None puts the five heuristic types in one table with their parameter grids and an example neuron each. None states the conditions behind the numbers: model, single-token limit (1,000 or 520), operands 0 to 300, four-token prompt, 100 prompts per operator, 0.6 match threshold, 91% of top neurons classified. And none separates what the paper measured from what summaries add: wrong answers came from a weaker push on the right token, not from missing heuristics, and on fixes the paper says only that they may need training or architecture changes rather than steering. The steering query returns no result about arithmetic at all.
+- Artifact: One Mermaid `flowchart LR` following `226-68=` (answer 158) through Llama3-8B, edge labels naming what moves: the four token positions (first operand, operator, second operand, `=`); MLP0 turning each number token into numeric features; heads L16H21 (first operand), L2H2 (operator) and L15H13 (second operand) copying to the `=` position; MLP layers 16 to 32, about 200 neurons per layer, each adding to the logits of the number tokens its pattern fits (for example neuron 24.12439, subtraction results 150 to 180); the summed logits; token 158. With it, one table of the five heuristic types (range, modulo, pattern, identical operands, multi-result): what the neuron fires on, operand or result, the parameter grid (range lengths 10, 30, 50, 100, or 2, 10, 100 for division; moduli 2 to 9, 11, 13, 15; three-digit patterns; result sets of 2 to 4), the operators it applies to, and one example neuron from the paper's Tables 4 to 7, every cell linked to its section of the paper.
+
+**Drafter asks you to check:**
+- [ ] Word count is an estimate (wc -w 3,067 on the file minus frontmatter, Mermaid and table pipes, about 2,720 with headings, table cells and Sources): near the guide's 2,800 ceiling.
+- [ ] ICLR 2025: the arXiv HTML and abs pages carry no venue line. The claim rests on the authors' GitHub README ("accepted to ICLR 2025"); OpenReview returned a browser check and could not be read.
+- [ ] Every quotation came through a fetch tool that caps quotes at about 125 characters. Check each verbatim against the paper: "200 neurons (roughly 1.5%) per layer" / "only 200 neurons (roughly 1.5%) per layer" (3.1); "using neither robust algorithms nor memorization" (abstract); "a combination of independent heuristics" (4); "each heuristic only slightly boosts the correct answer logit" (4.2); "an average drop of 29% out of 95% average pre-ablation accuracy" (4.2); "which causes some inaccuracies" (App. E); "account for an average of 79% of the total heuristics' contribution to accuracy at each checkpoint" and "ablating 25 heuristic neurons per layer is enough to cause near-zero accuracy in all stages of training" (5); "the primary reason for the bag of heuristics failure on certain prompts is poor promotion of correct answer logits" and "on average, incorrect prompts have more heuristic neurons associated with them than correct prompts" (4.3); "may require fundamental changes to training and architectures", "rather than post-hoc techniques like activation steering", "potentially overfitting to early simple strategies", "it is unclear if regularization can improve this", "a combination of many memorized rules" (7); "may not be employing a single, cohesive algorithm" and "memorizing all possible inputs and outputs" (1); "we claim this is only a partial view" (6).
+- [ ] Layer range: the piece says "layers 16 to 32" as the paper writes [16,32], but the paper also counts "200 per layer across 16 layers" and its highest example neuron is in layer 31. Confirm the wording you want.
+- [ ] Faithfulness: Section 2.1 gives 0.96 averaged over four operators; Table 1's per-operator values (0.97, 0.98, 0.90, 0.96) average about 0.95. The piece cites both without comment.
+- [ ] "29% out of 95%": the paper does not say whether this is percentage points or which prompt group it covers. The TL;DR paraphrases it as "costs 29% out of 95% accuracy on average"; the body quotes it and says the paper gives no separate number per group.
+- [ ] Table 3 accuracies (Llama3-8B 97% addition, 96% subtraction, 84% multiplication, 92% division; Pythia-6.9B 30% addition, 4% subtraction): the fetched table's average column did not match the row means, so check each cell.
+- [ ] Prompts row of the conditions table follows Section 2.1 (100 per operator to find the circuit, 100 to evaluate, correct completions only). Appendix G is reported to say circuit faithfulness was evaluated on all prompts with operands in [0,300].
+- [ ] Head roles and counts: L16H21 to the first operand, L2H2 to the operator, L15H13 to the second operand (Appendix B.2); six heads in the subtraction circuit and 20 for multiplication (Table 2).
+- [ ] MLP0: "treats it as part of the embedding" paraphrases the paper's effective-embedding description; the example neurons (above 100; congruent to 8 mod 10) are from Appendix B.1, and the statement that 226 and 68 fit them is ours, marked "we infer".
+- [ ] Neuron 24.12439: "raises the logits of the tokens from 150 to 180" is cited to Section 1 and the activation pattern to Section 3.2; "30 other integers" is our arithmetic on an inclusive 150 to 180.
+- [ ] Heuristic-types table: example neurons and labels were read from Tables 4 to 7 as rendered text (31.9208 range result [240, 270]; 29.1647 result ≡ 0 mod 8; 31.2919 pattern "result .6." read as tens digit 6; 30.8806 identical operands; 24.9306 multi-result {1, 2, 7, 8}). The Operators cells for modulo and pattern say only which tables show examples; the paper states no rule there. Operand-or-result is folded into the "Fires when" column rather than its own column.
+- [ ] The neuron that fires for most even first operands but not for 226-68= is cited to Section 4.3; it may sit in 4.2.
+- [ ] Wrong answers: the paper gives no counts in its text (Figure 9 only), and the fetch described the logit gap as slight. The piece says "lower" and notes the 100-prompt sample.
+- [ ] Steering: "the paper tests no fix" and "does not test activation steering on arithmetic" rest on the conclusion being the only mention found; confirm no steering experiment elsewhere. The Turner et al. quote defines "activation engineering" in their abstract. The paragraph on why one steering direction would not fit this mechanism is ours, marked "we infer".
+- [ ] Other "we infer" sentences to judge: the partial knockout drop is what a bag predicts; the finding describes the few prompts the smaller models get right; the practical reading in the last section.
+- [ ] Training section: checkpoints "from 23K training steps to the final 143K, 10K steps apart"; "vestigial" is given as the paper's word without quotation marks.
+- [ ] "Roughly 45%" of each operator's important neurons are unique (Section 3.1); Appendix D reports an average IoU of 54%, a different measure that the piece does not cite.
+- [ ] Anchors used were reported as seen in the page's links, not opened one by one: #abstract1, #S1, #S2.SS1, #S2.SS2, #S2.F2.sf2, #S3.SS1, #S3.SS2, #S4, #S4.SS1, #S4.SS2, #S4.SS3, #S5, #S6, #S7, #S8, #A1.T1, #A2.SS1, #A2.SS2, #A2.T2, #A5, #A6, #A7, #A8.T3, #A9, #A10, #A10.T4 to #A10.T7.
+- [ ] Conditions table says "not reported" for larger operands, multi-token numbers and written-out steps: the fetch found none of these in the paper.
+- [ ] Diagram: MLP0 is drawn as one box feeding the three heads, a simplification (the heads read each position's state after layers 1 to 15); the paper's own drawing is linked as Figure 2b.
+- [ ] Sources line names the repo owner as "technion-cs-nlp on GitHub"; give it the lab's proper name if you prefer.
+
+**Fact-checker could not confirm:**
+- [ ] FRONTMATTER CHANGED DURING THIS RUN, NOT BY ME: between my first read and first edit, `draft: true` disappeared, `verified: 2026-12-27` appeared, `published` moved from 2026-12-26T23:52:15+05:30 to 2026-12-15T23:52:15+05:30, and `reviewed` became 2026-12-27T00:14:44+05:30. Six other Pieces carry the same `verified: 2026-12-27` (rpki-rtr brief, vllm bulletin, cloudflare-realtime, custom-metric, netflix-ads, nix-vs-nami) and five of them the same `reviewed` stamp, so it looks like `make release`. I did not write or revert these fields. My body fixes landed after that change: the `verified:` stamp does not cover them, and a release commit, if one was made, probably holds the pre-fix body. I ran no git, so I could not confirm what was committed.
+- [ ] ICLR 2025 rests only on the GitHub README ("accepted to ICLR 2025"). The arXiv abs page has no Comments field, the HTML has no venue line, and OpenReview was not read.
+- [ ] The paper never says outright that Llama3-8B outputs 158 for `226-68=`. Section 2.1 calls it the running example among correctly completed prompts and Section 4 gives "the result token, r=158". The opening sentence and "on a prompt the model still gets right" rest on that.
+- [ ] Layer range: the paper writes "[16,32]" yet counts 16 layers. The piece now says "from layer 16 on"; the Author may prefer the paper's notation.
+- [ ] Faithfulness: Section 2.1 says 0.96 on average; Table 1's four values (0.97, 0.98, 0.90, 0.96) average 0.9525. The piece cites both without comment.
+- [ ] "29% out of 95%": the paper samples "correctly completed" prompts yet reports 95% pre-ablation accuracy, and does not say percent or points, or which prompt group. The piece quotes it and says no per-group number is given.
+- [ ] Table 3: every cell the piece cites matches (Llama3-8B 0.97, 0.96, 0.84, 0.92; Pythia-6.9B 0.30, 0.04). The table's Average column (0.95 for Llama3-8B) is not the mean of its row (0.92); the piece does not cite it.
+- [ ] Match threshold: Appendix F's text says "larger than the threshold t=0.6", Algorithm 1 says "score ≥ t". The piece says "0.6 or more".
+- [ ] Zhou et al. (2024): Section 6 says "In pre-trained LLMs"; Section 1 says models "fine-tuned on arithmetic data". The piece follows Section 6.
+- [ ] Neuron 31.2919's printed label is `pattern_result.6.` (and `.64`); "result's tens digit is 6" is our reading of the pattern, consistent with its top tokens (164, 163, 464, 363). The paper does not define the dots. Table 7 calls 24.9306's type "multi-value"; Appendix E calls it multi-result.
+- [ ] "Roughly 45%" unique neurons (Section 3.1) is verbatim; Appendix D reports an average IoU of 54% between operator circuits, a different measure the piece does not cite.
+- [ ] Figures were not seen (images): claims about Figures 7, 8, 9 and the Appendix I figures rest on captions and text. Appendix I says Figure 8 is for Llama3-70B while its caption says the effect "occurs across model sizes"; the piece says only that the numbers are in Figure 8.
+- [ ] Anchors (#abstract1, #S1 to #S8, #S2.SS1, #S2.SS2, #S2.F2.sf2, #S3.SS1, #S3.SS2, #S4.SS1 to #S4.SS3, #A1.T1, #A2.SS1, #A2.SS2, #A2.T2, #A5 to #A10, #A8.T3, #A10.T4 to #A10.T7) were seen as link targets in the fetched markup, not opened in a browser.
+- [ ] "We infer" sentences left for the Author's judgment: 226 and 68 fitting the MLP0 example neurons; why one steering direction would not fit this mechanism; the smaller-models reading; the practical reading in the last section.
+- [ ] Turner et al.: the paper cites "Turner et al., 2023" beside Subramani et al., 2022 after "activation steering"; I did not open the paper's reference list to confirm it resolves to arXiv 2308.10248 (now titled "Steering Language Models With Activation Engineering", v5, 10 Oct 2024). The quoted definition and author list match that abs page.
+- [ ] Sources line: GitHub shows only the handle "technion-cs-nlp", no display name. The README says "Official code for experiments" of the paper; the piece says "the paper's official code".
+- [ ] Method limit: pages were read through the web-fetch agent (HTML converted to text, long sentences returned in pieces under 120 characters); curl was denied, so I did not read the raw pages myself.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader.
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Partial knockout drop: draft said "We infer that this is what a bag predicts". Section 4.2 states the reasons itself (some heuristics have low recall; each prompt relies on several unrelated heuristic types, so others still contribute). Now attributed to the paper and linked to #S4.SS2.
+- Fixed: Neuron 24.12439 "raises the logits of the tokens from 150 to 180" was cited to Section 1 as fact. Section 1 describes "one heuristic (Figure 1b)" with no neuron number; Section 3.2 names 24.12439 only for its activation pattern. Now worded as the introduction's description plus "We infer it is this neuron: both passages cite Figure 1 and the same range."
+- Fixed: Mermaid diagram: edge label "neuron 24.12439 raises 150 to 180" changed to "one heuristic raises 150 to 180" (what Section 1 says); node "MLPs, layers 16 to 32" changed to "MLPs from layer 16 on".
+- Fixed: "layers 16 to 32" changed to "from layer 16 on" in the TL;DR and the layer-16 section. The paper writes "[16,32]" but counts "200 per layer across 16 layers" and numbers MLPs from 0 (MLP0), so 16 to 32 inclusive contradicts the piece's own "16 layers".
+- Fixed: "One neuron can match several heuristics" linked #A7 (Appendix G). The statement is in Appendix F ("This method allows a single neuron to be classified as several heuristics"). Anchor now #A6.
+- Fixed: Conditions table, Prompts row: said only correctly completed prompts throughout. Appendix G says faithfulness evaluation does not filter to correct prompts and uses all prompts with operands in [0,300]. Row now says so, linked to #A7.
+- Fixed: "Llama3-70B shows a stronger knockout effect" read as stronger than Llama3-8B. Appendix I says most similar to Llama3-8B, "with a more pronounced knockout effect compared to the other two models". Now: "comes closest, with a stronger knockout effect than the other two."
+- Fixed: Failure analysis: "total logit contribution ... was lower on the failed prompts" omitted the size. Section 4.3 says "a slight advantage" for correct prompts; added as a short linked quote.
+- Fixed: "Every number here comes from one setup" (Llama3-8B) was false for the piece's own Pythia-6.9B training numbers and Table 3 cells. Now "The main numbers come from one setup".
+- Fixed: "Neuron 24.12439 serves every subtraction whose result falls between 150 and 180" overstated Section 3.2 ("shows high activation values for subtraction prompts with results between" 150 and 180; 4.2 says heuristics have low recall). Now "fires on subtractions whose results fall between 150 and 180".
+- Fixed: Heuristic matching: "the k prompts it fires on most" changed to "the k prompts the neuron contributes to most" (Appendix F: "the top-k prompts that are most contributed to by the neuron").
+- Fixed: Multi-result row: "a set of unrelated values" changed to "a small set of distinct values" (Appendix E: "a minimal set of 2 to 4 distinct result values"; "unrelated" not found).
+- Fixed: Linear probe sentence: added "with high accuracy" (Section 2.2: "the answer can only be extracted with high accuracy from the final position").
+- Fixed: Opening: the running example and four-token prompt are in Section 2.1, not Section 1; link moved from #S1 to #S2.SS1, and 158 now links #S4 ("the result token, r=158"). "each fire on one coarse number pattern" changed to "a coarse number pattern" (a neuron can match several heuristics).
+- Fixed: Cross-model paragraph: "The analysis uses only prompts a model completes correctly" narrowed to "The circuit search and the knockouts" (faithfulness is the exception). "the few prompts they get right" changed to "only the prompts they get right, a minority outside division" (Table 3: Pythia-6.9B division 0.75, GPT-J 0.64).
+- Removed: "on purpose" from "The grid is coarse on purpose": Appendix E says the parameters are sub-sampled to cover most observed possibilities and states no intent to be coarse.
+- Removed: "all of" from the TL;DR's "The authors measured all of it on ... operands from 0 to 300": Appendix G gives that range "Unless otherwise specified".
+- Removed: The unmarked assertion that neuron 24.12439 raises the 150-to-180 logits (from the body and from the diagram edge label); kept only as a marked inference in the body.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
