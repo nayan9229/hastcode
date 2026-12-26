@@ -9,14 +9,14 @@ kind: case-study
 vertical: apis-networking
 tags: ["ebpf", "ddos", "webrtc", "turn", "cloudflare"]
 published: "2026-12-25T23:18:55+05:30"
-reviewed: "2026-12-25T23:18:55+05:30"
+verified: 2026-12-27
+reviewed: "2026-12-27T00:14:44+05:30"
 author: callum-rook
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [fly-io-6pn-routing]
-draft: true
 ---
 
 In 2025 a UDP flood throttled video communication on Cloudflare's TURN service, and [the limit that dropped the packets was Cloudflare's own](https://blog.cloudflare.com/dos-protection-stun-turn/): one packet budget per UDP service, shared by every source. Cloudflare Realtime's fix, [published on 22 December 2026](https://blog.cloudflare.com/dos-protection-stun-turn/), is an eBPF program, code that runs inside the Linux kernel, on the service's socket. It drops packets that are not STUN or TURN and checks TURN media against known allocations, and a rate limit per end user came with it. We follow two packets from the anycast edge to the server and mark every drop point.

@@ -9,7 +9,8 @@ kind: concept
 vertical: databases-storage
 tags: ["elasticache", "autoscaling", "valkey", "cloudwatch", "target-tracking"]
 published: "2026-12-25T23:18:54+05:30"
-reviewed: "2026-12-25T23:18:54+05:30"
+verified: 2026-12-27
+reviewed: "2026-12-27T00:14:44+05:30"
 author: noor-halvorsen
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: noor-halvorsen
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [hash-vs-range-vs-directory-sharding]
-draft: true
 ---
 
 In a walkthrough AWS [published on 23 December 2026](https://aws.amazon.com/blogs/database/auto-scale-amazon-elasticache-for-valkey-and-redis-oss-on-custom-metrics/), a load script read [100 KB values at random](https://aws.amazon.com/blogs/database/auto-scale-amazon-elasticache-for-valkey-and-redis-oss-on-custom-metrics/#step-4-generate-load-and-validate-scale-out) from a two-shard ElastiCache for Valkey cluster until each primary node was sending about 2,226 Mbps. A cache.m7g.large node has a baseline bandwidth of 0.937 Gbps. ElastiCache's predefined auto scaling metrics track CPU and memory, not bytes sent, so AWS scaled on a custom metric instead. A Lambda function [published it every minute](https://aws.amazon.com/blogs/database/auto-scale-amazon-elasticache-for-valkey-and-redis-oss-on-custom-metrics/#publish-a-single-value-for-the-cluster) for about $0.40 per month, a target tracking policy followed it, and the cluster grew from two shards to four in one scaling activity. This piece follows that one reading from the node down to the new shard count, and back up when the load stops.

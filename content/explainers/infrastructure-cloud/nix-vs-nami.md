@@ -8,8 +8,9 @@ description: "How Nix and nami turn a package name into the same /nix/store path
 kind: comparison
 vertical: infrastructure-cloud
 tags: ["nix", "nami", "nixpkgs", "package-management", "supply-chain"]
-published: "2026-12-26T23:29:01+05:30"
-reviewed: "2026-12-26T23:29:01+05:30"
+published: "2026-12-24T23:29:01+05:30"
+verified: 2026-12-27
+reviewed: "2026-12-27T00:14:44+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [redis-github-actions-credential-breach]
-draft: true
 ---
 
 Searching the nixpkgs package collection took 1.3 seconds with `nix search` on Nix 2.35.6 and 11 milliseconds with nami 0.18.7. That is [the benchmark of nami's maker, Shio Labs](https://namios.dev/blog/nixpkgs-without-evaluating), run on 19 November 2026 with no hardware stated. Both tools install the same signed archives from cache.nixos.org into the same `/nix/store`. They differ in one step: Nix evaluates nixpkgs on your machine to turn a name into a store path, and nami looks the path up in a signed catalog. So where should a name become a store path: on your machine, or in a catalog someone else signed?

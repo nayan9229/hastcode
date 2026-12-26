@@ -9,7 +9,8 @@ kind: comparison
 vertical: ai-ml-systems
 tags: ["open-weight-models", "local-inference", "coding-agents", "quantization", "llm-benchmarks"]
 published: "2026-12-26T23:25:15+05:30"
-reviewed: "2026-12-26T23:25:15+05:30"
+verified: 2026-12-27
+reviewed: "2026-12-27T00:14:44+05:30"
 author: mira-vance
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
@@ -17,7 +18,6 @@ author: mira-vance
 # hero_alt: "What the image shows"
 # Optional: related Explainer slugs and extra sources (title + url).
 related: [suffix-decoding]
-draft: true
 ---
 
 On 18 December 2026 Meta released Muse Glimmer 1.5, a 30-billion-parameter open-weight model that fits on a 48 GB MacBook Pro. Epoch AI [scores it at 156.3](https://epoch.ai/data-insights/laptop-open-models-eci-gap) on the Epoch Capabilities Index (ECI), one scale built from many benchmarks. GPT-Ada, released three days later, set the frontier record at 177.4. On Epoch's data as of 21 December 2026, laptop-sized open models reach the frontier's level 11.2 months later on average. On single benchmarks the lag is 5 to 7 months for agentic coding and physics reasoning, and about 28 months for factual recall. Both are reasonable places to run a coding agent. So which work can move to the laptop, and which still needs the frontier model?

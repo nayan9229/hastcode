@@ -6,6 +6,7 @@ title: "IETF's RPKI-to-Router version 2: ASPA waits on its slowest hop"
 description: "Version 2 of the RPKI-to-Router protocol adds the ASPA PDU; its IETF Last Call ends 7 January 2027. Until both ends upgrade, RTR carries no ASPA."
 tags: [rpki, bgp, aspa, routing-security]
 published: "2026-12-26T23:18:53+05:30"
+verified: 2026-12-27
 author: selin-ardent
 source_url: "https://datatracker.ietf.org/doc/draft-ietf-sidrops-8210bis/"
 explainers: [aspa-bgp-route-leaks]
@@ -16,7 +17,6 @@ explainers: [aspa-bgp-route-leaks]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 sources: [{title: "The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 2 (draft-ietf-sidrops-8210bis-32)", url: "https://www.ietf.org/archive/id/draft-ietf-sidrops-8210bis-32.html"}, {title: "RFC 8210: The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 1", url: "https://www.rfc-editor.org/rfc/rfc8210.html"}]
-draft: true
 ---
 
 ## What happened

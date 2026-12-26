@@ -8,14 +8,14 @@ kind: case-study
 vertical: distributed-systems
 tags: ["graph-databases", "change-data-capture", "graphql", "idempotency", "netflix"]
 published: "2026-12-26T23:18:54+05:30"
-reviewed: "2026-12-26T23:18:54+05:30"
+verified: 2026-12-27
+reviewed: "2026-12-27T00:14:44+05:30"
 author: idris-calloway
 # Optional: an image HastCode may use, beside this file, replaces the
 # generated title card. Never a Source's image.
 # hero: system-name.png
 # hero_alt: "What the image shows"
 related: [durable-execution, apache-iceberg-table-format]
-draft: true
 ---
 
 Netflix's Ads Entity Graph, as [its post of 21 December 2026](https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371) describes it, copies 245 entity types from its federated GraphQL services into one Amazon Neptune graph of about 165 million elements. A change [typically lands within about 3 seconds](https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371). Each change arrives as a key that may be replayed, through pipelines that never coordinate, into a database with one writer. This piece follows one change from key to upsert, and shows which guarantees hold through a replay and where each one stops.

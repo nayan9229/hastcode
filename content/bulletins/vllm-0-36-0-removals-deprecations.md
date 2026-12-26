@@ -8,6 +8,7 @@ title: "vLLM 0.36.0 breaking changes: gRPC Render removed, EPLB+LoRA fails"
 description: "Before upgrading, check gRPC clients, chat_template arguments, CUDA 13 images and HTTP error handling. The release notes give no removal date."
 tags: ["ai-platforms", "vllm", "llm-inference", "deprecations"]
 published: "2026-12-26T23:18:54+05:30"
+verified: 2026-12-27
 lead_published: "2026-12-25T15:51:27+05:30"
 author: anjali-subramanian
 source_url: "https://github.com/vllm-project/vllm/releases/tag/v0.36.0"
@@ -17,7 +18,6 @@ explainers: [expert-parallelism, disaggregated-inference]
 # generated title card. Never a Source's image.
 # hero: event-name.png
 # hero_alt: "What the image shows"
-draft: true
 ---
 
 ## What changed

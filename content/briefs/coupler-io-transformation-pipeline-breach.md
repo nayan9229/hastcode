@@ -6,6 +6,7 @@ title: "Coupler.io's security incident: user input reached credentials"
 description: "An attacker got through Coupler.io's transformation pipeline and took stored credentials. Isolate the step that handles user input from secrets."
 tags: [incidents, security, credentials, coupler-io]
 published: "2026-12-26T23:22:24+05:30"
+verified: 2026-12-27
 author: selin-ardent
 source_url: "https://blog.coupler.io/security-incident-dec-2026/"
 explainers: [composio-credential-isolation, netflix-ai-agent-sandbox]
@@ -16,7 +17,6 @@ explainers: [composio-credential-isolation, netflix-ai-agent-sandbox]
 # Optional: related Explainer slugs and extra sources (title + url).
 # related: [metastable-failures]
 # sources: [{title: "The page's title", url: "https://example.com/page"}]
-draft: true
 ---
 
 ## What happened
