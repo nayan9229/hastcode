@@ -243,3 +243,137 @@ Reviewer: __
 
 </details>
 
+## Run 20261226-175509
+
+### Nix vs nami: local evaluation or a signed catalog lookup
+
+`content/explainers/infrastructure-cloud/nix-vs-nami.md` · comparison · 3325 words · fact-checker: 156 claims checked, 16 fixed, 4 removed
+
+**Asked for** (`make write`):
+- Topic: `Nix vs nami`
+
+**Aim** ([query-first](../../../docs/editorial/query-first-guide.md)): does the page answer these?
+
+- Primary query: nix vs nami
+- Follow-up queries:
+  - how nami installs from nixpkgs without evaluating nix
+  - nami vs nix benchmark search and install time
+  - is nami safe who signs the nami catalog
+  - nami overlays overrides limitations compared to nix
+  - use nami with nix installed import flake home-manager
+  - when to use nami instead of nix
+- Gap: The top results for "nix vs nami" do not answer it at all: they are unrelated Nix comparisons (Homebrew, asdf, npm) or the older txthinking/nami binary downloader. Coverage of this nami is launch summaries that repeat the project's headline numbers and contradict each other on platform support (x86_64 Linux only vs ARM Linux and a macOS preview) and on the config format. None sends the same install through both tools to show where the name-to-store-path step runs, whose signature is trusted at each step (catalog signer vs cache.nixos.org key), what skipping the evaluator gives up (overlays, overrides, waiting for the next catalog), or dates the benchmark and states its caveats (`nix search` evaluates; nix-index and search.nixos.org were not compared; hardware not stated).
+- Artifact: One Mermaid diagram sending the same `install ripgrep` through both options, one subgraph each (Nix: evaluate nixpkgs, derivation, store path, signed narinfo and NAR from cache.nixos.org, /nix/store, new generation; nami: signed catalog lookup, store path, the same narinfo and NAR checks, /nix/store, new change), plus the Trade-offs table with one row per dimension: name resolution, who you trust, search / three-tool install / project restart time and install size with units (1.3 s vs 11 ms, 8.4 s vs 4.3 s, 0.07 s vs 8 ms, 114 MB vs 33 MB; Nix 2.35.6 vs nami 0.18.7, measured 2026-11-19), customisation, building what the cache lacks, rollback, and platforms and status by version.
+
+**Drafter asks you to check:**
+- [ ] All Sources were read through a fetch tool that returns converted text, not raw HTML (direct curl was blocked). Quotes were requested verbatim, but check each short quote against its page. Straight apostrophes are used where the Sources print curly ones ("mostly can't", "cache.nixos.org's is built in").
+- [ ] Lead heading anchors could not be confirmed, so every link to the blog post goes to the page, not a section.
+- [ ] The 'what each row ran' paragraph (ripgrep, jq, htop; nami update plus nami install against one nix profile add; third run of nix shell / nami run; Nix's closure in the nixos/nix image against the nami binary; 'catalog fetch included') rests on tests/bench/nami-vs-nix.sh as it stands on main on 26 Dec 2026. That script may differ from what ran on 19 Nov: 0.18.7 predates the public repository, and the script fetches the newest nami release and nixos/nix:latest.
+- [ ] The script's header says the published numbers live on the site's front page under 'nami and Nix', but the namios.dev home page fetched today has no such table. The Piece cites only the blog's table.
+- [ ] 'About 118 times' (1.3 s / 11 ms) and 'about 2 times' (8.4 s / 4.3 s) are our arithmetic. 'Warm figure' for the 0.07 s restart row is our inference from eval-cache defaulting to true plus the row being a third run; the nix shell manual page returned 404 at both 2.35 and latest, so no manual sentence ties nix shell to the evaluation cache.
+- [ ] First-party Sources disagree on Mac status: CHANGELOG 0.22.4 (2026-11-28) says 'nami is no longer a preview on a Mac', while the namios.dev home page still shows '(Mac preview)'. The Piece follows the changelog.
+- [ ] v0.18.7 has no tag or release in the repository (tag URL 404; CHANGELOG starts at 0.19.0). Dates and wording for 0.21.0, 0.22.4, 0.22.7, 0.22.8, 0.40.0 and 0.41.1 come from CHANGELOG.md one-liners; the GitHub Releases page lists only 0.40.0 and 0.41.0, so 0.41.1 is in the changelog alone.
+- [ ] Catalog signer: no Source names the organisation behind 'the publisher' or gives a key fingerprint; the Piece says so. SECURITY.md says nami's own catalogs are 'made and signed on GitHub's runners'; what signed catalogs before 0.22.8 (so at the measured 0.18.7) is not stated. Two inferences to check: the catalog key can re-point a name but cannot forge a cache.nixos.org archive; for locally built unfree packages the signer vouches for the build definition as well as the name.
+- [ ] Left out on purpose: the docs say a signed catalog can name its own binary caches for apps outside nixpkgs and that this 'adds no trust'. It bears on the trust section; add it if you want it.
+- [ ] Nix manual is cited at the versioned 2.35 manual (titles itself Nix 2.35.6). Not found in the pages read: a sentence saying each nix profile add creates a new profile version (the diagram's Nix box 'New generation of the profile' rests on the Lead's 'which Nix calls a generation' and the versioned profile layout), and a sentence saying Nix checks a NAR against NarHash (the Piece claims the hash check for nami only). 'Old versions stay until you delete them' is our inference from the garbage-collector roots.
+- [ ] require-sigs was returned in two fragments ('any non-content-addressed path added or copied to the Nix store' / 'must have a signature by a trusted key'); check the full sentence. The default trusted-public-keys value is taken as the single cache.nixos.org-1 key.
+- [ ] Nixpkgs manual: overlay and override wording was read from the manual's source on NixOS/nixpkgs master (doc/using/overlays.chapter.md, overrides.chapter.md), because the rendered stable page was too large to read through. The Piece links the rendered stable anchors (#chap-overlays, #sec-pkg-override, #sec-pkg-overrideAttrs): check they resolve and the wording matches stable. 'override changes the arguments passed to its function' paraphrases 'It is used to override the arguments passed to a function.'
+- [ ] Glosses not taken from a fetched Source: 'the nixpkgs package collection' (opening), 'unfree packages, those without a free licence', 'derivation (its build recipe)'.
+- [ ] The narinfo hash quote uses the docs wording ('Each archive must match the hash in the narinfo.') with the docs link; the blog words it 'each archive must match the hash in its narinfo'.
+- [ ] nami behaviour beyond the Lead comes from docs read today at 0.41.x, not the 0.18.7 era: ARM and Mac build limits, extends and replace, clean-up at 30 days keeping the current and 3 newest generations, read-only store staying off when Nix is installed, the import mapping. Three 'not described' claims rest on reading whole sections: a free package missing from the cache on x86_64 Linux, no export from nami files back to Nix, and no catalog publication interval.
+- [ ] README claim is paraphrased as 'does not depend on Nix or the Nix language'; check the exact README wording. Note that with Nix installed nami does call nix-store, which the coexistence section says.
+- [ ] The 'is nami safe' follow-up is answered as who signs what; the Piece gives no safety verdict because no Source supports one.
+- [ ] The internal link and related: entry to redis-github-actions-credential-breach are our editorial link on the risk of a signing key on CI runners. No Source reports an incident at nami; confirm the link genuinely teaches the step.
+- [ ] Title is 56 characters; description is 137 characters. Page size leaves 573 bytes under the 51,500 limit, so an added paragraph may overflow.
+
+**Fact-checker could not confirm:**
+- [ ] The fetch tool capped quotes at 125 characters, so sentences longer than that were confirmed clause by clause, not as one string. Every short quote in the Piece matched its page; apostrophes are straight where the Sources print curly.
+- [ ] Anchor #set-up-the-program-with-its-package on namios.dev/docs/nami/packages is inferred from the site's slug pattern (the heading exists; the fragment was not shown). Nix manual fragments (#gloss-*, #conf-*, #nix-language, #input-addressing-derivation-outputs, #transparent-sourcebinary-deployment, #atomic-upgrades-and-rollbacks, #filesystem-layout, #description, #supported-platforms) were confirmed as headings or settings, not as resolving fragments; only #narinfo-format was seen as an anchor.
+- [ ] Nixpkgs manual: the rendered stable page was truncated (first 40K of 675K characters). Its table of contents shows Overlays (#chap-overlays), <pkg>.override and <pkg>.overrideAttrs; the quoted wording was confirmed against the nixos-26.11 branch source, where the anchor ids match. The rendered page was reported as titling itself 'Version 26.11pre-git'.
+- [ ] The 'what each row runs' paragraph and the Trade-offs cells 'catalog fetch included', '(third run)', 'Nix's closure' and 'one binary' rest on tests/bench/nami-vs-nix.sh as it stands on main today. The Lead names that script, but 0.18.7 predates the public repository, so the script that ran on 19 November could differ.
+- [ ] The restart row in the script times `bat --version` through `nix shell <flake>#bat` and `nami run`, third run each. That 0.07 s is a warm figure remains our inference; no manual sentence ties `nix shell` to the flake evaluation cache.
+- [ ] Mac status: first-party Sources still disagree. CHANGELOG 0.22.4 says 'no longer a preview on a Mac' and the docs and README never say 'preview', but the installer script printed on the namios.dev home page still carries the tagline '(Mac preview)'. The Piece follows the changelog.
+- [ ] The bench script's header says the published numbers are on the site's front page under 'nami and Nix'; the home page fetched today has no such table (it shows nami 0.41.0). The Piece cites only the blog's table.
+- [ ] Three absence claims rest on whole-section reads and cannot be proved: no catalog publication interval, no export from nami files back to Nix, and no description of a free package missing from the cache on x86_64 Linux.
+- [ ] Clean-up: the docs say the current generation and the 3 newest 'are always kept', but also describe low-disk deletion 'regardless of age' and `nami gc --old` ('keep only the current change'). Whether the 3 newest survive those two paths is not stated.
+- [ ] What signed catalogs before 0.22.8, so at the measured 0.18.7, is not stated in any Source. No Source names the organisation behind 'the publisher' or prints a key fingerprint; SECURITY.md gives only a path, packaging/catalog-keys.
+- [ ] The how-it-works page ties 'ed25519' to the signature ('one ed25519 signature covers all of them'); the Lead and SECURITY.md say the catalog is signed with an ed25519 key. The Piece's 'ed25519 key' follows the Lead.
+- [ ] Glosses not taken from a fetched Source: 'the nixpkgs package collection', 'unfree packages, those without a free licence', 'derivation (its build recipe)'.
+- [ ] nami behaviour beyond the Lead (ARM and Mac limits, extends, replace, clean-up, read-only store, import mapping) is from docs at 0.41.x, not the 0.18.7 that was measured; the Piece says the measured version predates these.
+- [ ] `replace` 'without rebuilding them' is explicit in how-it-works#building ('Swaps a library in the packages that use it, without rebuilding them') but only implied on the linked packages page ('Only the library is built'). Link left as drafted.
+
+**Self-edit before you verify** ([checklist](../../../docs/editorial/self-edit-checklist.md)), ticked by you while you read the draft:
+- [ ] Point: I can say the point in one sentence: ______________________________
+- [ ] Point: The piece covers one idea; anything else is a Related link.
+- [ ] Top of the page: Title: key term in the first two words, plain words, no pun, under ~65 chars.
+- [ ] Top of the page: Description: adds the "so what", has a verb, doesn't repeat the title, <=150 chars.
+- [ ] Top of the page: Hook: one real, linked moment (system, number, failure), not a definition or history.
+- [ ] Top of the page: Nut graf: the hook's last sentence says what this piece gives the Reader. (the opening's closing question, the one the piece answers, does this job.)
+- [ ] Top of the page: TL;DR: the answer in plain words; a reader who stops here is not misled.
+- [ ] Structure: Read only the headings: do they tell the story in order?
+- [ ] Structure: No heading says "Background", "Overview", "Introduction" or "Conclusion".
+- [ ] Structure: No question headings outside a Repo Profile FAQ.
+- [ ] Structure: Each paragraph has one topic, stated in its first sentence.
+- [ ] Structure: Each H2 is under 250 words; cut, don't pad.
+- [ ] Sentences: Average about 20 words or fewer; every sentence over ~40 words is split or earns its length.
+- [ ] Sentences: Active voice with a named actor ("the client retried", not "requests were retried").
+- [ ] Sentences: Hardest parts use the shortest sentences.
+- [ ] Words: Every technical term is defined at first use, and kept where it is the right term.
+- [ ] Words: One name per thing: the Source's term every time; a synonym appears once, in brackets, only if Readers search for it.
+- [ ] Words: No hype or filler word from voice rule 5's banned list (`house-byline-voice.md`), and no "there is/are" openings.
+- [ ] Words: At most one analogy, and it says where it stops being true.
+- [ ] Words: No idioms or pop-culture references a non-native reader would miss.
+- [ ] Teaching: A concrete example comes before the abstract statement.
+- [ ] Teaching: At least one worked example with real numbers (Concept, Case Study, Comparison).
+- [ ] Teaching: Every "what" has a "why" or a cost.
+- [ ] Teaching: The common confusion is named and corrected ("what it is not").
+- [ ] Teaching: The text walks the diagram box by box; the diagram is never left to speak alone.
+- [ ] Teaching: Code: introduced by a sentence, realistic, under its licence; README commands verbatim.
+- [ ] Evidence: Every claim has its link where the claim is made.
+- [ ] Evidence: Every number has a unit, a date or version, what it is compared with, and its caveat.
+- [ ] Evidence: Quotes are exact, short, credited, and followed by our own analysis.
+- [ ] Evidence: Each inference says "we infer" in its own sentence.
+- [ ] Our contribution: Name what this Piece adds that no Source says: ____________________
+- [ ] Our contribution: Delete every paragraph that only restates a Source.
+- [ ] Ending: The last section tells the Reader what they can now do, measure or decide.
+- [ ] Ending: No new idea in the last paragraph; no recap of what they just read.
+- [ ] Last pass: Read it aloud once. Fix every place you stumbled or got bored.
+- [ ] Last pass: Cut big (sections, paragraphs), then small (words). Then cut 10% more.
+
+Minutes spent: __
+Reviewer: __
+
+<details><summary>What the fact-checker changed</summary>
+
+- Fixed: Who signs what: 'archives carry the same cache.nixos.org signature that Nix checks' was wrong on mechanism. The Lead puts the signature on the .narinfo and matches the archive by hash; it says the bytes are 'vouched for by cache.nixos.org's key, the same key Nix checks'. Reworded to that.
+- Fixed: Who signs what: the trust inference understated the catalog signer. The docs (how-it-works#channels-and-pins) say a signed catalog can also name its own binary caches and that this "adds no trust, because the catalog's signer already determines what every name installs". Added that sourced sentence with its link; kept 'cannot forge an archive that cache.nixos.org signed' as the labelled inference.
+- Fixed: Benchmark caveats: 'an evaluation cache' corrected to 'a flake evaluation cache'. The Nix 2.35 manual describes eval-cache as 'the flake evaluation cache' (default true). The 'warm figure' reading stays labelled 'we infer'.
+- Fixed: Building: 'Nix can build any path it cannot download' and 'when nix-store --realise cannot substitute a path, it runs the derivation's builder' were too broad. The manual runs the builder only when given a store derivation, and says realisation fails otherwise. Corrected the intro sentence, the Nix paragraph and the Trade-offs cell.
+- Fixed: Customisation: the quote "can only rebuild the catalog's current version" is verbatim but sat behind the how-it-works#building link, where it does not appear. It is on the Custom packages page under 'Set up the program with its package'; linked it there.
+- Fixed: Customisation: the `extends` link pointed at the packages page for a sentence ('starts from its build definition in the catalog') that page does not print. Moved the link to the intro sentence, reworded to the page's 'rebuilds a nixpkgs package with modifications'; the build-definition sentence is now covered by how-it-works#building. 'Inputs stay the nixpkgs paths' changed to the docs' 'keep their nixpkgs paths'.
+- Fixed: Rollback: 'nami's daily clean-up ... always keeping' was incomplete. The docs say clean-up runs with the daily update and on next use, and that old generations are deleted regardless of age when free disk space is below 10% or 5 GB. Dropped 'daily' and added the low-disk rule.
+- Fixed: Diagram and its prose: Nix box 'Store derivation for ripgrep' changed to 'Derivation for ripgrep' (the Lead's wording); Nix box 'New generation of the profile' changed to 'Versioned profile', because no Nix manual page read says nix profile add creates a new version; prose 'a new generation of the profile' changed to 'the profile'. The nami box keeps 'New generation of the profile (a change)', which the Lead states.
+- Fixed: Nix section: 'So Nix must first instantiate' softened to 'So Nix needs the derivation first. The manual's word is instantiate'. The glossary defines the term; no Source says a store derivation must be written before the path is known.
+- Fixed: Benchmark: 'The install size was 114 MB against 33 MB' now uses the Lead's row label, 'What you install', in the prose and the Trade-offs table.
+- Fixed: Benchmark script paragraph: 'its official image' changed to 'the `nixos/nix` image' (the script's default NIX_IMAGE); 'says what each row ran' changed to 'runs', since the script is read as it stands today.
+- Fixed: nami section: 'registers paths' changed to the docs' 'records paths in its database'; 'nixpkgs binaries' changed to the Lead's 'nixpkgs programs' (the Lead lists shebangs as well as ELF files).
+- Fixed: Platforms: 'Nix's list is one line of its manual' corrected to two lines (the manual has one bullet for Linux and one for macOS). 'The changelog's entry for 26 December' corrected to 'newest entry, dated 26 December': 0.40.0, 0.41.0 and 0.41.1 all carry that date.
+- Fixed: When to use: 'one file that describes a machine' changed to the Lead's word, 'computer'.
+- Fixed: Sources: added 'channels and pins' and 'the store' to the How it works sections cited (both are linked in the body).
+- Fixed: Who signs what: trimmed 14 words and recast one sentence to clear the section-length (261 words) and sentence-length warnings the edits raised.
+- Removed: 'the read-only store that nami 0.41.0 added': the docs give 0.41.0 only as when namiOS's store becomes read-only, and the changelog's 0.41.0 line does not say 'read-only'. Version attribution removed; the 'not locked when Nix is installed' fact stays.
+- Removed: 'it could point a name at a different, validly signed path' (inference): replaced by the docs' own statement about catalog-named binary caches.
+- Removed: 'change one nixpkgs package at a time': no Source says 'one at a time'.
+- Removed: The claim that an install through Nix makes a 'new generation of the profile' (diagram box and prose): not found in the Nix 2.35 pages read.
+
+</details>
+
+### Not drafted
+
+- none
+
+<details><summary>Leads the editor rejected</summary>
+
+
+</details>
+
